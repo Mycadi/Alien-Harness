@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/context/memory-file/README.md
+/:
+  en: 282c0e2343514b0b
+  zh: 9c886092dc193bcd
+/deepseek-ai-dsh-memory-file:
+  en: d555735215d15e16
+  zh: fce92184ef625d95
+/deepseek-ai-dsh-memory-file/summary:
+  en: a31b760a46bd2e6a
+  zh: 0a482b630db9c382
+/deepseek-ai-dsh-memory-file/table-of-contents:
+  en: 94437a64d3449e34
+  zh: 40ae9ca3643c14af
+/deepseek-ai-dsh-memory-file/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-memory-file/use-this-package/enabling-memory:
+  en: 983ca3fa02c43739
+  zh: ba38b0eb91b75616
+/deepseek-ai-dsh-memory-file/use-this-package/files-and-location:
+  en: 0e9f9acb02328994
+  zh: 21c328b5ecf6319d
+/deepseek-ai-dsh-memory-file/use-this-package/writing-memory:
+  en: 8a0ec9b405b3f3d7
+  zh: f03994c619bfa158
+/deepseek-ai-dsh-memory-file/use-this-package/the-injected-note:
+  en: 5b1a89ad6262e4b4
+  zh: 1c8aafd6540dc02c
+/deepseek-ai-dsh-memory-file/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: c5500056b41ce570
+/deepseek-ai-dsh-memory-file/understand-the-implementation/source-map:
+  en: a055b91a05672483
+  zh: 8c0adaf7997c2074
+/deepseek-ai-dsh-memory-file/understand-the-implementation/design:
+  en: 94021a912e64220a
+  zh: c48f25767cd06f45
+/deepseek-ai-dsh-memory-file/further-exploration:
+  en: 780560a6f1e81221
+  zh: 0d7126fc0210facf
+/deepseek-ai-dsh-memory-file/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-memory-file/model-experience/workspace-memory-contribution:
+  en: a9e5f1b4dd4b86b5
+  zh: 323120f7426e783d
+/deepseek-ai-dsh-memory-file/model-experience/workspace-memory-contribution/what-the-model-sees:
+  en: 6912dcfb43dfa841
+  zh: f1c0a8bfd048c53f
+/deepseek-ai-dsh-memory-file/model-experience/workspace-memory-contribution/token-effect:
+  en: 04693fde6a297fa8
+  zh: b72c3104e1574632
+/deepseek-ai-dsh-memory-file/model-experience/workspace-memory-contribution/kv-cache-effect:
+  en: 0f6bd08eef39ffbd
+  zh: 3d2164a620a95089
+/deepseek-ai-dsh-memory-file/known-limitations-and-deferred-work:
+  en: 8276341f7018f3cd
+  zh: dda49fd4c1edeb97
+/deepseek-ai-dsh-memory-file/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 9c6918ce849f6c93

@@ -1,0 +1,70 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/boot/plugin-authoring/README.md
+/:
+  en: 754c92928d792596
+  zh: e58d32d15efd24d1
+/deepseek-ai-dsh-plugin-authoring:
+  en: 78d8e31a0d61223c
+  zh: b7770cf97e167875
+/deepseek-ai-dsh-plugin-authoring/summary:
+  en: 75e6318004b19ec5
+  zh: 82ebb98f49f14776
+/deepseek-ai-dsh-plugin-authoring/table-of-contents:
+  en: df363b0766a19598
+  zh: ddafa933c150c4d1
+/deepseek-ai-dsh-plugin-authoring/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-plugin-authoring/use-this-package/when-to-use-it:
+  en: d6069fe6ce522f03
+  zh: ad1212d2d1377676
+/deepseek-ai-dsh-plugin-authoring/use-this-package/enable-the-agent-tools:
+  en: d0122f56688ac8f1
+  zh: 5d4dac078138a229
+/deepseek-ai-dsh-plugin-authoring/use-this-package/the-candidate-lifecycle:
+  en: 416e98613b51d8f1
+  zh: 4711276b603fa715
+/deepseek-ai-dsh-plugin-authoring/use-this-package/approval-and-publication:
+  en: 83f59b147ab76d71
+  zh: 029a4318727e8ca4
+/deepseek-ai-dsh-plugin-authoring/use-this-package/hash-binding-and-staleness:
+  en: 48eba40cf6fc31b1
+  zh: b2a2aa02f6bba53a
+/deepseek-ai-dsh-plugin-authoring/use-this-package/recovery-and-persistence:
+  en: 2e3193679e0fea7c
+  zh: 22820a8e43f933f1
+/deepseek-ai-dsh-plugin-authoring/understand-the-implementation:
+  en: ee4615a04fa6503d
+  zh: ee2c5fb2204a43cf
+/deepseek-ai-dsh-plugin-authoring/understand-the-implementation/source-map:
+  en: 4754874f8bc8edbf
+  zh: d7719202934769e5
+/deepseek-ai-dsh-plugin-authoring/understand-the-implementation/the-session-event:
+  en: a105961ce589a802
+  zh: c9d6949dc7150e89
+/deepseek-ai-dsh-plugin-authoring/understand-the-implementation/quotas-and-limits:
+  en: fa0874efdd9040a5
+  zh: d2e878e68309c6cf
+/deepseek-ai-dsh-plugin-authoring/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-plugin-authoring/model-experience/agent-drafted-plugin-tools:
+  en: 63d0560ebaef764d
+  zh: ae836cf9d5f47f19
+/deepseek-ai-dsh-plugin-authoring/model-experience/agent-drafted-plugin-tools/what-the-model-sees:
+  en: e1eea1835b6e5737
+  zh: 1c9dddcdbf59ccad
+/deepseek-ai-dsh-plugin-authoring/model-experience/agent-drafted-plugin-tools/token-effect:
+  en: 5694b369d83c66c2
+  zh: c55641e8bd825950
+/deepseek-ai-dsh-plugin-authoring/model-experience/agent-drafted-plugin-tools/kv-cache-effect:
+  en: dc8dcc72403d54df
+  zh: ee191d016c111ed4
+/deepseek-ai-dsh-plugin-authoring/known-limitations-and-deferred-work:
+  en: 8d0c6cba494fc480
+  zh: 35a52f78aa50e6f6
+/deepseek-ai-dsh-plugin-authoring/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: b2c8f7769571d089

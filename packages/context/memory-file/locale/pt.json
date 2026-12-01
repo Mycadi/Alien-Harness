@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "memória em arquivos",
+    "description": "Memória do espaço de trabalho aprendida e mantida em arquivos Markdown locais, injetada como contexto e gravada por uma ferramenta sujeita a aprovação."
+  }
+}

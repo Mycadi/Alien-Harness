@@ -1,0 +1,67 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/session/judgment/README.md
+/:
+  en: 944bb2c8890ff1b5
+  zh: f59d33f64b49793a
+/deepseek-ai-dsh-judgment:
+  en: f634a3e50aa7ddf8
+  zh: f1947a2e054d1b03
+/deepseek-ai-dsh-judgment/summary:
+  en: 680011d444c479b8
+  zh: c300f421787a1b07
+/deepseek-ai-dsh-judgment/table-of-contents:
+  en: 3a8b44bf497db009
+  zh: 6c8191a19dfca926
+/deepseek-ai-dsh-judgment/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 7c9a0957f9417c2d
+/deepseek-ai-dsh-judgment/use-this-package/setting-it-up:
+  en: eee009f8b8737dd4
+  zh: 4bfa0a471c281d86
+/deepseek-ai-dsh-judgment/use-this-package/asking-a-question:
+  en: 6bef80a2f85fd79e
+  zh: 8a78c8810275933c
+/deepseek-ai-dsh-judgment/use-this-package/the-stop-use:
+  en: 79dc7be93a3800e4
+  zh: ef5482d284701008
+/deepseek-ai-dsh-judgment/use-this-package/the-title-use:
+  en: 2456e4c489bf5b73
+  zh: 69db8ae4504f2740
+/deepseek-ai-dsh-judgment/use-this-package/what-is-sent:
+  en: 22050a91841dbef2
+  zh: 06139bde70ba6514
+/deepseek-ai-dsh-judgment/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: cfcb757213648bd9
+/deepseek-ai-dsh-judgment/understand-the-implementation/source-map:
+  en: 15b9efdc43d3952b
+  zh: 7bafa38b9cab5687
+/deepseek-ai-dsh-judgment/understand-the-implementation/design:
+  en: d6e7da2bd95d5882
+  zh: d0c1ba8206f190ee
+/deepseek-ai-dsh-judgment/further-exploration:
+  en: a6903c296fd4cc60
+  zh: 104a646c7642b256
+/deepseek-ai-dsh-judgment/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-judgment/model-experience/judgment-contribution:
+  en: 27c7073944a9f7d4
+  zh: c2133fc2e7b6bb58
+/deepseek-ai-dsh-judgment/model-experience/judgment-contribution/what-the-model-sees:
+  en: fb7806aade501d23
+  zh: 8e681714ab22dc32
+/deepseek-ai-dsh-judgment/model-experience/judgment-contribution/token-effect:
+  en: be4ce84c3b6c1af9
+  zh: 58aecb0a70f37a55
+/deepseek-ai-dsh-judgment/model-experience/judgment-contribution/kv-cache-effect:
+  en: 1a2fcf1394107609
+  zh: bf0962d8fc54299a
+/deepseek-ai-dsh-judgment/known-limitations-and-deferred-work:
+  en: 8e7aa76cf4b8926c
+  zh: 641eb0c8a76fc113
+/deepseek-ai-dsh-judgment/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

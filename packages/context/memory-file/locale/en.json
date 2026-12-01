@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "memory-file",
+    "description": "Learned workspace memory in local Markdown files, injected as context and written through an approval-gated tool."
+  }
+}
