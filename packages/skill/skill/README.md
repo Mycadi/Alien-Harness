@@ -101,6 +101,8 @@ A read (`list`/`snapshot`) collects each layer's candidates: runtime skills firs
 
 The registry has no TTL: only a provider calling its registration-scoped `invalidate()`, or a runtime registration or disposal, clears completed catalogs. Each invalidation bumps a revision, clears the cache, and emits the unfiltered `skills/change` event; consumers refetch with their own lookup options. `invalidate()` takes effect only while the exact registration that received it is still active, so a late callback cannot disturb a replacement provider with the same name.
 
+A listener on the bail event `skills/admit` (`provider` name, candidate) can drop a provider-listed candidate by returning a reason string; the registry logs the reason and omits the candidate from the catalog. Runtime skills registered with `ctx.skills.register()` are plugin code and are not checked. `dsh-resource-governance` is the official listener.
+
 </details>
 
 -----

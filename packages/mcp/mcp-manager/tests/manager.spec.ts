@@ -144,6 +144,8 @@ async function mountWorld(options?: {
   settingsDoc?: Record<string, unknown>
   withSettings?: boolean
   withCredentials?: boolean
+  /** Runs before the manager loads, so listeners it registers see composition-time validation and mounts. */
+  prepare?: (ctx: Context) => void
 }): Promise<{
   ctx: Context
   manager: McpServerManager
@@ -153,6 +155,7 @@ async function mountWorld(options?: {
   managerFiber: Fiber
 }> {
   const ctx = new Context()
+  options?.prepare?.(ctx)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
@@ -537,6 +540,26 @@ describe('mcp-manager', () => {
     await manager.restart('off')
     expect(manager.list().find(view => view.name === 'off')!.status).toEqual({ state: 'disabled' })
     await expect(manager.probe('ghost')).rejects.toThrow(/unknown server "ghost"/)
+  })
+
+  it('refuses a mount, a restart, and a probe that an mcp-manager/admit listener rejects', async () => {
+    let deny: string | undefined
+    const { manager } = await mountWorld({
+      settingsDoc: { mcp: { servers: { srv: stdioEntry() } } },
+      prepare: (root) => { root.on('mcp-manager/admit', () => deny) },
+    })
+    await waitForState(manager, 'srv', 'connected')
+    deny = 'executable not allowed'
+    await expect(manager.probe('srv')).rejects.toThrow('probe of "srv" refused by policy: executable not allowed')
+    await manager.restart('srv')
+    expect(manager.list().find(view => view.name === 'srv')!.status).toEqual({
+      state: 'failed',
+      reason: 'load',
+      lastError: 'refused by policy: executable not allowed',
+    })
+    deny = undefined
+    await manager.restart('srv')
+    await waitForState(manager, 'srv', 'connected')
   })
 
   it('cancels a probe when its configuration is deleted and retains failed cleanup', async () => {
@@ -1259,6 +1282,14 @@ describe('entry validation at construction', () => {
       off: { transport: 'stdio', command: 'echo', enabled: false },
     }))
     expect(manager.list().map(view => view.status)).toEqual([{ state: 'connecting', attempt: 0 }, { state: 'disabled' }])
+  })
+
+  it('refuses an entry an mcp-manager/admit listener rejects, naming the server and the reason', () => {
+    const ctx = new Context()
+    ctx.on('mcp-manager/admit', name => (name === 'blocked' ? 'host not allowed' : undefined))
+    expect(() => {
+      new McpServerManager(ctx, base({ ok: { transport: 'stdio', command: 'echo' }, blocked: { transport: 'stdio', command: 'echo' } }))
+    }).toThrow('servers.blocked: refused by policy: host not allowed')
   })
 
   it('rejects ${env:…} templates and names the credential syntax', () => {

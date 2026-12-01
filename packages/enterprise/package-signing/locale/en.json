@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "package-signing",
+    "description": "Checks installed bundles against a signed catalog and records each install decision."
+  }
+}

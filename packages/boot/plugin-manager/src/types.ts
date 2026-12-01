@@ -366,6 +366,18 @@ export interface PluginUpdateResult {
   readonly restore?: ChangeResult
 }
 
+/** The installed bundle a `plugin-manager/admit-install` listener decides on. */
+export interface PluginInstallAdmission {
+  /** The installed package's name. */
+  readonly name: string
+  /** The installed package's manifest version, when it declares one. */
+  readonly version?: string | undefined
+  /** The spec the caller asked to install. */
+  readonly spec: string
+  /** The absolute directory the package resolves to. */
+  readonly directory: string
+}
+
 /** The Host phase of one installation, before its install call settles; `installing` is announced once per registry asked. */
 export interface PluginInstallProgress {
   readonly requestId: PluginInstallRequestId
@@ -480,5 +492,15 @@ declare module '@deepseek-ai/cordis' {
      * @param progress - the update's request id and step.
      */
     'plugin-manager/update-state'(progress: PluginUpdateProgress): void
+    /**
+     * Policy check of an installed bundle before it is applied. The manager dispatches it after pnpm installed the
+     * package and the manifest and compatibility checks passed, and before the bundle is selected or any of its
+     * plugins starts. Listeners run in order and the first that returns a reason refuses the installation: the profile
+     * files go back as they were and the result reports an operation error carrying the reason.
+     * @mode serial
+     * @param install - the installed package's name, manifest version, requested spec and directory.
+     * @returns a human-readable refusal reason, or `undefined` to leave the decision to other listeners.
+     */
+    'plugin-manager/admit-install'(install: PluginInstallAdmission): string | undefined | Promise<string | undefined>
   }
 }

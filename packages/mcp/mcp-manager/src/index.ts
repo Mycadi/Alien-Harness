@@ -74,6 +74,20 @@ declare module '@deepseek-ai/cordis' {
     /** The MCP server manager. */
     mcpManager: McpServerManager
   }
+  interface Events {
+    /**
+     * Policy check of one server entry. The manager dispatches it when it validates entries (composition load,
+     * settings writes, registration), before it mounts an instance, and before it probes, so a listener attached
+     * after validation still stops the mount and the probe. The first listener that returns a reason refuses the
+     * entry: validation throws, a mount publishes a `failed` status with reason `load`, and a probe throws.
+     * Listeners are synchronous and must not read the entry's credential values.
+     * @param name - the configured `servers` key or registered name.
+     * @param entry - the resolved entry before template expansion.
+     * @returns a human-readable refusal reason, or `undefined` to leave the decision to other listeners.
+     * @mode bail
+     */
+    'mcp-manager/admit'(name: string, entry: VolatileSnapshot<McpManagedServerEntry>): string | undefined
+  }
 }
 
 /**
@@ -295,6 +309,8 @@ export default class McpServerManager extends TypertRemoteService {
   async probe(name: string, options?: McpProbeOptions): Promise<McpProbeResult> {
     const record = this.recordFor(name)
     const entry = record.entrySnapshot
+    const refusal = this.ctx.bail('mcp-manager/admit', name, entry)
+    if (refusal !== undefined) throw new Error(`mcp-manager: probe of "${name}" refused by policy: ${refusal}`)
     const lifetime = new AbortController()
     const owner = record
     const signal = options?.signal === undefined ? lifetime.signal : AbortSignal.any([lifetime.signal, options.signal])
@@ -482,6 +498,12 @@ export default class McpServerManager extends TypertRemoteService {
 
   private mount(name: string, entry: ResolvedEntry, existing?: ManagedRecord): void {
     if (this.stopped || !deepEqualJson(this.entries()[name], entry)) return
+    // A policy listener attached after validation, or one whose answer changed, still stops the mount.
+    const refusal = this.ctx.bail('mcp-manager/admit', name, entry)
+    if (refusal !== undefined) {
+      this.setStatus(name, { state: 'failed', reason: 'load', lastError: `refused by policy: ${refusal}` })
+      return
+    }
     const record: ManagedRecord = existing ?? { entrySnapshot: entry, probes: new Map() }
     this.instances.set(name, record)
     this.setStatus(name, { state: 'connecting', attempt: 0 })
@@ -577,7 +599,8 @@ export default class McpServerManager extends TypertRemoteService {
    * malformed or that another entry already owns, OAuth on stdio, a missing or
    * cross-transport field, and whatever the MCP client host refuses in the
    * entry's client configuration, such as an invalid entry key, a malformed
-   * template token, or an invalid reconnect policy. Runs at composition load, at
+   * template token, an invalid reconnect policy, or a policy refusal from an
+   * `mcp-manager/admit` listener. Runs at composition load, at
    * every settings write, and at registration, so a broken entry is refused where
    * it is written instead of silently disabling its server.
    * @param entries - resolved entries keyed by server name.
@@ -587,6 +610,8 @@ export default class McpServerManager extends TypertRemoteService {
     for (const [name, entry] of Object.entries(entries)) {
       const path = `servers.${name}`
       this.clientConfig(name, entry)
+      const refusal = this.ctx.bail('mcp-manager/admit', name, entry)
+      if (refusal !== undefined) throw new Error(`${path}: refused by policy: ${refusal}`)
       if (entry.oauth !== undefined) {
         if (entry.transport !== 'streamable-http') throw new Error(path + ': OAuth requires streamable-http')
         try { parseCredentialKey(entry.oauth.credentialKey) }

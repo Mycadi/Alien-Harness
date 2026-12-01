@@ -1316,6 +1316,31 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'deploymentPolicy',
+    summary: 'Operator-owned grant ceiling (`ctx.deploymentPolicy`).',
+    description: 'Operator-owned grant ceiling (`ctx.deploymentPolicy`). A source the operator never mentioned has an empty ceiling, so every grant it requests is refused.',
+    methods: [
+      {
+        signature: 'ceilingFor(sourceId: string): readonly string[]',
+        description: 'The grants the operator allows one source.',
+        parameters: [{ name: 'sourceId', description: 'deployment source id.' }],
+        returns: 'the ceiling entries; empty for a source the policy does not list.',
+      },
+      {
+        signature: 'check(sourceId: string, requested: readonly string[]): GrantCheck',
+        description: 'Split a source\'s requested grants into those the ceiling covers and those it does not. The request comes from a customer-authored descriptor, so a malformed entry is refused instead of throwing.',
+        parameters: [{ name: 'sourceId', description: 'deployment source id.' }, { name: 'requested', description: 'grants the source asks for.' }],
+        returns: 'granted and refused grants.',
+      },
+      {
+        signature: 'reload(): void',
+        description: 'Re-read the policy file and replace the ceiling, then emit `deployment-policy/changed`. When the file can no longer be loaded, the ceiling becomes empty so every grant is refused, `deployment-policy/changed` is emitted, and the failure is rethrown.',
+        parameters: [],
+        throws: ['HarnessError when the file is unreadable, invalid, or inside the deployment directory.'],
+      },
+    ],
+  },
+  {
     key: 'directoryPicker',
     summary: 'Abstract directory-picking service.',
     description: 'Abstract directory-picking service. Subclass, implement `capability()`, and load the subclass as a plugin — it registers as `ctx.directoryPicker` (one implementation per context; loading a second throws, cordis\' standard duplicate-service behavior). The capability object must be stable for the service lifetime: consumers may capture it across calls.',
@@ -2654,6 +2679,20 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'judgment',
+    summary: 'Side-model judgment service (`ctx.judgment`).',
+    description: 'Side-model judgment service (`ctx.judgment`). It resolves one yes/no question through the configured route, caches verdicts in memory, bounds each request with a deadline, and never changes agent execution on a failure — the caller owns fail-open behavior. The `stop` and `title` uses are registered from the resolved configuration.',
+    methods: [
+      {
+        signature: 'async ask(request: JudgmentAskRequest): Promise<JudgmentAnswer>',
+        description: 'Ask one yes/no question with the side model, reusing a cached verdict when an identical question and context were answered before.',
+        parameters: [{ name: 'request', description: 'session, use, question, context, and optional cancellation.' }],
+        returns: 'the parsed verdict and whether a cached answer supplied it.',
+        throws: ['{Error} on an oversized input, an operational or deadline failure, or an unparseable answer; the caller applies fail-open handling.'],
+      },
+    ],
+  },
+  {
     key: 'liveshareShares',
     summary: 'Owner-only Remote surface over the share-management operations.',
     description: 'Owner-only Remote surface over the share-management operations.\n\nThe Gateway decides each call through remote access, so a `share-viewer` Peer is refused before a method runs; the owner Peer reaches the one implementation that owns each share-management side effect. `create` takes its Session as the `sessionId` of its single request object, so the Session resource kind\'s default resolver names that Session for the call without a reader declared here.',
@@ -3002,6 +3041,32 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'memory',
+    summary: 'Learned workspace memory stored in local Markdown files (`ctx.memory`).',
+    description: 'Learned workspace memory stored in local Markdown files (`ctx.memory`). With `mode: \'off\'` no context is contributed and no write tool is registered.',
+    methods: [
+      {
+        signature: 'async directory(agent: Agent, signal?: AbortSignal): Promise<string>',
+        description: 'The memory directory of the agent\'s workspace.',
+        parameters: [{ name: 'agent', description: 'live agent whose working directory names the workspace.' }, { name: 'signal', description: 'cancellation for directory resolution.' }],
+        returns: 'the absolute workspace memory directory.',
+      },
+      {
+        signature: 'async snapshot(agent: Agent, signal: AbortSignal): Promise<MemorySnapshot | undefined>',
+        description: 'The context contribution for one workspace, or `undefined` when access is off.',
+        parameters: [{ name: 'agent', description: 'live agent whose workspace is read.' }, { name: 'signal', description: 'cancellation for directory resolution.' }],
+        returns: 'the note snapshot, or `undefined` when `mode` is `off`.',
+      },
+      {
+        signature: 'async write( agent: Agent, request: MemoryWriteRequest, callId: ToolCallId, signal: AbortSignal, ): Promise<MemoryWriteResult>',
+        description: 'Write one memory file under compare-and-swap and, under `ask`, human approval.',
+        parameters: [{ name: 'agent', description: 'live agent the write is attributed to.' }, { name: 'request', description: 'the target path, content, and optional base hash.' }, { name: 'callId', description: 'the tool call the approval request attaches to.' }, { name: 'signal', description: 'cancellation for the write.' }],
+        returns: 'the committed file\'s name, hash, size, and authorization.',
+        throws: ['{MemoryError} `MEMORY_DISABLED` when access is off, `MEMORY_INVALID_PATH` for a bad path, `MEMORY_SECRET_LIKE_CONTENT` for credential-shaped text, `MEMORY_CONFLICT` when the base hash does not match, `MEMORY_CONSOLIDATION_REQUIRED` when a size limit would be exceeded, and the `MEMORY_APPROVAL_*` codes for a refused, cancelled, or unavailable approval.'],
+      },
+    ],
+  },
+  {
     key: 'messageFeedback',
     summary: 'Session-log service; cold operations never construct a Session or Agent.',
     description: 'Session-log service; cold operations never construct a Session or Agent.',
@@ -3200,6 +3265,68 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'pluginAuthoring',
+    summary: 'Stage and review agent-authored plugin candidates.',
+    description: 'Stage and review agent-authored plugin candidates. Mutations are serialized per candidate; reads recover interrupted publication and reset candidates whose staged tree no longer matches their recorded hash.',
+    methods: [
+      {
+        signature: 'async create(agent: Agent, files: readonly AuthoringFile[], toolCallId?: string): Promise<AuthoringCandidate>',
+        description: 'Stage one new candidate from a complete initial file set.',
+        parameters: [{ name: 'agent', description: 'the authoring agent; supplies the origin and receives the log-only event.' }, { name: 'files', description: 'the candidate\'s complete initial files; must include `package.json`.' }, { name: 'toolCallId', description: 'the model tool call performing the step, when one exists.' }],
+        returns: 'the staged candidate in `draft`.',
+        throws: ['{PluginAuthoringError} on an unsafe path, quota breach, or malformed `package.json`.'],
+      },
+      {
+        signature: 'async write(agent: Agent, candidateId: CandidateId, expectedHash: string, files: readonly AuthoringFile[]): Promise<AuthoringCandidate>',
+        description: 'Replace one candidate\'s staged tree. The package identity must not change, and the caller must present the candidate hash it last observed, so a concurrent edit fails as stale. Any write clears test and review evidence and returns the candidate to `draft`.',
+        parameters: [{ name: 'agent', description: 'the authoring agent.' }, { name: 'candidateId', description: 'the candidate to edit.' }, { name: 'expectedHash', description: 'the candidate hash the caller last observed.' }, { name: 'files', description: 'the complete next file set.' }],
+        returns: 'the candidate in `draft` with re-bound evidence.',
+        throws: ['{PluginAuthoringError} on a terminal state, stale hash, unsafe path, quota breach, or changed identity.'],
+      },
+      {
+        signature: 'async test(agent: Agent, candidateId: CandidateId, expectedHash: string): Promise<AuthoringCandidate>',
+        description: 'Run a `draft` candidate\'s own `scripts.test` in a private copy of its staged tree. A passing run moves the candidate to `tested` with test evidence bound to the exact content hash; a failing run moves it to `failed`.',
+        parameters: [{ name: 'agent', description: 'the authoring agent.' }, { name: 'candidateId', description: 'the candidate to test.' }, { name: 'expectedHash', description: 'the candidate hash the caller last observed.' }],
+        returns: 'the candidate in `tested` or `failed`.',
+        throws: ['{PluginAuthoringError} on a non-draft state, stale hash, missing `scripts.test`, or absent subprocess provider.'],
+      },
+      {
+        signature: 'async submit(agent: Agent, candidateId: CandidateId, expectedHash: string): Promise<AuthoringCandidate>',
+        description: 'Submit a `tested` candidate for human review. The candidate must be tested with passing evidence bound to the exact content hash. Submission binds a review digest over the identity, base, content hash, test hash, and origin.',
+        parameters: [{ name: 'agent', description: 'the authoring agent.' }, { name: 'candidateId', description: 'the candidate to submit.' }, { name: 'expectedHash', description: 'the candidate hash the caller last observed.' }],
+        returns: 'the candidate in `review` with a bound review digest.',
+        throws: ['{PluginAuthoringError} on a non-tested state or stale hash.'],
+      },
+      {
+        signature: 'async approve( agent: Agent, candidateId: CandidateId, expectedHash: string, reviewHash: string, signal?: AbortSignal, ): Promise<AuthoringCandidate>',
+        description: 'Approve a reviewed candidate and publish it through the current profile\'s plugin manager. The candidate must be in `review` with matching content, review, test, and base hashes, and a human answerer must grant the approval. This method is meant for UI and RPC callers; the agent-facing tools never invoke it. A publication failure returns the candidate to `review` with its evidence intact.',
+        parameters: [{ name: 'agent', description: 'the approving agent; supplies the reviewer identity.' }, { name: 'candidateId', description: 'the candidate to approve.' }, { name: 'expectedHash', description: 'the reviewed candidate hash.' }, { name: 'reviewHash', description: 'the reviewed review digest.' }, { name: 'signal', description: 'cancellation for the approval request.' }],
+        returns: 'the candidate in `published`.',
+        throws: ['{PluginAuthoringError} on a non-review state, stale evidence, missing plugin manager, refused approval, or failed publication.'],
+      },
+      {
+        signature: 'async reject( agent: Agent, candidateId: CandidateId, expectedHash: string, reviewHash: string, signal?: AbortSignal, ): Promise<AuthoringCandidate>',
+        description: 'Reject a reviewed candidate. The same evidence checks as approval apply, and a human answerer must grant the decision. This method is meant for UI and RPC callers; the agent-facing tools never invoke it.',
+        parameters: [{ name: 'agent', description: 'the reviewing agent; supplies the reviewer identity.' }, { name: 'candidateId', description: 'the candidate to reject.' }, { name: 'expectedHash', description: 'the reviewed candidate hash.' }, { name: 'reviewHash', description: 'the reviewed review digest.' }, { name: 'signal', description: 'cancellation for the approval request.' }],
+        returns: 'the candidate in `rejected`.',
+        throws: ['{PluginAuthoringError} on a non-review state, stale evidence, or refused approval.'],
+      },
+      {
+        signature: 'async list(): Promise<AuthoringCandidateSummary[]>',
+        description: 'List every readable candidate as a compact row, recovering interrupted publication and resetting candidates whose staged tree changed.',
+        parameters: [],
+        returns: 'one row per stored candidate.',
+      },
+      {
+        signature: 'async show(candidateId: CandidateId): Promise<AuthoringCandidate>',
+        description: 'Read one candidate, recovering interrupted publication and resetting a candidate whose staged tree no longer matches its recorded hash.',
+        parameters: [{ name: 'candidateId', description: 'the candidate to read.' }],
+        returns: 'the recovered candidate.',
+        throws: ['{PluginAuthoringError} when the candidate is absent or malformed.'],
+      },
+    ],
+  },
+  {
     key: 'pluginManager',
     summary: 'Manage profile files and apply their declared reload lifecycle.',
     description: 'Manage profile files and apply their declared reload lifecycle.',
@@ -3363,6 +3490,37 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         parameters: [],
         returns: 'the first registry with a successful response, or null when disabled or neither responds successfully; results are cached.',
         throws: ['rejects when the service has been unloaded.'],
+      },
+    ],
+  },
+  {
+    key: 'principals',
+    summary: 'Service Definition of the principals capability seam; Providers implement every member.',
+    description: 'Service Definition of the principals capability seam; Providers implement every member.',
+    methods: [
+      {
+        signature: 'abstract actorOf(principal: Principal): Actor | undefined',
+        description: 'Resolve a Peer\'s principal to the user the policy knows.',
+        parameters: [{ name: 'principal', description: 'caller identity of a Peer.' }],
+        returns: 'the actor, or `undefined` for a principal that is not a listed `user`.',
+      },
+      {
+        signature: 'abstract authorize(principal: Principal, action: Action, target: Target): Decision',
+        description: 'Decide one action on one target. Never throws for a well-formed request; an unknown principal and a missing grant are deny decisions. Emits `principals/decision` before returning.',
+        parameters: [{ name: 'principal', description: 'caller identity of a Peer.' }, { name: 'action', description: 'the requested action.' }, { name: 'target', description: 'the requested target.' }],
+        returns: 'the decision, with a fresh `decisionId`.',
+      },
+      {
+        signature: 'abstract expandRowScope(actor: Actor, scope: RowScope): ExpandedRowScope',
+        description: 'Resolve a row scope for one actor.',
+        parameters: [{ name: 'actor', description: 'the actor the scope applies to.' }, { name: 'scope', description: 'the scope a decision carried.' }],
+        returns: 'concrete users, units, or regions a Consumer can filter rows by.',
+      },
+      {
+        signature: 'abstract subtreeOf(unit: OrgUnitId): readonly OrgUnitId[]',
+        description: 'The unit and all its descendants.',
+        parameters: [{ name: 'unit', description: 'root of the subtree.' }],
+        returns: 'the unit followed by its descendants; empty when the unit is not listed.',
       },
     ],
   },
@@ -3931,6 +4089,27 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'List file and directory candidates for one Agent\'s working directory.',
         parameters: [{ name: 'agent', description: 'target Agent resolved from the Session identity on the wire.' }, { name: 'query', description: 'path text following `@` or `@"`.' }, { name: 'signal', description: 'caller cancellation.' }],
         returns: 'deterministic path-only candidates from the composed provider.',
+      },
+    ],
+  },
+  {
+    key: 'sessionIntegrity',
+    summary: 'Hash-chain seals over stored session event logs (`ctx.sessionIntegrity`).',
+    description: 'Hash-chain seals over stored session event logs (`ctx.sessionIntegrity`). The seal lives in a separate storage domain from the session log, so it detects changes made to the log alone; someone who can rewrite both the log and the seal can also forge a matching chain.',
+    methods: [
+      {
+        signature: 'seal(id: SessionId): Promise<SealResult>',
+        description: 'Extend the session\'s seal over the events stored since the last seal. The covered prefix is read only as far as its last event, so a call costs the number of new events; use SessionIntegrity.verify to re-check content.',
+        parameters: [{ name: 'id', description: 'stored session to seal.' }],
+        returns: 'the chain position after the call.',
+        throws: ['SessionIntegrityError `SESSION_INTEGRITY_TRUNCATED` when the log has fewer events than the seal covers, `SESSION_INTEGRITY_SEQUENCE` when stored events are not contiguous.', 'SessionPersistenceNotFoundError when no stored session has the id.'],
+      },
+      {
+        signature: 'verify(id: SessionId): Promise<VerifyResult>',
+        description: 'Recompute the chain over the whole stored log and compare it with the seal.',
+        parameters: [{ name: 'id', description: 'stored session to check.' }],
+        returns: 'how many events the seal vouches for and how many follow it; a session with no seal has all events unsealed.',
+        throws: ['SessionIntegrityError `SESSION_INTEGRITY_MISMATCH` when an event inside the sealed prefix differs from what was sealed, `SESSION_INTEGRITY_TRUNCATED` when the log has fewer events than the seal covers, `SESSION_INTEGRITY_SEQUENCE` when stored events are not contiguous.', 'SessionPersistenceNotFoundError when no stored session has the id.'],
       },
     ],
   },
@@ -6245,6 +6424,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [],
   },
   {
+    name: 'deployment-policy/changed',
+    mode: 'emit',
+    signature: '\'deployment-policy/changed\'(): void',
+    summary: 'The ceiling was reloaded from the policy file, or emptied because the reload failed.',
+    description: 'The ceiling was reloaded from the policy file, or emptied because the reload failed. Consumers that cache granted capabilities recompute.',
+    parameters: [],
+  },
+  {
     name: 'domain/changed',
     mode: 'emit',
     signature: '\'domain/changed\'(change: DomainChanged): void',
@@ -6461,6 +6648,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'options', description: 'the full request. A LOOP-built request carries the process-local {@link markAgentLoopRequest} identity and arrives deep-frozen (mutation throws): its content is a pure function of the session log (the reconstructability Agent Note), so listeners read it, never rewrite it. Hand-built calls do not carry that marker; callers own their request inputs and must keep them unchanged until the stream settles.' }],
   },
   {
+    name: 'mcp-manager/admit',
+    mode: 'bail',
+    signature: '\'mcp-manager/admit\'(name: string, entry: VolatileSnapshot<McpManagedServerEntry>): string | undefined',
+    summary: 'Policy check of one server entry.',
+    description: 'Policy check of one server entry. The manager dispatches it when it validates entries (composition load, settings writes, registration), before it mounts an instance, and before it probes, so a listener attached after validation still stops the mount and the probe. The first listener that returns a reason refuses the entry: validation throws, a mount publishes a `failed` status with reason `load`, and a probe throws. Listeners are synchronous and must not read the entry\'s credential values.',
+    parameters: [{ name: 'name', description: 'the configured `servers` key or registered name.' }, { name: 'entry', description: 'the resolved entry before template expansion.' }],
+  },
+  {
     name: 'mcp-manager/status',
     mode: 'parallel',
     signature: '\'mcp-manager/status\'(name: string, status: McpManagedServerStatus): void | Promise<void>',
@@ -6475,6 +6670,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     summary: 'The selectable process catalog changed.',
     description: 'The selectable process catalog changed. Payload-free by design: consumers subscribe first, then re-read the complete catalog.',
     parameters: [],
+  },
+  {
+    name: 'plugin-manager/admit-install',
+    mode: 'serial',
+    signature: '\'plugin-manager/admit-install\'(install: PluginInstallAdmission): string | undefined | Promise<string | undefined>',
+    summary: 'Policy check of an installed bundle before it is applied.',
+    description: 'Policy check of an installed bundle before it is applied. The manager dispatches it after pnpm installed the package and the manifest and compatibility checks passed, and before the bundle is selected or any of its plugins starts. Listeners run in order and the first that returns a reason refuses the installation: the profile files go back as they were and the result reports an operation error carrying the reason.',
+    parameters: [{ name: 'install', description: 'the installed package\'s name, manifest version, requested spec and directory.' }],
   },
   {
     name: 'plugin-manager/changed',
@@ -6523,6 +6726,22 @@ export const EVENT_API: readonly EventApiEntry[] = [
     summary: 'The configured index sources changed.',
     description: 'The configured index sources changed.',
     parameters: [],
+  },
+  {
+    name: 'principals/changed',
+    mode: 'emit',
+    signature: '\'principals/changed\'(): void',
+    summary: 'The policy behind the Provider changed.',
+    description: 'The policy behind the Provider changed. Consumers that cache decisions or derived access, such as the Remote access snapshots, recompute.',
+    parameters: [],
+  },
+  {
+    name: 'principals/decision',
+    mode: 'emit',
+    signature: '\'principals/decision\'(principal: Principal, action: Action, target: Target, decision: Decision): void',
+    summary: 'One `authorize()` call was answered.',
+    description: 'One `authorize()` call was answered. Audit and observability listeners subscribe here; the decision is already final.',
+    parameters: [{ name: 'principal', description: 'the caller the decision is about.' }, { name: 'action', description: 'the requested action.' }, { name: 'target', description: 'the requested target.' }, { name: 'decision', description: 'the answer returned to the caller.' }],
   },
   {
     name: 'schedule/changed',
@@ -6587,6 +6806,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     summary: 'One profile entry\'s form values, availability, or page policy changed.',
     description: 'One profile entry\'s form values, availability, or page policy changed. Form clients re-read its schema, resolved values, and revision.',
     parameters: [{ name: 'ns', description: 'Profile entry id.' }, { name: 'revision', description: 'The entry\'s new revision.' }],
+  },
+  {
+    name: 'skills/admit',
+    mode: 'bail',
+    signature: '\'skills/admit\'(provider: string, candidate: SkillCandidate): string | undefined',
+    summary: 'Admission check for a candidate a skill provider lists.',
+    description: 'Admission check for a candidate a skill provider lists. The first listener that returns a non-empty reason drops the candidate from the catalog and logs the reason; no listener, or all returning `undefined`, admits it. Runtime contributions from `ctx.skills.register()` are plugin code and are not checked.',
+    parameters: [{ name: 'provider', description: 'name of the provider that listed the candidate.' }, { name: 'candidate', description: 'the candidate the provider listed.' }],
   },
   {
     name: 'skills/change',
@@ -6921,6 +7148,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface AccountWallet {\n    readonly currency: \'CNY\' | \'USD\';\n    readonly balance: string;\n}',
   },
   {
+    name: 'Action',
+    declaration: 'export type Action = \'select\' | \'export\' | \'execute\' | \'discover\' | `admin.${string}`;',
+  },
+  {
     name: 'ActionCardDecision',
     declaration: 'export interface ActionCardDecision {\n    readonly cardId: ActionCardId;\n    readonly action: string;\n    readonly phase: string;\n    readonly data?: ActionCardFields | undefined;\n}',
   },
@@ -6955,6 +7186,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ActionCardView',
     declaration: 'export interface ActionCardView {\n    readonly proposals: Readonly<Record<string, ActionCardProposal>>;\n    readonly decisions: Readonly<Record<string, ActionCardDecision>>;\n}',
+  },
+  {
+    name: 'Actor',
+    declaration: 'export interface Actor {\n    readonly userId: PrincipalUserId;\n    readonly orgUnit?: OrgUnitId;\n    readonly roles: readonly string[];\n}',
   },
   {
     name: 'AdapterRegistrationHandle',
@@ -7197,6 +7432,30 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type AuthKind = \'none\' | \'token\' | \'oauth\';',
   },
   {
+    name: 'AuthoringCandidate',
+    declaration: 'export interface AuthoringCandidate {\n    readonly candidateId: CandidateId;\n    readonly packageName: string;\n    readonly candidateHash: string;\n    readonly baseHash: string | null;\n    readonly reviewHash: string | null;\n    readonly tests: AuthoringTests | null;\n    readonly origin: AuthoringOrigin;\n    readonly reviewer: string | null;\n    readonly state: AuthoringState;\n    readonly message: string;\n    readonly createdAt: number;\n}',
+  },
+  {
+    name: 'AuthoringCandidateSummary',
+    declaration: 'export interface AuthoringCandidateSummary {\n    readonly candidateId: CandidateId;\n    readonly packageName: string;\n    readonly candidateHash: string;\n    readonly state: AuthoringState;\n}',
+  },
+  {
+    name: 'AuthoringFile',
+    declaration: 'export interface AuthoringFile {\n    readonly path: string;\n    readonly content: string;\n}',
+  },
+  {
+    name: 'AuthoringOrigin',
+    declaration: 'export interface AuthoringOrigin {\n    readonly sessionId: string;\n    readonly agentId: string;\n    readonly toolCallId?: string;\n}',
+  },
+  {
+    name: 'AuthoringState',
+    declaration: 'export type AuthoringState = typeof AUTHORING_STATES[number];',
+  },
+  {
+    name: 'AuthoringTests',
+    declaration: 'export interface AuthoringTests {\n    readonly hash: string;\n    readonly state: \'passed\' | \'failed\';\n    readonly output: string;\n    readonly completedAt: string;\n}',
+  },
+  {
     name: 'AuthorizationEntry',
     declaration: 'export interface AuthorizationEntry {\n    key: CredentialKey;\n    label: string;\n    methods: readonly AuthorizationMethod[];\n    inFlight: boolean;\n}',
   },
@@ -7315,6 +7574,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ButtonProps',
     declaration: 'export interface ButtonProps {\n    readonly label: string;\n    readonly hotkey?: string | undefined;\n    readonly disabled?: boolean | undefined;\n    readonly onPress?: (() => unknown) | undefined;\n}',
+  },
+  {
+    name: 'CandidateId',
+    declaration: 'export type CandidateId = Branded<\'CandidateId\'>;',
   },
   {
     name: 'ChangeRequestActivity',
@@ -7705,6 +7968,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ContextPressureProjection {\n    pressureTokens?: number;\n    projectedTokens?: number;\n    contextWindow?: number;\n}',
   },
   {
+    name: 'ContextSnapshotSection',
+    declaration: 'export interface ContextSnapshotSection {\n    readonly name: string;\n    readonly text: string;\n}',
+  },
+  {
     name: 'ContinuableCreateRequest',
     declaration: 'export interface ContinuableCreateRequest {\n    readonly cwd: string;\n    readonly sessionId: SessionId;\n    readonly parent: Agent;\n    readonly signal: AbortSignal;\n}',
   },
@@ -7903,6 +8170,22 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'DailyScheduleRecord',
     declaration: 'export interface DailyScheduleRecord {\n    readonly id: ScheduleId;\n    readonly kind: \'daily\';\n    readonly title: string;\n    readonly prompt: string;\n    readonly time: string;\n    readonly timeZone: string;\n    readonly scheduledAt: string;\n}',
+  },
+  {
+    name: 'Decision',
+    declaration: 'export interface Decision {\n    readonly decisionId: DecisionId;\n    readonly effect: DecisionEffect;\n    readonly rowFilter?: RowScope;\n    readonly fieldMask?: FieldMask;\n    readonly limits?: DecisionLimits;\n    readonly reason: string;\n    readonly expiresAt?: string;\n}',
+  },
+  {
+    name: 'DecisionEffect',
+    declaration: 'export type DecisionEffect = \'allow\' | \'deny\' | \'require_approval\';',
+  },
+  {
+    name: 'DecisionId',
+    declaration: 'export type DecisionId = Branded<\'DecisionId\'>;',
+  },
+  {
+    name: 'DecisionLimits',
+    declaration: 'export interface DecisionLimits {\n    readonly maxRows?: number;\n    readonly exportRequiresGrant?: boolean;\n}',
   },
   {
     name: 'DeepSeekApiKeyHeader',
@@ -8197,12 +8480,20 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface EveryScheduleRecord {\n    readonly id: ScheduleId;\n    readonly kind: \'every\';\n    readonly title: string;\n    readonly prompt: string;\n    readonly everySeconds: number;\n    readonly scheduledAt: string;\n}',
   },
   {
+    name: 'ExpandedRowScope',
+    declaration: 'export type ExpandedRowScope = {\n    readonly kind: \'all\';\n} | {\n    readonly kind: \'self\';\n    readonly userId: PrincipalUserId;\n} | {\n    readonly kind: \'units\';\n    readonly units: readonly OrgUnitId[];\n} | {\n    readonly kind: \'regions\';\n    readonly regions: readonly string[];\n} | {\n    readonly kind: \'none\';\n};',
+  },
+  {
     name: 'FeedbackCategory',
     declaration: 'export type FeedbackCategory = \'task-result\' | \'instruction-following\' | \'product-interaction\' | \'service-stability\' | \'resource-cost\' | \'security-privacy-permission\' | \'other\';',
   },
   {
     name: 'FiberState',
     declaration: 'export const enum FiberState {\n    PENDING,\n    LOADING,\n    ACTIVE,\n    FAILED,\n    DISPOSED,\n    UNLOADING\n}',
+  },
+  {
+    name: 'FieldMask',
+    declaration: 'export interface FieldMask {\n    readonly visible: readonly string[];\n    readonly masked: readonly string[];\n}',
   },
   {
     name: 'FileAttachmentRef',
@@ -8733,6 +9024,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface GoalView extends GoalSnapshot {\n    readonly roundsStarted: number;\n    readonly createdAt: number;\n    readonly updatedAt: number;\n    readonly activation: GoalActivation;\n}',
   },
   {
+    name: 'GrantCheck',
+    declaration: 'export interface GrantCheck {\n    granted: string[];\n    refused: string[];\n}',
+  },
+  {
     name: 'GrantRecord',
     declaration: 'export interface GrantRecord {\n    readonly kind: \'grant\';\n    readonly payload: unknown;\n}',
   },
@@ -9209,6 +9504,22 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type JsonValue = null | boolean | number | string | JsonValue[] | {\n    [key: string]: JsonValue;\n};',
   },
   {
+    name: 'JudgmentAnswer',
+    declaration: 'export interface JudgmentAnswer {\n    readonly verdict: JudgmentVerdict;\n    readonly cached: boolean;\n}',
+  },
+  {
+    name: 'JudgmentAskRequest',
+    declaration: 'export interface JudgmentAskRequest {\n    readonly session: Session;\n    readonly use: JudgmentUse;\n    readonly question: string;\n    readonly context: string;\n    readonly signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'JudgmentUse',
+    declaration: 'export type JudgmentUse = \'stop\' | \'title\';',
+  },
+  {
+    name: 'JudgmentVerdict',
+    declaration: 'export type JudgmentVerdict = \'yes\' | \'no\';',
+  },
+  {
     name: 'KnownSubagentCatalogFields',
     declaration: 'export type KnownSubagentCatalogFields = {\n    readonly mode: \'one-shot\';\n    readonly label?: string;\n} | {\n    readonly mode: \'external\';\n    readonly label?: string;\n    readonly name?: string;\n} | {\n    readonly mode: \'continuable\';\n    readonly label: string;\n    readonly name?: string;\n};',
   },
@@ -9489,6 +9800,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface McpConnectionStatusHandle {\n    current(): McpConnectionStatus;\n    closure(): McpCloseResult;\n    onChange(callback: (status: McpConnectionStatus) => void | Promise<void>): () => void;\n    registers(definition: ToolDefinition): boolean;\n}',
   },
   {
+    name: 'McpManagedServerEntry',
+    declaration: 'export interface McpManagedServerEntry {\n    oauth?: McpOAuthConfigInput;\n    transport: \'stdio\' | \'streamable-http\';\n    command: string;\n    args: string[];\n    env: Record<string, string>;\n    cwd: string;\n    url: string;\n    headers: Record<string, string>;\n    enabled: boolean;\n    toolCallTimeoutMs?: number;\n    startupTimeoutMs: number;\n    closeTimeoutMs?: number;\n    reconnect?: ReconnectConfig;\n    toolLoading: \'eager\' | \'on-demand\';\n}',
+  },
+  {
     name: 'McpManagedServerStatus',
     declaration: 'export type McpManagedServerStatus = McpConnectionStatus | {\n    state: \'disabled\';\n} | {\n    state: \'failed\';\n    reason: \'load\';\n    lastError: string;\n} | {\n    state: \'failed\';\n    reason: \'cleanup\';\n    result: McpCloseResult;\n};',
   },
@@ -9511,6 +9826,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'McpOAuthConfig',
     declaration: 'export interface McpOAuthConfig {\n    credentialKey: string;\n    clientId?: string;\n    scope?: string;\n    requestTimeoutMs: number;\n    authorizationTimeoutMs: number;\n}',
+  },
+  {
+    name: 'McpOAuthConfigInput',
+    declaration: 'export type McpOAuthConfigInput = Pick<McpOAuthConfig, \'credentialKey\'> & Partial<Omit<McpOAuthConfig, \'credentialKey\'>>;',
   },
   {
     name: 'McpProbeFailure',
@@ -9547,6 +9866,18 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'McpServerRegistration',
     declaration: 'export type McpServerRegistration = Omit<EntryInput, \'enabled\'>;',
+  },
+  {
+    name: 'MemorySnapshot',
+    declaration: 'export interface MemorySnapshot {\n    readonly directory: string;\n    readonly revision: string;\n    readonly content: string;\n    readonly sections: readonly ContextSnapshotSection[];\n}',
+  },
+  {
+    name: 'MemoryWriteRequest',
+    declaration: 'export interface MemoryWriteRequest {\n    readonly path: string;\n    readonly content: string;\n    readonly baseHash?: string;\n}',
+  },
+  {
+    name: 'MemoryWriteResult',
+    declaration: 'export interface MemoryWriteResult {\n    readonly path: string;\n    readonly hash: string;\n    readonly bytes: number;\n    readonly approval: \'auto\' | \'approved\';\n}',
   },
   {
     name: 'Mergeability',
@@ -9833,6 +10164,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type OptionalSessionSeq = SessionSeq | null;',
   },
   {
+    name: 'OrgUnitId',
+    declaration: 'export type OrgUnitId = Branded<\'OrgUnitId\'>;',
+  },
+  {
     name: 'OTelEventRecord',
     declaration: 'export interface OTelEventRecord {\n    eventName: string;\n    body: string;\n    timestamp: number;\n    severityNumber?: SeverityNumber;\n    attributes?: Record<string, OTelEventScalar | Record<string, OTelEventScalar>>;\n}',
   },
@@ -10017,6 +10352,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type PluginInspectProblem = \'invalid-spec\' | \'already-installed\' | \'not-found\' | \'not-a-package\' | \'not-a-bundle\' | \'network\' | \'unknown\';',
   },
   {
+    name: 'PluginInstallAdmission',
+    declaration: 'export interface PluginInstallAdmission {\n    readonly name: string;\n    readonly version?: string | undefined;\n    readonly spec: string;\n    readonly directory: string;\n}',
+  },
+  {
     name: 'PluginInstallCancellation',
     declaration: 'export interface PluginInstallCancellation {\n    readonly status: \'cancelled\' | \'too-late\' | \'not-running\';\n}',
   },
@@ -10143,6 +10482,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'PrincipalMap',
     declaration: 'export interface PrincipalMap {\n    owner: {\n        readonly kind: \'owner\';\n    };\n}',
+  },
+  {
+    name: 'PrincipalUserId',
+    declaration: 'export type PrincipalUserId = Branded<\'PrincipalUserId\'>;',
   },
   {
     name: 'ProductEvent',
@@ -10573,6 +10916,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type ReviewVerdict = \'approved\' | \'changes-requested\' | \'commented\' | \'dismissed\';',
   },
   {
+    name: 'RowScope',
+    declaration: 'export type RowScope = {\n    readonly kind: \'all_org\';\n} | {\n    readonly kind: \'self\';\n} | {\n    readonly kind: \'own_dept\';\n} | {\n    readonly kind: \'dept_subtree\';\n} | {\n    readonly kind: \'named_regions\';\n    readonly regions: readonly string[];\n};',
+  },
+  {
     name: 'RpcId',
     declaration: 'export type RpcId = Branded<\'rpc-id\'>;',
   },
@@ -10743,6 +11090,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ScopeKey',
     declaration: 'export type ScopeKey = object;',
+  },
+  {
+    name: 'SealResult',
+    declaration: 'export interface SealResult {\n    eventCount: number;\n    headDigest: string | null;\n    added: number;\n}',
   },
   {
     name: 'SearchFileMatches',
@@ -12105,6 +12456,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type TableValueOf<S extends DomainSpec, N extends keyof S[\'tables\']> = S[\'tables\'][N] extends DomainTableSpec<string, infer V> ? V : never;',
   },
   {
+    name: 'Target',
+    declaration: 'export interface Target {\n    readonly kind: TargetKind;\n    readonly id: string;\n}',
+  },
+  {
+    name: 'TargetKind',
+    declaration: 'export type TargetKind = typeof TARGET_KINDS[number];',
+  },
+  {
     name: 'TeamTaskAction',
     declaration: 'export type TeamTaskAction = \'claim\' | \'release\' | \'edit\' | \'set_dependencies\' | \'complete\' | \'reopen\' | \'reassign\' | \'delete\';',
   },
@@ -12683,6 +13042,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'VerifiedWebhookDelivery',
     declaration: 'export interface VerifiedWebhookDelivery<K extends string = string> {\n    readonly kind: K;\n    readonly source: WebhookSourceId;\n    readonly deliveryId: WebhookDeliveryId;\n    readonly event: WebhookEventOf<K>;\n    readonly receivedAt: number;\n}',
+  },
+  {
+    name: 'VerifyResult',
+    declaration: 'export interface VerifyResult {\n    sealedEvents: number;\n    unsealedEvents: number;\n}',
   },
   {
     name: 'ViewerPluginAccess',

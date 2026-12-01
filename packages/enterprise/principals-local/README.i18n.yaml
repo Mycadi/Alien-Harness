@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/enterprise/principals-local/README.md
+/:
+  en: 6d68bb560a16b529
+  zh: a8e004b3ce7db6c8
+/deepseek-ai-dsh-principals-local:
+  en: 76a67c2fc17ee222
+  zh: c17bb73f3d7f04d7
+/deepseek-ai-dsh-principals-local/summary:
+  en: c4af1c30902dfe8f
+  zh: b88b6a0190f2b257
+/deepseek-ai-dsh-principals-local/table-of-contents:
+  en: 80b31a934611cb4a
+  zh: 02a98dd6e7920ab6
+/deepseek-ai-dsh-principals-local/use-this-package:
+  en: bbff250eba0f1b89
+  zh: b20a47f82d8ab6e0
+/deepseek-ai-dsh-principals-local/use-this-package/setting-it-up:
+  en: 00a59b27e1ea6d64
+  zh: 3893ae2bdceddb1b
+/deepseek-ai-dsh-principals-local/use-this-package/writing-a-policy:
+  en: 3a66320edcf1e07a
+  zh: 183ef1fdbda69d89
+/deepseek-ai-dsh-principals-local/use-this-package/reloading:
+  en: b8b6ffd8c5376cbb
+  zh: 7ff5b53729bc00ec
+/deepseek-ai-dsh-principals-local/use-this-package/failures:
+  en: 419c9aab5d71f85f
+  zh: d5eb925ca36a2456
+/deepseek-ai-dsh-principals-local/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: 7ae097f3abcc5d9c
+/deepseek-ai-dsh-principals-local/understand-the-implementation/source-map:
+  en: 7bd9c9e50c361599
+  zh: d50847667ad91341
+/deepseek-ai-dsh-principals-local/understand-the-implementation/design:
+  en: 626ba725dc339086
+  zh: 265239d5c39077ed
+/deepseek-ai-dsh-principals-local/understand-the-implementation/origin:
+  en: 92fd9cfff895d815
+  zh: 5e4901ea130db582
+/deepseek-ai-dsh-principals-local/further-exploration:
+  en: 80cb9703d841c9b3
+  zh: a5e5d2f38d173212
+/deepseek-ai-dsh-principals-local/known-limitations-and-deferred-work:
+  en: 7f42ec3842b14d4b
+  zh: cb02e34c1ac05bad
+/deepseek-ai-dsh-principals-local/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

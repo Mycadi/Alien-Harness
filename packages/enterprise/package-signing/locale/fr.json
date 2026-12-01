@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Signature de paquets",
+    "description": "Vérifie les bundles installés au regard d'un catalogue signé et consigne chaque décision d'installation."
+  }
+}

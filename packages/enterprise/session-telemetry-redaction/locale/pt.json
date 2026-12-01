@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Redação de telemetria de sessão",
+    "description": "Redige e limita os registros de telemetria de sessão exportados antes de chegarem ao backend."
+  }
+}

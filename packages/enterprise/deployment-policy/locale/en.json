@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "deployment-policy",
+    "description": "Operator-owned grant ceiling that a customer-authored deployment directory cannot raise."
+  }
+}

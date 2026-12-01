@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/enterprise/governance-store/README.md
+/:
+  en: daa0c6908e89ea55
+  zh: 19675485bcf6aad9
+/deepseek-ai-dsh-governance-store:
+  en: f7678109947805a3
+  zh: afbeeab831f7771d
+/deepseek-ai-dsh-governance-store/summary:
+  en: f438794a7b82b149
+  zh: 6effb8bfd1ab81b0
+/deepseek-ai-dsh-governance-store/table-of-contents:
+  en: 80b31a934611cb4a
+  zh: 05f3f7f9cb2fd881
+/deepseek-ai-dsh-governance-store/use-this-package:
+  en: eeb414c868621296
+  zh: cad46aa4b8ca50a8
+/deepseek-ai-dsh-governance-store/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: 4ed0861911abaf5d
+/deepseek-ai-dsh-governance-store/understand-the-implementation/source-map:
+  en: 78f0ea1c2fd3e298
+  zh: f2223e7aa90eb75f
+/deepseek-ai-dsh-governance-store/understand-the-implementation/storage:
+  en: 934d1c2dc2a298b8
+  zh: 07fde99da68dab1f
+/deepseek-ai-dsh-governance-store/understand-the-implementation/origin:
+  en: 22c3ef364559439a
+  zh: f5ea5391ffb9f646
+/deepseek-ai-dsh-governance-store/further-exploration:
+  en: 2d5c64b27120f85e
+  zh: ea86d8fd98352742
+/deepseek-ai-dsh-governance-store/known-limitations-and-deferred-work:
+  en: 03ca59fe6e17c7ec
+  zh: 2be5b8d6303445ab
+/deepseek-ai-dsh-governance-store/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: bf458931352ca2bf

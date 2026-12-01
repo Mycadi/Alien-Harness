@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Assinatura de pacotes",
+    "description": "Verifica os bundles instalados em relação a um catálogo assinado e registra cada decisão de instalação."
+  }
+}

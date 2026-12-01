@@ -1827,6 +1827,33 @@ it.each([false, true])('rechecks installed bundle peers before accepting a disab
   expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toEqual(['core', 'extra'])
 })
 
+it.each([false, true])('asks plugin-manager/admit-install after the installed bundle passes its checks (refused=%s)', async (refused) => {
+  const { manager, dir, bundle, ctx } = await fixture()
+  const before = readFileSync(join(dir, 'package.json'), 'utf8')
+  const install = vi.spyOn(operations, 'runProfilePnpm').mockImplementation(async () => {
+    bundle('addon', [])
+    const profile = readProfileManifest('test', dir)
+    profile.dependencies = { ...profile.dependencies, addon: '1.0.0' }
+    writeFileSync(join(dir, 'package.json'), JSON.stringify(profile))
+    return { exitCode: 0, output: 'installed', truncated: false, logPath: join(dir, 'pnpm.log') }
+  })
+  onTestFinished(() => { install.mockRestore() })
+  const asked: unknown[] = []
+  ctx.on('plugin-manager/admit-install', async (candidate) => {
+    asked.push(candidate)
+    return refused ? 'unsigned package' : undefined
+  })
+  const result = await manager.installBundle('addon', { enabled: false })
+  expect(asked).toEqual([{ name: 'addon', version: '1.0.0', spec: 'addon', directory: join(dir, 'node_modules', 'addon') }])
+  if (refused) {
+    expect(result).toMatchObject({ application: 'failed', changed: false })
+    expect(JSON.stringify(result.error)).toContain('addon refused by policy: unsigned package')
+    expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe(before)
+  } else {
+    expect(result).toMatchObject({ application: 'applied', bundle: 'addon', version: '1.0.0' })
+  }
+})
+
 it('lists absent Official entries offline without resolving their packages or consulting registries', async () => {
   const { manager } = await fixture()
   const resolve = vi.spyOn(operations, 'bundleManifest')

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Lokale Principals",
+    "description": "Entscheiden Sie über den Datenzugriff anhand einer JSON-Richtliniendatei mit Organisationseinheiten, Benutzern und Rollen."
+  }
+}

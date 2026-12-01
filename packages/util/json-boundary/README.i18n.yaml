@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/util/json-boundary/README.md
+/:
+  en: 1c98be1020125084
+  zh: ba049f8668d77182
+/deepseek-ai-dsh-json-boundary:
+  en: 490fc38c667b4daa
+  zh: 98ef29a4420d8343
+/deepseek-ai-dsh-json-boundary/summary:
+  en: af1340b52ec9c7cc
+  zh: b956acf18acb121a
+/deepseek-ai-dsh-json-boundary/table-of-contents:
+  en: 80b31a934611cb4a
+  zh: 05f3f7f9cb2fd881
+/deepseek-ai-dsh-json-boundary/use-this-package:
+  en: 3a47435d3d4193e1
+  zh: c4997eea38859d07
+/deepseek-ai-dsh-json-boundary/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: 4ed0861911abaf5d
+/deepseek-ai-dsh-json-boundary/understand-the-implementation/source-map:
+  en: 4082738f2a48f3c7
+  zh: f4679583bfca908f
+/deepseek-ai-dsh-json-boundary/understand-the-implementation/origin:
+  en: 4537ba278d9f7e2e
+  zh: d59c2d60f9fe0a6a
+/deepseek-ai-dsh-json-boundary/further-exploration:
+  en: 11255305feb7ae92
+  zh: 3846cb6085d2b96c
+/deepseek-ai-dsh-json-boundary/known-limitations-and-deferred-work:
+  en: 3ce9ed76a6f7e128
+  zh: b86d610cf6320bc0
+/deepseek-ai-dsh-json-boundary/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: bf458931352ca2bf

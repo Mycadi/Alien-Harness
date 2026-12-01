@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "resource-governance",
+    "description": "Allowlists that decide which customer-authored MCP servers and skill providers are admitted."
+  }
+}

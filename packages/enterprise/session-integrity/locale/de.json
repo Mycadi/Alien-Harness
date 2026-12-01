@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Sitzungsintegrität",
+    "description": "Versiegelt gespeicherte Sitzungs-Ereignisprotokolle mit einer Hash-Kette und prüft sie bei Bedarf."
+  }
+}

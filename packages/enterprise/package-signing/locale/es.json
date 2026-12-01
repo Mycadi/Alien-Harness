@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Firma de paquetes",
+    "description": "Comprueba los bundles instalados con un catálogo firmado y registra cada decisión de instalación."
+  }
+}

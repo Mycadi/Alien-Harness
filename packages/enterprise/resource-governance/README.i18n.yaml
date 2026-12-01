@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/enterprise/resource-governance/README.md
+/:
+  en: 554d2fd1136556d9
+  zh: 1062e3ee3fab4a14
+/deepseek-ai-dsh-resource-governance:
+  en: 505ae5ddb3e99549
+  zh: 526283dc78d6e251
+/deepseek-ai-dsh-resource-governance/summary:
+  en: 2a59b04cda519e3d
+  zh: 85ca660e0c2ab83d
+/deepseek-ai-dsh-resource-governance/table-of-contents:
+  en: 80b31a934611cb4a
+  zh: 02a98dd6e7920ab6
+/deepseek-ai-dsh-resource-governance/use-this-package:
+  en: bbff250eba0f1b89
+  zh: b20a47f82d8ab6e0
+/deepseek-ai-dsh-resource-governance/use-this-package/setting-it-up:
+  en: 254cf75a4a6d2297
+  zh: ee7386ce787b24f8
+/deepseek-ai-dsh-resource-governance/use-this-package/what-is-refused:
+  en: a7da19c52c525875
+  zh: 6343f5023a20dbb8
+/deepseek-ai-dsh-resource-governance/use-this-package/failure-behavior:
+  en: c82b9d9f927a113b
+  zh: 2870ad8d3e54c6f6
+/deepseek-ai-dsh-resource-governance/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: 7ae097f3abcc5d9c
+/deepseek-ai-dsh-resource-governance/understand-the-implementation/source-map:
+  en: 625a128cd2c5deaa
+  zh: ac5e880ebd5dcafc
+/deepseek-ai-dsh-resource-governance/understand-the-implementation/design:
+  en: 3d365c82ef3ec5c8
+  zh: 18bba0916aee8730
+/deepseek-ai-dsh-resource-governance/further-exploration:
+  en: e2f03fbcca7c5bfb
+  zh: 540e603cb4f877d4
+/deepseek-ai-dsh-resource-governance/known-limitations-and-deferred-work:
+  en: 0bacebc0f957e005
+  zh: 3c7b47e7ce106a92
+/deepseek-ai-dsh-resource-governance/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

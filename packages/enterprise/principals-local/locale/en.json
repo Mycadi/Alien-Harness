@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "principals-local",
+    "description": "Decide data access from a JSON policy file of organization units, users, and roles."
+  }
+}

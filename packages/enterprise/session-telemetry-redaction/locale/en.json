@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "session-telemetry-redaction",
+    "description": "Redact and bound exported Session telemetry records before they reach the backend."
+  }
+}

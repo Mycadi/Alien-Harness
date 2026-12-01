@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "integridad de sesión",
+    "description": "Sella los registros de eventos de sesión almacenados con una cadena de hashes y los verifica bajo demanda."
+  }
+}

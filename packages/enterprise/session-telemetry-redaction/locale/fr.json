@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Masquage de la télémétrie de session",
+    "description": "Masque et borne les enregistrements de télémétrie de session exportés avant qu’ils n’atteignent le backend."
+  }
+}

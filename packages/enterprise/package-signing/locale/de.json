@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Paketsignaturprüfung",
+    "description": "Prüft installierte Bundles anhand eines signierten Katalogs und protokolliert jede Installationsentscheidung."
+  }
+}

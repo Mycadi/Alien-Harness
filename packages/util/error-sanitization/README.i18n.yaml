@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/util/error-sanitization/README.md
+/:
+  en: e9c2dd5847249135
+  zh: b2bbc8063b89db23
+/deepseek-ai-dsh-error-sanitization:
+  en: d6bf78a2fc2b6765
+  zh: f259de5c1a50b010
+/deepseek-ai-dsh-error-sanitization/summary:
+  en: cd5f533f2bea66bc
+  zh: 12d639f1ca673776
+/deepseek-ai-dsh-error-sanitization/table-of-contents:
+  en: 80b31a934611cb4a
+  zh: 05f3f7f9cb2fd881
+/deepseek-ai-dsh-error-sanitization/use-this-package:
+  en: 5ee7d755e07d4065
+  zh: eb79fd9c4e604192
+/deepseek-ai-dsh-error-sanitization/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: 4ed0861911abaf5d
+/deepseek-ai-dsh-error-sanitization/understand-the-implementation/source-map:
+  en: 4f6170788674dadf
+  zh: 6868150274ff22e8
+/deepseek-ai-dsh-error-sanitization/understand-the-implementation/origin:
+  en: f90a3ba82d3e83ac
+  zh: 71727a2be5ba07d4
+/deepseek-ai-dsh-error-sanitization/further-exploration:
+  en: c6072e071633fb36
+  zh: c61e73df89d43700
+/deepseek-ai-dsh-error-sanitization/known-limitations-and-deferred-work:
+  en: ea6ae7ef0aae02cb
+  zh: ed75ae2400740d0d
+/deepseek-ai-dsh-error-sanitization/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: bf458931352ca2bf

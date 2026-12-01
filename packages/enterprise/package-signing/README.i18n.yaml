@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/enterprise/package-signing/README.md
+/:
+  en: ca9a19644be42f85
+  zh: b893247bfd0082be
+/deepseek-ai-dsh-package-signing:
+  en: f8d6a59d9590290d
+  zh: 267126fab3bd7619
+/deepseek-ai-dsh-package-signing/summary:
+  en: 39d0ab2991a58384
+  zh: e2b1bf71e522c5f8
+/deepseek-ai-dsh-package-signing/table-of-contents:
+  en: 80b31a934611cb4a
+  zh: 05f3f7f9cb2fd881
+/deepseek-ai-dsh-package-signing/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-package-signing/use-this-package/setting-it-up:
+  en: 21fbb6d456f5487a
+  zh: f9068eecf15cd315
+/deepseek-ai-dsh-package-signing/use-this-package/what-is-checked:
+  en: 5478403a75f72013
+  zh: 71a8e04916be80a6
+/deepseek-ai-dsh-package-signing/use-this-package/the-decision-log:
+  en: ea5dc538204c753d
+  zh: 796a6c53b1ef498e
+/deepseek-ai-dsh-package-signing/use-this-package/failure-behavior:
+  en: a0757c00b6bd9c21
+  zh: 1f6597e99eb8ef82
+/deepseek-ai-dsh-package-signing/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: 4ed0861911abaf5d
+/deepseek-ai-dsh-package-signing/understand-the-implementation/source-map:
+  en: 03797062b304a876
+  zh: 7f73e41ed095e391
+/deepseek-ai-dsh-package-signing/understand-the-implementation/design:
+  en: 7db10e10060526d0
+  zh: 1f41bcaf8858453d
+/deepseek-ai-dsh-package-signing/further-exploration:
+  en: 2792de2d3e5dcd75
+  zh: 67de1bbc5d0ccad9
+/deepseek-ai-dsh-package-signing/known-limitations-and-deferred-work:
+  en: 8c9a6a08cbdcdc80
+  zh: 12c078180a68b11e
+/deepseek-ai-dsh-package-signing/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: bf458931352ca2bf

@@ -626,6 +626,28 @@ describe('SkillRegistry registry', () => {
     }
   })
 
+  it('drops provider candidates a skills/admit listener refuses and keeps runtime skills', async () => {
+    const ctx = new Context()
+    await ctx.plugin(SkillRegistry)
+    const admitted: string[] = []
+    ctx.on('skills/admit', (provider, candidate) => {
+      admitted.push(`${provider}:${candidate.name}`)
+      return candidate.name === 'blocked-skill' ? 'provider not allowed' : undefined
+    })
+    registerProvider(ctx, new MemoryProvider([memorySkill('blocked-skill', 'Blocked', 10), memorySkill('open-skill', 'Open', 10)]))
+    ctx.skills.register({
+      name: 'blocked-runtime',
+      description: 'Runtime',
+      source: 'runtime',
+      resourceBase: { kind: 'opaque', description: 'runtime memory' },
+      path: 'memory://blocked-runtime',
+      content: 'Runtime body.',
+    })
+
+    expect((await ctx.skills.list()).map(skill => skill.name)).toEqual(['blocked-runtime', 'open-skill'])
+    expect(admitted).toEqual(['memory:blocked-skill', 'memory:open-skill'])
+  })
+
   it('caches provider discovery, skips failing providers, and invalidates on runtime skills', async () => {
     const ctx = new Context()
     await ctx.plugin(SkillRegistry, { collectCacheMaxEntries: 1 })

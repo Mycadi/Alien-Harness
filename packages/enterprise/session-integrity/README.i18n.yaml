@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/enterprise/session-integrity/README.md
+/:
+  en: 12b570db924ce105
+  zh: c69e446b03ab5cfa
+/deepseek-ai-dsh-session-integrity:
+  en: 724b0e7fee7d999f
+  zh: 7f070eb30e84ec76
+/deepseek-ai-dsh-session-integrity/summary:
+  en: 588f723e199b3ed9
+  zh: 01b6ff029b2be988
+/deepseek-ai-dsh-session-integrity/table-of-contents:
+  en: 80b31a934611cb4a
+  zh: 9dafa922e38cc0f1
+/deepseek-ai-dsh-session-integrity/use-this-package:
+  en: bbff250eba0f1b89
+  zh: b20a47f82d8ab6e0
+/deepseek-ai-dsh-session-integrity/use-this-package/setting-it-up:
+  en: 4200f1de03013f15
+  zh: 7402bf37e04f079c
+/deepseek-ai-dsh-session-integrity/use-this-package/sealing-and-verifying:
+  en: 4d41c146455500f1
+  zh: 07d984dc8b6f5c3b
+/deepseek-ai-dsh-session-integrity/use-this-package/failure-behavior:
+  en: f34bfe602eed1c27
+  zh: cabfb59d14a0caea
+/deepseek-ai-dsh-session-integrity/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: 5623cef29c6d49fa
+/deepseek-ai-dsh-session-integrity/understand-the-implementation/source-map:
+  en: ca571dc28a8e0873
+  zh: 9a2f4265c35d4b19
+/deepseek-ai-dsh-session-integrity/understand-the-implementation/design:
+  en: 710a99ca7b16b743
+  zh: 8bf463a5ad3a467e
+/deepseek-ai-dsh-session-integrity/further-exploration:
+  en: b641703c39811063
+  zh: 7435415700546d6e
+/deepseek-ai-dsh-session-integrity/known-limitations-and-deferred-work:
+  en: 843d422c076f9ad3
+  zh: dc85a2414f26fa30
+/deepseek-ai-dsh-session-integrity/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8afd9c88279ec147

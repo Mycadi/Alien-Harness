@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "intégrité de session",
+    "description": "Scelle les journaux d’événements de session stockés avec une chaîne de hachages et les vérifie à la demande."
+  }
+}

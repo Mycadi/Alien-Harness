@@ -297,6 +297,17 @@ declare module '@deepseek-ai/cordis' {
      * @mode emit
      */
     'skills/change'(): void
+
+    /**
+     * Admission check for a candidate a skill provider lists. The first listener that returns a non-empty reason
+     * drops the candidate from the catalog and logs the reason; no listener, or all returning `undefined`, admits it.
+     * Runtime contributions from `ctx.skills.register()` are plugin code and are not checked.
+     * @mode bail
+     * @param provider - name of the provider that listed the candidate.
+     * @param candidate - the candidate the provider listed.
+     * @returns a refusal reason, or `undefined` to admit.
+     */
+    'skills/admit'(provider: string, candidate: SkillCandidate): string | undefined
   }
 }
 
@@ -614,6 +625,11 @@ export class SkillRegistry extends Service {
       if (!observation.complete) cacheable = false
       for (const candidate of observation.candidates) {
         validateCandidate(candidate, provider.name)
+        const refusal = this.ctx.bail('skills/admit', provider.name, candidate)
+        if (refusal !== undefined) {
+          this.ctx.logger.warn(`skill "${candidate.name}" from provider "${provider.name}" refused by policy: ${refusal}`)
+          continue
+        }
         candidates.push({ candidate, provider, providerOrder: order, localOrder, layer })
         localOrder += 1
       }

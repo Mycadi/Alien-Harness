@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/enterprise/principals/README.md
+/:
+  en: c5c82d2435b6be45
+  zh: ccc83ed00d6049ad
+/deepseek-ai-dsh-principals:
+  en: e23fde4acc0b9d12
+  zh: 79094a9fff5b7c80
+/deepseek-ai-dsh-principals/summary:
+  en: 123b2b3bb322960b
+  zh: 06d34261633d6202
+/deepseek-ai-dsh-principals/table-of-contents:
+  en: 80b31a934611cb4a
+  zh: 02a98dd6e7920ab6
+/deepseek-ai-dsh-principals/use-this-package:
+  en: bbff250eba0f1b89
+  zh: b20a47f82d8ab6e0
+/deepseek-ai-dsh-principals/use-this-package/choosing-a-provider:
+  en: 57858749ec7651b9
+  zh: e0721347bdfb0375
+/deepseek-ai-dsh-principals/use-this-package/asking-for-a-decision:
+  en: cd2a035adc78580a
+  zh: 0a23201dcb04a165
+/deepseek-ai-dsh-principals/use-this-package/actions-targets-and-ids:
+  en: 8c6f07f1ae14a439
+  zh: e143ce7e2f35ebd9
+/deepseek-ai-dsh-principals/use-this-package/events:
+  en: 528dd2d149bf4418
+  zh: 6eebbdb76378747f
+/deepseek-ai-dsh-principals/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: 7ae097f3abcc5d9c
+/deepseek-ai-dsh-principals/understand-the-implementation/source-map:
+  en: ee5be3794601a6f5
+  zh: c322316c9dd20bbf
+/deepseek-ai-dsh-principals/understand-the-implementation/design:
+  en: eb0654e30936f58b
+  zh: a8c43a4b83f282d6
+/deepseek-ai-dsh-principals/understand-the-implementation/origin:
+  en: 7da71d2a60ae4035
+  zh: d2a3a90d0cffc502
+/deepseek-ai-dsh-principals/further-exploration:
+  en: 918ea38410891d16
+  zh: d58a0d319f0d2072
+/deepseek-ai-dsh-principals/known-limitations-and-deferred-work:
+  en: e9d31b9251f314c6
+  zh: ad9a5b62e93e898c
+/deepseek-ai-dsh-principals/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

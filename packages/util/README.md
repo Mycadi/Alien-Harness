@@ -28,6 +28,7 @@ Each package provides one primitive or one data set; open a package page for how
 |---|---|
 | [`brand/`](brand/README.md) | Nominal string types and their stateless constructor |
 | [`error/`](error/README.md) | The dependency-free `HarnessError` base class with a stable machine-routable code |
+| [`error-sanitization/`](error-sanitization/README.md) | Masks secrets, local paths, and personal data, and withholds secret-shaped error messages |
 | [`package-manifest/`](package-manifest/README.md) | Shared TypeScript declarations for package manifests |
 | [`plugin-detail/`](plugin-detail/README.md) | Selects plugin detail documents and reads them from local packages and npm file CDNs |
 | [`plugin-market-index/`](plugin-market-index/README.md) | Validates plugin market index format 1 and builds pinned install arguments |
@@ -38,6 +39,7 @@ Each package provides one primitive or one data set; open a package page for how
 | [`values/`](values/README.md) | Validates, snapshots, compares, and freezes lossless JSON-compatible values |
 | [`home-paths/`](home-paths/README.md) | Resolves the single Harness home and joins shared user-data paths |
 | [`http-proxy/`](http-proxy/README.md) | Resolves one outbound proxy policy and installs it for `fetch`, SDK agents, and spawned children |
+| [`json-boundary/`](json-boundary/README.md) | Inspects untrusted JSON-shaped data under byte and depth limits and reports why a value was refused |
 | [`launch-environment/`](launch-environment/README.md) | Frozen launch environment that remembers which layer supplied each value |
 | [`atomic-write/`](atomic-write/README.md) | Atomic file replacement and cross-process writer locking |
 | [`lazy-require/`](lazy-require/README.md) | Loads CommonJS-compatible Host dependencies on first use with caller-relative resolution |

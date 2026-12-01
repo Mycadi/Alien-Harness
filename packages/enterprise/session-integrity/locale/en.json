@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "session-integrity",
+    "description": "Seals stored session event logs with a hash chain and verifies them on demand."
+  }
+}

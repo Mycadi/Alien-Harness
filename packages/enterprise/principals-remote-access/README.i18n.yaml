@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/enterprise/principals-remote-access/README.md
+/:
+  en: 551f1be18f3d044b
+  zh: 2ab099585412e73a
+/deepseek-ai-dsh-principals-remote-access:
+  en: 6dc1268df59f191f
+  zh: 6002e68c95ba8034
+/deepseek-ai-dsh-principals-remote-access/summary:
+  en: b4d6a57c79bd3d23
+  zh: 9f5c5c288b395de6
+/deepseek-ai-dsh-principals-remote-access/table-of-contents:
+  en: 80b31a934611cb4a
+  zh: 02a98dd6e7920ab6
+/deepseek-ai-dsh-principals-remote-access/use-this-package:
+  en: bbff250eba0f1b89
+  zh: b20a47f82d8ab6e0
+/deepseek-ai-dsh-principals-remote-access/use-this-package/setting-it-up:
+  en: 9fc55df43ace5863
+  zh: a7fc762867f33a4c
+/deepseek-ai-dsh-principals-remote-access/use-this-package/what-a-policy-rule-means:
+  en: 74fd74fed3a85dd0
+  zh: ae5db8afbd975569
+/deepseek-ai-dsh-principals-remote-access/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: 7ae097f3abcc5d9c
+/deepseek-ai-dsh-principals-remote-access/understand-the-implementation/source-map:
+  en: e3105cd871fa5c26
+  zh: 396e13795cefce6c
+/deepseek-ai-dsh-principals-remote-access/understand-the-implementation/design:
+  en: ee86640d04a04e79
+  zh: c8e31e74ef5ca235
+/deepseek-ai-dsh-principals-remote-access/further-exploration:
+  en: 503e1a3ee85fb7c9
+  zh: 2db38da92e9db19c
+/deepseek-ai-dsh-principals-remote-access/known-limitations-and-deferred-work:
+  en: 765fa9cae2fcb7f7
+  zh: 3aae7ea956a2e177
+/deepseek-ai-dsh-principals-remote-access/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

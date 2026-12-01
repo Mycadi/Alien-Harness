@@ -1132,6 +1132,8 @@ export class PluginManager extends TypertRemoteService {
         const compatibility = evaluatePluginCompatibility(manifest, readProfileVersionExemptions(this.profile.dir))
         if (compatibility !== undefined && !compatibility.exempted) throw new ManagementFailure('incompatible-version', [incompatiblePlugin(compatibility)])
         for (const file of bundlePatchPaths(dir, manifest.dsh.bundle)) loadOverlayPatches('dsh', file)
+        const refusal = await this.ownerContext.serial('plugin-manager/admit-install', { name, version: manifest.version, spec, directory: dir })
+        if (refusal !== undefined) throw new Error(`${name} refused by policy: ${refusal}`)
         version = manifest.version
         this.installedFrom.set(name, used)
       } catch (error) {

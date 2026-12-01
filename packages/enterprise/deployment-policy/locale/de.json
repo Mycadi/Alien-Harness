@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Deployment-Richtlinie",
+    "description": "Vom Betreiber verwaltete Berechtigungsobergrenze, die ein vom Kunden erstelltes Deployment-Verzeichnis nicht erhöhen kann."
+  }
+}
