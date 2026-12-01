@@ -129,6 +129,49 @@ interface AssembledContext {
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
+<a id="ctxmemory--memoryservice"></a>
+
+### `ctx.memory` — `MemoryService`
+
+Learned workspace memory stored in local Markdown files (`ctx.memory`). With `mode: 'off'` no context is contributed and no write tool is registered.
+
+```ts cordis-catalog
+/**
+ * The memory directory of the agent's workspace.
+ * @param agent - live agent whose working directory names the workspace.
+ * @param signal - cancellation for directory resolution.
+ * @returns the absolute workspace memory directory.
+ */
+async directory(agent: Agent, signal?: AbortSignal): Promise<string>
+
+/**
+ * The context contribution for one workspace, or `undefined` when access is off.
+ * @param agent - live agent whose workspace is read.
+ * @param signal - cancellation for directory resolution.
+ * @returns the note snapshot, or `undefined` when `mode` is `off`.
+ */
+async snapshot(agent: Agent, signal: AbortSignal): Promise<MemorySnapshot | undefined>
+
+/**
+ * Write one memory file under compare-and-swap and, under `ask`, human approval.
+ * @param agent - live agent the write is attributed to.
+ * @param request - the target path, content, and optional base hash.
+ * @param callId - the tool call the approval request attaches to.
+ * @param signal - cancellation for the write.
+ * @returns the committed file's name, hash, size, and authorization.
+ * @throws {MemoryError} `MEMORY_DISABLED` when access is off, `MEMORY_INVALID_PATH`
+ *   for a bad path, `MEMORY_SECRET_LIKE_CONTENT` for credential-shaped text,
+ *   `MEMORY_CONFLICT` when the base hash does not match, `MEMORY_CONSOLIDATION_REQUIRED`
+ *   when a size limit would be exceeded, and the `MEMORY_APPROVAL_*` codes for a
+ *   refused, cancelled, or unavailable approval.
+ */
+async write( agent: Agent, request: MemoryWriteRequest, callId: ToolCallId, signal: AbortSignal, ): Promise<MemoryWriteResult>
+```
+
+Types: [Agent](core.md) · [ToolCallId](core.md)
+
+Source: [`packages/context/memory-file/src/service.ts`](../../packages/context/memory-file/src/service.ts)
+
 <a id="ctxsystemprompt--systemprompt"></a>
 
 ### `ctx.systemPrompt` — `SystemPrompt`

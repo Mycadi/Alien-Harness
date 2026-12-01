@@ -161,6 +161,26 @@ interface SessionTitleProvider {
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
+<a id="ctxjudgment--judgmentservice"></a>
+
+### `ctx.judgment` — `JudgmentService`
+
+Side-model judgment service (`ctx.judgment`). It resolves one yes/no question through the configured route, caches verdicts in memory, bounds each request with a deadline, and never changes agent execution on a failure — the caller owns fail-open behavior. The `stop` and `title` uses are registered from the resolved configuration.
+
+```ts cordis-catalog
+/**
+ * Ask one yes/no question with the side model, reusing a cached verdict when
+ * an identical question and context were answered before.
+ * @param request - session, use, question, context, and optional cancellation.
+ * @returns the parsed verdict and whether a cached answer supplied it.
+ * @throws {Error} on an oversized input, an operational or deadline failure,
+ *   or an unparseable answer; the caller applies fail-open handling.
+ */
+async ask(request: JudgmentAskRequest): Promise<JudgmentAnswer>
+```
+
+Source: [`packages/session/judgment/src/index.ts`](../../packages/session/judgment/src/index.ts)
+
 <a id="ctxsessiontitle--sessiontitleservice"></a>
 
 ### `ctx.sessionTitle` — `SessionTitleService`

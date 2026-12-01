@@ -384,6 +384,40 @@ Serves the owner-only export upload route and the limits the browser checks firs
 
 Source: [`packages/experimental/deepseek-chat-import/src/index.ts`](../../packages/experimental/deepseek-chat-import/src/index.ts)
 
+<a id="ctxsessionintegrity--sessionintegrity"></a>
+
+### `ctx.sessionIntegrity` — `SessionIntegrity`
+
+Hash-chain seals over stored session event logs (`ctx.sessionIntegrity`). The seal lives in a separate storage domain from the session log, so it detects changes made to the log alone; someone who can rewrite both the log and the seal can also forge a matching chain.
+
+```ts cordis-catalog
+/**
+ * Extend the session's seal over the events stored since the last seal. The covered prefix is read only as far as
+ * its last event, so a call costs the number of new events; use {@link SessionIntegrity.verify} to re-check content.
+ * @param id - stored session to seal.
+ * @returns the chain position after the call.
+ * @throws SessionIntegrityError `SESSION_INTEGRITY_TRUNCATED` when the log has fewer events than the seal covers,
+ *   `SESSION_INTEGRITY_SEQUENCE` when stored events are not contiguous.
+ * @throws SessionPersistenceNotFoundError when no stored session has the id.
+ */
+seal(id: SessionId): Promise<SealResult>
+
+/**
+ * Recompute the chain over the whole stored log and compare it with the seal.
+ * @param id - stored session to check.
+ * @returns how many events the seal vouches for and how many follow it; a session with no seal has all events unsealed.
+ * @throws SessionIntegrityError `SESSION_INTEGRITY_MISMATCH` when an event inside the sealed prefix differs from
+ *   what was sealed, `SESSION_INTEGRITY_TRUNCATED` when the log has fewer events than the seal covers,
+ *   `SESSION_INTEGRITY_SEQUENCE` when stored events are not contiguous.
+ * @throws SessionPersistenceNotFoundError when no stored session has the id.
+ */
+verify(id: SessionId): Promise<VerifyResult>
+```
+
+Types: [SealResult](boot.zh.md) · [SessionId](core.zh.md) · [VerifyResult](boot.zh.md)
+
+Source: [`packages/enterprise/session-integrity/src/index.ts`](../../packages/enterprise/session-integrity/src/index.ts)
+
 <a id="ctxsessionpersistence--sessionpersistence-abstract-seam"></a>
 
 ### `ctx.sessionPersistence` — `SessionPersistence` (abstract seam)

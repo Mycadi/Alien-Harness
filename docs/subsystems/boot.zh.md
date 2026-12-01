@@ -366,6 +366,114 @@ async reconcileProfile(requiredIds: readonly string[] = []): Promise<ProfileReco
 
 Source: [`packages/boot/hmr/src/index.ts`](../../packages/boot/hmr/src/index.ts)
 
+<a id="ctxpluginauthoring--pluginauthoringservice"></a>
+
+### `ctx.pluginAuthoring` — `PluginAuthoringService`
+
+Stage and review agent-authored plugin candidates. Mutations are serialized per candidate; reads recover interrupted publication and reset candidates whose staged tree no longer matches their recorded hash.
+
+```ts cordis-catalog
+/**
+ * Stage one new candidate from a complete initial file set.
+ * @param agent - the authoring agent; supplies the origin and receives the log-only event.
+ * @param files - the candidate's complete initial files; must include `package.json`.
+ * @param toolCallId - the model tool call performing the step, when one exists.
+ * @returns the staged candidate in `draft`.
+ * @throws {PluginAuthoringError} on an unsafe path, quota breach, or malformed `package.json`.
+ */
+async create(agent: Agent, files: readonly AuthoringFile[], toolCallId?: string): Promise<AuthoringCandidate>
+
+/**
+ * Replace one candidate's staged tree. The package identity must not change,
+ * and the caller must present the candidate hash it last observed, so a
+ * concurrent edit fails as stale. Any write clears test and review evidence
+ * and returns the candidate to `draft`.
+ * @param agent - the authoring agent.
+ * @param candidateId - the candidate to edit.
+ * @param expectedHash - the candidate hash the caller last observed.
+ * @param files - the complete next file set.
+ * @returns the candidate in `draft` with re-bound evidence.
+ * @throws {PluginAuthoringError} on a terminal state, stale hash, unsafe path, quota breach, or changed identity.
+ */
+async write(agent: Agent, candidateId: CandidateId, expectedHash: string, files: readonly AuthoringFile[]): Promise<AuthoringCandidate>
+
+/**
+ * Run a `draft` candidate's own `scripts.test` in a private copy of its
+ * staged tree. A passing run moves the candidate to `tested` with test
+ * evidence bound to the exact content hash; a failing run moves it to
+ * `failed`.
+ * @param agent - the authoring agent.
+ * @param candidateId - the candidate to test.
+ * @param expectedHash - the candidate hash the caller last observed.
+ * @returns the candidate in `tested` or `failed`.
+ * @throws {PluginAuthoringError} on a non-draft state, stale hash, missing `scripts.test`, or absent subprocess provider.
+ */
+async test(agent: Agent, candidateId: CandidateId, expectedHash: string): Promise<AuthoringCandidate>
+
+/**
+ * Submit a `tested` candidate for human review. The candidate must be tested
+ * with passing evidence bound to the exact content hash. Submission binds a
+ * review digest over the identity, base, content hash, test hash, and origin.
+ * @param agent - the authoring agent.
+ * @param candidateId - the candidate to submit.
+ * @param expectedHash - the candidate hash the caller last observed.
+ * @returns the candidate in `review` with a bound review digest.
+ * @throws {PluginAuthoringError} on a non-tested state or stale hash.
+ */
+async submit(agent: Agent, candidateId: CandidateId, expectedHash: string): Promise<AuthoringCandidate>
+
+/**
+ * Approve a reviewed candidate and publish it through the current profile's
+ * plugin manager. The candidate must be in `review` with matching content,
+ * review, test, and base hashes, and a human answerer must grant the
+ * approval. This method is meant for UI and RPC callers; the agent-facing
+ * tools never invoke it. A publication failure returns the candidate to
+ * `review` with its evidence intact.
+ * @param agent - the approving agent; supplies the reviewer identity.
+ * @param candidateId - the candidate to approve.
+ * @param expectedHash - the reviewed candidate hash.
+ * @param reviewHash - the reviewed review digest.
+ * @param signal - cancellation for the approval request.
+ * @returns the candidate in `published`.
+ * @throws {PluginAuthoringError} on a non-review state, stale evidence, missing plugin manager, refused approval, or failed publication.
+ */
+async approve( agent: Agent, candidateId: CandidateId, expectedHash: string, reviewHash: string, signal?: AbortSignal, ): Promise<AuthoringCandidate>
+
+/**
+ * Reject a reviewed candidate. The same evidence checks as approval apply,
+ * and a human answerer must grant the decision. This method is meant for UI
+ * and RPC callers; the agent-facing tools never invoke it.
+ * @param agent - the reviewing agent; supplies the reviewer identity.
+ * @param candidateId - the candidate to reject.
+ * @param expectedHash - the reviewed candidate hash.
+ * @param reviewHash - the reviewed review digest.
+ * @param signal - cancellation for the approval request.
+ * @returns the candidate in `rejected`.
+ * @throws {PluginAuthoringError} on a non-review state, stale evidence, or refused approval.
+ */
+async reject( agent: Agent, candidateId: CandidateId, expectedHash: string, reviewHash: string, signal?: AbortSignal, ): Promise<AuthoringCandidate>
+
+/**
+ * List every readable candidate as a compact row, recovering interrupted
+ * publication and resetting candidates whose staged tree changed.
+ * @returns one row per stored candidate.
+ */
+async list(): Promise<AuthoringCandidateSummary[]>
+
+/**
+ * Read one candidate, recovering interrupted publication and resetting a
+ * candidate whose staged tree no longer matches its recorded hash.
+ * @param candidateId - the candidate to read.
+ * @returns the recovered candidate.
+ * @throws {PluginAuthoringError} when the candidate is absent or malformed.
+ */
+async show(candidateId: CandidateId): Promise<AuthoringCandidate>
+```
+
+Types: [Agent](core.zh.md)
+
+Source: [`packages/boot/plugin-authoring/src/index.ts`](../../packages/boot/plugin-authoring/src/index.ts)
+
 <a id="ctxpluginmanager--pluginmanager"></a>
 
 ### `ctx.pluginManager` — `PluginManager`
@@ -692,6 +800,27 @@ Source: [`packages/boot/hmr/src/index.ts`](../../packages/boot/hmr/src/index.ts)
 <a id="plugin-manager-events"></a>
 
 ### `plugin-manager/*` events
+
+<a id="plugin-manageradmit-install--serial"></a>
+
+#### `plugin-manager/admit-install` — serial
+
+Policy check of an installed bundle before it is applied. The manager dispatches it after pnpm installed the package and the manifest and compatibility checks passed, and before the bundle is selected or any of its plugins starts. Listeners run in order and the first that returns a reason refuses the installation: the profile files go back as they were and the result reports an operation error carrying the reason.
+
+```ts cordis-catalog
+/**
+ * Policy check of an installed bundle before it is applied. The manager dispatches it after pnpm installed the
+ * package and the manifest and compatibility checks passed, and before the bundle is selected or any of its
+ * plugins starts. Listeners run in order and the first that returns a reason refuses the installation: the profile
+ * files go back as they were and the result reports an operation error carrying the reason.
+ * @mode serial
+ * @param install - the installed package's name, manifest version, requested spec and directory.
+ * @returns a human-readable refusal reason, or `undefined` to leave the decision to other listeners.
+ */
+'plugin-manager/admit-install'(install: PluginInstallAdmission): string | undefined | Promise<string | undefined>
+```
+
+Source: [`packages/boot/plugin-manager/src/types.ts`](../../packages/boot/plugin-manager/src/types.ts)
 
 <a id="plugin-managerchanged--emit"></a>
 

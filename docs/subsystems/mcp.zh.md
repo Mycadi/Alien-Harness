@@ -305,6 +305,29 @@ Source: [`packages/mcp/mcp-resources/src/index.ts`](../../packages/mcp/mcp-resou
 
 ### `mcp-manager/*` events
 
+<a id="mcp-manageradmit--bail"></a>
+
+#### `mcp-manager/admit` — bail
+
+Policy check of one server entry. The manager dispatches it when it validates entries (composition load, settings writes, registration), before it mounts an instance, and before it probes, so a listener attached after validation still stops the mount and the probe. The first listener that returns a reason refuses the entry: validation throws, a mount publishes a `failed` status with reason `load`, and a probe throws. Listeners are synchronous and must not read the entry's credential values.
+
+```ts cordis-catalog
+/**
+ * Policy check of one server entry. The manager dispatches it when it validates entries (composition load,
+ * settings writes, registration), before it mounts an instance, and before it probes, so a listener attached
+ * after validation still stops the mount and the probe. The first listener that returns a reason refuses the
+ * entry: validation throws, a mount publishes a `failed` status with reason `load`, and a probe throws.
+ * Listeners are synchronous and must not read the entry's credential values.
+ * @param name - the configured `servers` key or registered name.
+ * @param entry - the resolved entry before template expansion.
+ * @returns a human-readable refusal reason, or `undefined` to leave the decision to other listeners.
+ * @mode bail
+ */
+'mcp-manager/admit'(name: string, entry: VolatileSnapshot<McpManagedServerEntry>): string | undefined
+```
+
+Source: [`packages/mcp/mcp-manager/src/index.ts`](../../packages/mcp/mcp-manager/src/index.ts)
+
 <a id="mcp-managerstatus--parallel"></a>
 
 #### `mcp-manager/status` — parallel

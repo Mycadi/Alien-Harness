@@ -355,6 +355,27 @@ Source: [`packages/connector/upstream-skills/src/index.ts`](../../packages/conne
 
 ### `skills/*` events
 
+<a id="skillsadmit--bail"></a>
+
+#### `skills/admit` — bail
+
+Admission check for a candidate a skill provider lists. The first listener that returns a non-empty reason drops the candidate from the catalog and logs the reason; no listener, or all returning `undefined`, admits it. Runtime contributions from `ctx.skills.register()` are plugin code and are not checked.
+
+```ts cordis-catalog
+/**
+ * Admission check for a candidate a skill provider lists. The first listener that returns a non-empty reason
+ * drops the candidate from the catalog and logs the reason; no listener, or all returning `undefined`, admits it.
+ * Runtime contributions from `ctx.skills.register()` are plugin code and are not checked.
+ * @mode bail
+ * @param provider - name of the provider that listed the candidate.
+ * @param candidate - the candidate the provider listed.
+ * @returns a refusal reason, or `undefined` to admit.
+ */
+'skills/admit'(provider: string, candidate: SkillCandidate): string | undefined
+```
+
+Source: [`packages/skill/skill/src/index.ts`](../../packages/skill/skill/src/index.ts)
+
 <a id="skillschange--emit"></a>
 
 #### `skills/change` — emit

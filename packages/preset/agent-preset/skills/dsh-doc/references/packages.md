@@ -43,6 +43,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 |---|---|---|
 | `@deepseek-ai/dsh-config-editor` | no | Persist plugin configuration through profile patches and Loader reconciliation |
 | `@deepseek-ai/dsh-hmr` | yes | Coordinated module and profile configuration hot reload |
+| `@deepseek-ai/dsh-plugin-authoring` | yes | Agent-authored plugin candidate staging with test, human review, and gated publication |
 | `@deepseek-ai/dsh-plugin-manager` | yes | Current-profile plugin and bundle management shared by dsh CLI, Web and agent tools |
 | `@deepseek-ai/dsh-plugin-market` | yes | Configured plugin market indexes for the Web Discover page and the plugin_market agent tool |
 
@@ -219,6 +220,18 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 |---|---|---|
 | `@deepseek-ai/dsh-office-kit` | yes | Shared Office rendering, conversion, and recalculation with bounded queues and caching |
 | `@deepseek-ai/dsh-tool-document` | yes | Model-facing Office tools for rendering, converting, and recalculating documents |
+
+## enterprise
+
+| Package | Config | Description |
+|---|---|---|
+| `@deepseek-ai/dsh-deployment-policy` | yes | Operator-owned grant ceiling for customer-authored deployments; refuses a policy file that lives inside the deployment directory |
+| `@deepseek-ai/dsh-package-signing` | yes | Digest and signed-catalog check of installed bundles, with an append-only decision log |
+| `@deepseek-ai/dsh-principals-local` | yes | File-backed principals Provider: organization units, users, and roles with ordered allow, deny, and approval rules |
+| `@deepseek-ai/dsh-principals-remote-access` | yes | Bridge from the principals seam into Remote access: governs listed endpoints for user principals with principals decisions |
+| `@deepseek-ai/dsh-resource-governance` | yes | Allowlists that refuse customer-authored MCP servers and skill providers an operator has not approved |
+| `@deepseek-ai/dsh-session-integrity` | yes | Tamper-evident hash-chain seals over stored session event logs, written at each flush and checked on demand |
+| `@deepseek-ai/dsh-session-telemetry-redaction` | yes | Mounts redaction rules on the session-telemetry record waterfall: metadata-only or redacted bounded content |
 
 ## experimental
 
@@ -436,6 +449,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
+| `@deepseek-ai/dsh-judgment` | yes | Side-model yes/no judgment with opt-in unexpected-stop and title-drift uses |
 | `@deepseek-ai/dsh-message-quotes` | no | Selected-text quotation and Markdown blockquote presentation |
 | `@deepseek-ai/dsh-session-checkpoint-policy` | no | Semantic session durability checkpoints before model requests and tool side effects |
 | `@deepseek-ai/dsh-session-log-deepseek` | yes | Incremental lossless session-log request extension for the official DeepSeek LLM API |
