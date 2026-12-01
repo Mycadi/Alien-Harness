@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`dsh-package-signing` 在 `plugin-manager/admit-install` 上挂载监听器。pnpm 安装组合包后，监听器对已安装文件计算哈希，并在运维人员用 Ed25519 密钥签名的目录中查找名称、版本与哈希。在 `enforce` 策略下，目录未列出的内容会被拒绝，profile 文件随之恢复。每个决定都追加到 JSON Lines 日志。设计参考 agnes-harness（Apache-2.0）；这里基于 DSH 自己的安装事件重新实现。
+`dsh-package-signing` 在 `plugin-manager/admit-install` 上挂载监听器。pnpm 安装组合包后，监听器对已安装文件计算哈希，并在运维人员用 Ed25519 密钥签名的目录中查找名称、版本与哈希。在 `enforce` 策略下，目录未列出的内容会被拒绝，profile 文件随之恢复。每个决定都追加到 JSON Lines 日志。设计参考 agnes-harness（Apache-2.0）；这里基于 AH 自己的安装事件重新实现。
 
 ## 目录
 

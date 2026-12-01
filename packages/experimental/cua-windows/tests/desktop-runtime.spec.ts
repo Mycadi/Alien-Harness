@@ -134,7 +134,7 @@ fixtureTest('adds permission attributes without merging discovery IDs or changin
   const params = { appHandle: runtime.appHandle, windowId, maxElements: 20, maxDepth: 5 }
   await expect(client.request('getState', { ...params, appHandle: launcher.appHandle }, signal))
     .rejects.toMatchObject({ code: 'WINDOW_CHANGED' })
-  expect(StateResult.parse(await client.request('getState', params, signal)).tree).toContain('DSH CUA owned test window')
+  expect(StateResult.parse(await client.request('getState', params, signal)).tree).toContain('AH CUA owned test window')
   const listed = NativeAppsResult.parse(await client.request('listApps', {}, signal))
   expect(listed.filter(app => app.id === runtimePath)).toHaveLength(1)
   const byId = selection.parse(await client.request('getApp', { selector: runtimePath }, signal))
@@ -142,12 +142,12 @@ fixtureTest('adds permission attributes without merging discovery IDs or changin
   const changed = once(reader, 'line')
   fixture.stdin.write('identity\n')
   await changed
-  expect(StateResult.parse(await client.request('getState', params, signal)).tree).toContain('DSH CUA owned test window')
+  expect(StateResult.parse(await client.request('getState', params, signal)).tree).toContain('AH CUA owned test window')
   expect(await client.request('listWindows', { appHandle: runtime.appHandle }, signal))
     .toEqual(expect.arrayContaining([expect.objectContaining({ windowId })]))
   expect(NativeAppsResult.parse(await client.request('listApps', {}, signal)))
-    .toEqual(expect.arrayContaining([expect.objectContaining({ id: 'DSH.Fixture.' + windowId })]))
-  const changedId = 'DSH.Fixture.' + windowId
+    .toEqual(expect.arrayContaining([expect.objectContaining({ id: 'AH.Fixture.' + windowId })]))
+  const changedId = 'AH.Fixture.' + windowId
   const changedApp = selection.parse(await client.request('getApp', { selector: changedId }, signal))
   expect(changedApp.authorization.id).not.toBe(runtime.authorization.id)
   expect(changedApp.authorization.attributes['windows.aumid']).toContain(changedId)

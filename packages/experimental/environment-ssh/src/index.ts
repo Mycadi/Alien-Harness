@@ -43,7 +43,7 @@ export interface Config {
   node: string
   /** `SHA256:` host-key fingerprints trusted without confirmation when the host is not yet in known_hosts. */
   hostKeys: string[]
-  /** Absolute known_hosts file where trusted keys are recorded; read before the user's own files. Omission uses the DSH state directory. */
+  /** Absolute known_hosts file where trusted keys are recorded; read before the user's own files. Omission uses the AH state directory. */
   knownHostsFile?: string
   /** `ssh` argv prefix; it cannot contain options, so the transport's host-key options always apply. Use ssh_config for options. */
   ssh: string[]

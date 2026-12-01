@@ -249,14 +249,14 @@ describe('WorkspacePicker', () => {
     const b = mount([
       { ...workspace('path', 'Archive'), path: '/projects/dsh/Archive' },
       workspace('fuzzy', 'deepseek-harness'),
-      workspace('substring', 'Team DSH'),
-      workspace('prefix', 'DSH release'),
+      workspace('substring', 'Team AH'),
+      workspace('prefix', 'AH release'),
     ])
     const search = screen.getByRole('searchbox', { name: '搜索工作区' })
     expect(screen.queryByRole('button', { name: '清除搜索' })).toBeNull()
     fireEvent.change(search, { target: { value: 'ＤＳＨ' } })
     expect(screen.getAllByRole('menuitem').map(entry => entry.textContent))
-      .toEqual(['DSH release', 'Team DSH', 'deepseek-harness', 'Archive', '添加工作区…'])
+      .toEqual(['AH release', 'Team AH', 'deepseek-harness', 'Archive', '添加工作区…'])
     fireEvent.keyDown(search, { key: 'Enter' })
     expect(b.onPick).toHaveBeenCalledWith(wid('prefix'))
   })

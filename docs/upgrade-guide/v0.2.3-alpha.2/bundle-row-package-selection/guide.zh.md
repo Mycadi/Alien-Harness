@@ -13,7 +13,7 @@ description: "安装进 profile 的包不再替换 bundle 以同名插入的插�
 
 bundle 把包声明在 `peerDependencies` 或 `devDependencies` 下、或者完全没有声明时，它的行不变：`<profile>/node_modules` 里有副本就加载那份，否则加载 `dsh` 自带的包。已安装插件自己的 import 不变：插件仍然得到它声明的副本。
 
-受影响的有三类。为了改变 bundle 的行所运行的内容而安装了第二份副本的 profile，不再得到那份副本。bundle 声明了依赖、又把它放在自己的 `node_modules` 里时（包括链接的开发检出目录），这一行改为运行这份副本，而不是 profile 顶层的副本或 `dsh` 自带的包。bundle 声明了依赖却没有安装时，它的行不再能从 profile 里的副本加载。三方插件写死了旧版 DSH 包的 profile 朝相反方向变化：内置行不再因不兼容而被禁用。
+受影响的有三类。为了改变 bundle 的行所运行的内容而安装了第二份副本的 profile，不再得到那份副本。bundle 声明了依赖、又把它放在自己的 `node_modules` 里时（包括链接的开发检出目录），这一行改为运行这份副本，而不是 profile 顶层的副本或 `dsh` 自带的包。bundle 声明了依赖却没有安装时，它的行不再能从 profile 里的副本加载。三方插件写死了旧版 AH 包的 profile 朝相反方向变化：内置行不再因不兼容而被禁用。
 
 ## 迁移
 

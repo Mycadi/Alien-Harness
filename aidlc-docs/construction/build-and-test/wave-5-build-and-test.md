@@ -2,7 +2,7 @@
 
 ## Units
 
-- **U12 leaf extensions** — gap analysis only, no code delta. All six agnes extensions (`approval-policy`, `privacy`, `hooks-runner`, `fs-checkpoint`, `artifacts-local` GC anchor proof, `history-index` owner refusal) are already covered by owned DSH surfaces, with one recorded deferral (the egress receipt chain, which has no DSH upload path to gate). Plan: `construction/plans/leaf-extensions-gap-analysis.md`.
+- **U12 leaf extensions** — gap analysis only, no code delta. All six agnes extensions (`approval-policy`, `privacy`, `hooks-runner`, `fs-checkpoint`, `artifacts-local` GC anchor proof, `history-index` owner refusal) are already covered by owned AH surfaces, with one recorded deferral (the egress receipt chain, which has no AH upload path to gate). Plan: `construction/plans/leaf-extensions-gap-analysis.md`.
 
 ## Build instructions
 

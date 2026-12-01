@@ -40,7 +40,7 @@ describe('Tencent Meeting plugin', () => {
 
   const runtimeContext = async () => renderContextSections(await ctx.systemPrompt.assemble())
 
-  it('publishes one tencent-meeting entry skill over the configured guide, with a body that carries the DSH guidance', async () => {
+  it('publishes one tencent-meeting entry skill over the configured guide, with a body that carries the AH guidance', async () => {
     await start()
     await ctx.plugin(TencentMeeting, { binDir, skillsDir })
 

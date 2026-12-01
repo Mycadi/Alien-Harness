@@ -48,7 +48,7 @@ bundle patch 在 profile 其他层之后插入 `notion` 行。插件需要 `mcpM
 | 已连接 | **退出登录**确认后删除本地 grant |
 | 暂时无法连接 | **重试**重启服务器并保留现有授权 |
 
-授权必须在 Host 所在机器的浏览器中完成。用户在 Notion 中同意授权后，回调页面说明 DSH 已收到授权，区块随后显示结果。离开页面不会取消授权尝试，尝试由 Host 持有。授权失败时显示**授权未完成，请重试**；页面操作失败时显示 toast。退出登录保留客户端注册，不会在 Notion 一侧撤销连接。
+授权必须在 Host 所在机器的浏览器中完成。用户在 Notion 中同意授权后，回调页面说明 AH 已收到授权，区块随后显示结果。离开页面不会取消授权尝试，尝试由 Host 持有。授权失败时显示**授权未完成，请重试**；页面操作失败时显示 toast。退出登录保留客户端注册，不会在 Notion 一侧撤销连接。
 
 页面通过 [`connectorAccounts` Remote](../../client/ui-connector-account/README.zh.md) 以 key `mcp:notion` 跟随账号，其按钮在该 Remote 上发起 `connect`、`sign-out` 或 `retry`，或取消授权尝试。在 Host 上，[`dsh-mcp-account`](../../mcp/mcp-account/README.zh.md) 通过管理器的 [OAuth 操作](../../mcp/mcp-manager/README.zh.md#oauth-authorization)执行它们：`startAuthorization('notion')` 返回一次授权尝试，其 `authorizationUrl` 由流报告，`cancelAuthorization('notion', id)` 取消它，`signOut('notion')` 删除 grant，`restart('notion')` 重试。其他 Remote 客户端可以使用同样的操作。
 
@@ -126,7 +126,7 @@ Tools named `mcp__notion__*` come from the Notion plugin. In user-facing replies
 
 #### Token 影响
 
-工具集与服务器说明由 Notion 服务器定义，其大小可能在 DSH 不更新的情况下变化。设为 `on-demand` 时，已连接的 Notion 的开销是服务器说明、加载工具、46 个工具约 6,400 字符的目录，以及 agent 已加载的定义；设为 `eager` 时，全部定义（约 214,500 字符）在每次请求中重复出现。
+工具集与服务器说明由 Notion 服务器定义，其大小可能在 AH 不更新的情况下变化。设为 `on-demand` 时，已连接的 Notion 的开销是服务器说明、加载工具、46 个工具约 6,400 字符的目录，以及 agent 已加载的定义；设为 `eager` 时，全部定义（约 214,500 字符）在每次请求中重复出现。
 
 #### KV Cache 影响
 

@@ -65,7 +65,7 @@ Gates a new package most often trips, one line each on what they enforce:
 | `scripts/check-workspace-constraints.ts` (`constraints`) | Workspace package invariants: manifest fields, dependency-section conventions, cordis in peer + dev deps, `workspace:*`/`workspace:~`. |
 | `scripts/verify-package-dependencies.ts` | npm dependency sections derived from the published faces (Host/Client) of each package. |
 | `scripts/verify-version-sync.ts` | Every released manifest carries the root version (`0.2.3-alpha.3`). |
-| `scripts/verify-dsh-package-licenses.ts` | DSH packages declare the correct `license` field (MIT). (Note: the file is `verify-dsh-package-licenses.ts`, NOT `verify-package-licenses.ts`.) |
+| `scripts/verify-dsh-package-licenses.ts` | AH packages declare the correct `license` field (MIT). (Note: the file is `verify-dsh-package-licenses.ts`, NOT `verify-package-licenses.ts`.) |
 | `scripts/verify-package-meta.ts` | Locale metadata, official SVG artwork, Node resource exports, publication selections. |
 | `scripts/verify-plugin-entry-exports.ts` | Function plugin exports `name`, `inject`, `Config`, `apply`; service plugin default-exports the plugin class. |
 | `scripts/verify-export-jsdoc.ts` | JSDoc on every non-vendored package export; `@param`/non-void `@returns` on function-like exports. |

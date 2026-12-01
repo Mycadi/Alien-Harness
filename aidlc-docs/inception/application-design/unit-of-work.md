@@ -15,7 +15,7 @@ User Stories were skipped (see execution-plan.md), so there is no story map. Eac
 | U8 package-signing | 3 | FR-8 | `enterprise/package-signing` over `boot/plugin-manager` | execute | High |
 | U9 session-integrity | 4 | FR-9 | `enterprise/session-integrity` | execute | High |
 | U10 process-hardening | 4 | FR-10 | Gap analysis vs `subprocess`/`sandbox`, then delta | skip | Medium |
-| U12 leaf extensions | 5 | FR-12 | One gap analysis per extension; port only what DSH lacks | skip | Medium |
+| U12 leaf extensions | 5 | FR-12 | One gap analysis per extension; port only what AH lacks | skip | Medium |
 
 ## Dependencies
 ```mermaid

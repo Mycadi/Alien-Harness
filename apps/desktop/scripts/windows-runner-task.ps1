@@ -39,7 +39,7 @@ if ($Action -eq 'register-boot') {
 $scheduler = New-Object -ComObject 'Schedule.Service'
 $scheduler.Connect()
 $task = Get-WindowsRunnerTask $scheduler $taskName
-if ($task -and $task.Definition.RegistrationInfo.Description -ne "DSH packaging runner: $RunnerRoot; owner: $sid") { throw 'Task ownership differs; inspect it in Task Scheduler.' }
+if ($task -and $task.Definition.RegistrationInfo.Description -ne "AH packaging runner: $RunnerRoot; owner: $sid") { throw 'Task ownership differs; inspect it in Task Scheduler.' }
 
 if ($Action -in @('install','register-boot')) {
     if ($task) { throw 'Task already installed; stop and uninstall before reinstalling.' }

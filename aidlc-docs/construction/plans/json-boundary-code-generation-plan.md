@@ -3,9 +3,9 @@
 Unit: `packages/util/json-boundary` (`@deepseek-ai/dsh-json-boundary`). Requirement FR-2.
 
 ## Gap analysis against agnes `protocol-validation`
-- `json-data.ts` (`inspectJsonData`): DSH `util/values` already validates lossless JSON (`isJsonValue`, `snapshotJsonValue`) and is stricter on prototypes. It has no byte or depth limit and reports no reason. **Port the bounded, reason-reporting inspector** on top of `hasPlainPrototype`.
-- `safe-image.ts`, `model-images.ts`, `attachments.ts`, `stored-attachments.ts`: DSH `attachment/attachment-local` already enforces byte, pixel and per-side limits with `sharp`. **Skipped.**
-- `validate.ts`, `check-plan.ts`: bound to TypeBox; DSH validates with schemastery. **Skipped.**
+- `json-data.ts` (`inspectJsonData`): AH `util/values` already validates lossless JSON (`isJsonValue`, `snapshotJsonValue`) and is stricter on prototypes. It has no byte or depth limit and reports no reason. **Port the bounded, reason-reporting inspector** on top of `hasPlainPrototype`.
+- `safe-image.ts`, `model-images.ts`, `attachments.ts`, `stored-attachments.ts`: AH `attachment/attachment-local` already enforces byte, pixel and per-side limits with `sharp`. **Skipped.**
+- `validate.ts`, `check-plan.ts`: bound to TypeBox; AH validates with schemastery. **Skipped.**
 
 Differences from agnes: limits are required arguments (no `DEFAULT_*` tunable), reasons are a closed union of codes, `-0` is rejected as lossy, and the walk stops at the byte limit before copying.
 

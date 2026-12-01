@@ -2,7 +2,7 @@
 
 ## Business Context Diagram
 
-DeepSeek Harness is an "all-plugin" agent harness: a local-first developer product that runs AI agents which use tools (shell, filesystem, web, MCP, etc.) against a user's workspace, recording every model-visible fact in a durable session log. It is shipped as a CLI, an Electron desktop app, a browser Web app, an out-of-process SDK, and an automation-only ACP server, all composed from the same plugin tree. Sources: `docs/architecture.md`, `packages/README.md`, `SAFETY.md`.
+Alien Harness is an "all-plugin" agent harness: a local-first developer product that runs AI agents which use tools (shell, filesystem, web, MCP, etc.) against a user's workspace, recording every model-visible fact in a durable session log. It is shipped as a CLI, an Electron desktop app, a browser Web app, an out-of-process SDK, and an automation-only ACP server, all composed from the same plugin tree. Sources: `docs/architecture.md`, `packages/README.md`, `SAFETY.md`.
 
 ```mermaid
 flowchart LR
@@ -10,7 +10,7 @@ flowchart LR
   Client["Browser Web client or Desktop window"]
   CLI["dsh CLI and profiles"]
   SDK["SDK or ACP automation client"]
-  Harness["DeepSeek Harness agent runtime"]
+  Harness["Alien Harness agent runtime"]
   Model["DeepSeek LLM and web APIs"]
   Workspace["Workspace files and processes"]
   Session["Durable session log and storage"]
@@ -34,7 +34,7 @@ Text alternative: A human drives the product through the Web/Desktop client or t
 
 ## Business Description
 
-DeepSeek Harness is a plugin framework for running coding/general agents. Cordis (`vendor/`, rescoped `@deepseek-ai/cordis` 4.2.0-alpha.2) is the underlying plugin framework: plugins contribute services (claimed as `ctx.<key>`), typed events, and reversible effects to a shared context; there is no privileged core to patch, even the agent loop and session log are replaceable plugins (`docs/architecture.md`, `docs/cordis-primer.md`). A running `dsh` is a plugin tree composed at boot from ordered layers: a profile lists bundles, each bundle inserts Cordis config rows, and later layers (profile patch, home patch, `--patch` overlays) replace or add rows (`docs/architecture.md#profiles-and-bundles`). `dsh-base` is the shared first layer of web/headless/sdk/acp profiles and mounts model adapters, tools, persistence, sandbox and approval policy, settings, credentials, and telemetry (`docs/architecture.md`, `packages/bundle/base/cordis.patch.yml`).
+Alien Harness is a plugin framework for running coding/general agents. Cordis (`vendor/`, rescoped `@deepseek-ai/cordis` 4.2.0-alpha.2) is the underlying plugin framework: plugins contribute services (claimed as `ctx.<key>`), typed events, and reversible effects to a shared context; there is no privileged core to patch, even the agent loop and session log are replaceable plugins (`docs/architecture.md`, `docs/cordis-primer.md`). A running `dsh` is a plugin tree composed at boot from ordered layers: a profile lists bundles, each bundle inserts Cordis config rows, and later layers (profile patch, home patch, `--patch` overlays) replace or add rows (`docs/architecture.md#profiles-and-bundles`). `dsh-base` is the shared first layer of web/headless/sdk/acp profiles and mounts model adapters, tools, persistence, sandbox and approval policy, settings, credentials, and telemetry (`docs/architecture.md`, `packages/bundle/base/cordis.patch.yml`).
 
 Work is organized as sessions, turns, and steps. A step is one model request plus the tools it causes; a turn is zero or more steps drained from admitted input. The append-only `SessionEvent` log is the source of the context the model sees: "model-visible means logged", and durable events must reconstruct any request (`docs/architecture.md#turn-flow`, `#session-log`). Capabilities are exposed as "seams": a swappable capability with a Service Definition, Service Provider(s), and Consumer(s); filesystem and subprocess providers share one execution world so pointing them at a remote sandbox moves Bash, PTY, and LSP together (`docs/architecture.md#capability-seams`, `docs/glossary.md#capability-seam`).
 
@@ -127,7 +127,7 @@ These are business-level descriptions of each of the 56 `packages/*` groups; the
 
 ### Agent collaboration and control
 
-- **subagent/** — Subagent seam and providers (in-process fork/spawn, ACP, DSH SDK, Claude Code, Codex) plus delegation/control tools.
+- **subagent/** — Subagent seam and providers (in-process fork/spawn, ACP, AH SDK, Claude Code, Codex) plus delegation/control tools.
 - **team/** — Shared task DAG/board and model-facing team tools for subagent trees.
 - **jobs/** — Background-job registry (`ctx.jobs`) with owner isolation, polling, cancellation, and job control tools.
 - **goal/** — Same-session durable goals, round driver, command, and tools.

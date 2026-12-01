@@ -1,6 +1,6 @@
 # Dependencies
 
-Read-only analysis derived from every `packages/*/*/package.json` (419 real workspaces; the 428 `package.json` files found under `packages/` include 9 typert generator test fixtures which are excluded here) plus `apps/*/package.json`, root `package.json`, `vendor/*/package.json`, and `pnpm-workspace.yaml`. Edges are computed from the union of each package's `dependencies` and `peerDependencies` (not `devDependencies`); DSH workspace packages are `@deepseek-ai/dsh-*` with `workspace:*`, vendored Cordis packages are `@deepseek-ai/*` with `workspace:~` (`AGENTS.md#conventions`, `packages/README.md#dependencies`). Authoritative generated graph: `docs/module-graph.md` (`pnpm run gen-module-graph`).
+Read-only analysis derived from every `packages/*/*/package.json` (419 real workspaces; the 428 `package.json` files found under `packages/` include 9 typert generator test fixtures which are excluded here) plus `apps/*/package.json`, root `package.json`, `vendor/*/package.json`, and `pnpm-workspace.yaml`. Edges are computed from the union of each package's `dependencies` and `peerDependencies` (not `devDependencies`); AH workspace packages are `@deepseek-ai/dsh-*` with `workspace:*`, vendored Cordis packages are `@deepseek-ai/*` with `workspace:~` (`AGENTS.md#conventions`, `packages/README.md#dependencies`). Authoritative generated graph: `docs/module-graph.md` (`pnpm run gen-module-graph`).
 
 ## Internal Dependency Layering (between package groups)
 
@@ -126,7 +126,7 @@ Derived from `package.json`; counts below are the number of distinct `@deepseek-
 ### Layering rules documented by the repo
 
 - **Extension plugins depend on Service Definitions, never concrete providers** (`packages/README.md#dependencies`). A capability separates Service Definition / Service Provider / Consumer roles when they evolve independently; composition bundles may depend on spine plugins. `dsh-agent-loop` is swappable; UI/hook/tool plugins use `dsh-agent`.
-- **Workspace dependency conventions**: DSH `workspace:*`, vendor/native `workspace:~`; harness packages declare `@deepseek-ai/cordis` in `peerDependencies`/`devDependencies` (`AGENTS.md#conventions`).
+- **Workspace dependency conventions**: AH `workspace:*`, vendor/native `workspace:~`; harness packages declare `@deepseek-ai/cordis` in `peerDependencies`/`devDependencies` (`AGENTS.md#conventions`).
 - **Composition roots**: `bundle/*` patches are the top layer; `apps/cli` (the `dsh` bin) is the application entry. Only `dsh` profiles launch supported Node apps (`docs/architecture.md#application-launch`); `scripts/verify-application-entrypoints.ts` enforces it.
 - **Layering gates**: `scripts/verify-package-dependencies.ts`, `scripts/verify-runtime-closure.ts`, `scripts/verify-default-product-isolation.ts`, `scripts/verify-client-domain-graph.ts`, `scripts/gen-module-graph.ts` (freshness of `docs/module-graph.md`), `scripts/product-package-policy.ts` (nonexperimental packages need product use or explicit classification).
 

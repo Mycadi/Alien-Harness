@@ -3,7 +3,7 @@
 Unit: `packages/enterprise/deployment-policy`. Requirement FR-5.
 
 ## Gap analysis against agnes `deployment-policy`
-- DSH has no operator-owned limit on what a customer-authored deployment may grant itself.
+- AH has no operator-owned limit on what a customer-authored deployment may grant itself.
 - **Ported**: the per-source grant ceiling, the rule that the policy file must resolve outside the deployment directory, and prefix coverage (`files/*`).
 - Reimplemented on `dsh-json-boundary` (bounded JSON) and `HarnessError` codes. Grants are opaque strings; mapping grants to capabilities stays with the Consumer.
 

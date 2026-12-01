@@ -143,7 +143,7 @@ describe('SSH transport through real Loader composition', () => {
     expect(await readFile(knownHosts, 'utf8')).toBe(`[box.example]:2222 ssh-ed25519 ${keyBase64}\n`)
   })
 
-  it('falls back to the destination name and port 22 and records keys in the DSH state directory by default', async () => {
+  it('falls back to the destination name and port 22 and records keys in the AH state directory by default', async () => {
     root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-rx-ssh-home-')))
     const home = root
     vi.stubEnv('DSH_HOME', home)

@@ -60,7 +60,7 @@ internal sealed class FixtureForm : Form
         var id = typeof(Win32.IPropertyStore).GUID;
         Marshal.ThrowExceptionForHR(Win32.SHGetPropertyStoreForWindow(Handle, ref id, out var store));
         var key = new Win32.PropertyKey { FormatId = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), PropertyId = 5 };
-        var value = new Win32.PropVariant { ValueType = 31, Pointer = Marshal.StringToCoTaskMemUni("DSH.Fixture." + (long)Handle) };
+        var value = new Win32.PropVariant { ValueType = 31, Pointer = Marshal.StringToCoTaskMemUni("AH.Fixture." + (long)Handle) };
         try { Marshal.ThrowExceptionForHR(store!.SetValue(ref key, ref value)); }
         finally { Win32.PropVariantClear(ref value); Marshal.FinalReleaseComObject(store!); }
     }
@@ -137,8 +137,8 @@ internal static class Program
     {
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
-        using var form = new FixtureForm("DSH CUA owned test window");
-        using var sibling = new FixtureForm("DSH CUA sibling test window");
+        using var form = new FixtureForm("AH CUA owned test window");
+        using var sibling = new FixtureForm("AH CUA sibling test window");
         form.Shown += (_, _) =>
         {
             Write(new { pid = Environment.ProcessId, state = form.Inspect() });

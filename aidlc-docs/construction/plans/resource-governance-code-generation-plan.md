@@ -3,10 +3,10 @@
 Unit: `packages/enterprise/resource-governance`, plus admission events in `mcp-manager` and `skill`. Requirement FR-6.
 
 ## Gap analysis against agnes `resource-control-*`
-- DSH `mcp-manager` and `skill` accept any entry or provider the settings layer hands them; nothing lets an operator restrict what a customer-authored configuration may start or load.
+- AH `mcp-manager` and `skill` accept any entry or provider the settings layer hands them; nothing lets an operator restrict what a customer-authored configuration may start or load.
 - **Ported**: default-deny stdio executable allowlist, shell executable refusal, reserved environment names, HTTP host allowlist, and a skill provider allowlist.
 - **Added beyond agnes**: https-only, no credentials in the URL, `*.suffix` host patterns that never match the apex.
-- **Skipped**: the HMAC-sealed OAuth state and the per-request epoch authorizer. DSH's OAuth callback is in-process and per attempt, compares state in constant time, and reacts to credential updates, so the sealed state would add a second mechanism for the same guarantee.
+- **Skipped**: the HMAC-sealed OAuth state and the per-request epoch authorizer. AH's OAuth callback is in-process and per attempt, compares state in constant time, and reacts to credential updates, so the sealed state would add a second mechanism for the same guarantee.
 - The resource store, trust state machine, and scan decisions move to U7.
 
 ## Steps

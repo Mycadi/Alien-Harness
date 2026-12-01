@@ -3,8 +3,8 @@
 Unit: `packages/enterprise/session-telemetry-redaction`. Requirement FR-4.
 
 ## Gap analysis against agnes `observability`
-- DSH `telemetry/otel` already exports queues, retries, and batching. `session-telemetry` ships the `session-telemetry/record` waterfall with **no rules**, so exports leave exactly as captured.
-- agnes metrics aggregation, trace correlation, and the diagnostic journal are skipped: DSH records no metrics or traces, and the session log is the audit source.
+- AH `telemetry/otel` already exports queues, retries, and batching. `session-telemetry` ships the `session-telemetry/record` waterfall with **no rules**, so exports leave exactly as captured.
+- agnes metrics aggregation, trace correlation, and the diagnostic journal are skipped: AH records no metrics or traces, and the session log is the audit source.
 - **Ported**: the `metadata|content` redaction modes with bounded content and private roots, built on U1 `dsh-error-sanitization`.
 
 ## Steps

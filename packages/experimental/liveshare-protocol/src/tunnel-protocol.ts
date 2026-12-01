@@ -77,7 +77,7 @@ export interface TunnelShareSpec extends SharePermissions {
   readonly ownerProviderId?: string
   readonly ownerTenantId?: string
   readonly ownerDisplayName: string
-  /** Display-only: the owner's DSH version shown on the Relay share picker. */
+  /** Display-only: the owner's AH version shown on the Relay share picker. */
   readonly dshVersion?: string
   /**
    * Display-only: the operating system this owner runs on, shown beside the share title.
@@ -87,7 +87,7 @@ export interface TunnelShareSpec extends SharePermissions {
    */
   readonly platform?: LiveshareOwnerPlatform
   /**
-   * Stable id of the owner DSH instance that published this share. Not display-only: the Relay groups
+   * Stable id of the owner AH instance that published this share. Not display-only: the Relay groups
    * shares of the same owner instance by it.
    */
   readonly ownerInstanceId?: string

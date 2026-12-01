@@ -42,7 +42,7 @@ function validLayout(): NpmPackageLock {
 }
 
 describe('npm install layout verifier', () => {
-  it('creates two incompatible versions of every DSH package', () => {
+  it('creates two incompatible versions of every AH package', () => {
     const index: RegistryIndex = new Map([
       ['@deepseek-ai/dsh', new Map([['0.1.1-rc.2', {
         name: '@deepseek-ai/dsh',
@@ -75,7 +75,7 @@ describe('npm install layout verifier', () => {
     expect(dual.get('@deepseek-ai/cordis')).toBe(index.get('@deepseek-ai/cordis'))
   })
 
-  it('accepts isolated DSH releases with one shared Cordis installation', () => {
+  it('accepts isolated AH releases with one shared Cordis installation', () => {
     expect(assertDualDshInstallLayout(validLayout())).toEqual({
       dshPackagesPerVersion: 3,
       checkedDshEdges: 4,
@@ -87,7 +87,7 @@ describe('npm install layout verifier', () => {
     ['react-dom', 'node_modules/react-dom'],
     ['react', 'node_modules/dsh-previous/node_modules/react'],
     ['react-dom', 'node_modules/dsh-previous/node_modules/react-dom'],
-  ])('rejects browser runtime %s installed at %s in the DSH-only consumer', (name, path) => {
+  ])('rejects browser runtime %s installed at %s in the AH-only consumer', (name, path) => {
     const layout = validLayout()
     const packages = { ...layout.packages, [path]: { version: '18.3.1' } }
     expect(() => assertDualDshInstallLayout({ ...layout, packages })).toThrow(
@@ -120,7 +120,7 @@ describe('npm install layout verifier', () => {
 })
 
 /**
- * One DSH release in which `dsh-first` depends on a package that requires zod as a peer and `dsh-second`
+ * One AH release in which `dsh-first` depends on a package that requires zod as a peer and `dsh-second`
  * pins zod. npm processes `dsh-first` before `dsh-second`.
  */
 function sharedZodRegistry(firstDeclaresZod: boolean): RegistryIndex {
@@ -161,9 +161,9 @@ describe('shared external package installation', () => {
     expect(() => withNewerExternalRelease(new Map(), 'zod')).toThrow('registry contains no release of zod')
   })
 
-  it('rejects a DSH package that leaves a required peer of its dependency undeclared', () => {
+  it('rejects an AH package that leaves a required peer of its dependency undeclared', () => {
     expect(() => { assertRequiredPeerDeclared(sharedZodRegistry(false), 'zod') }).toThrow(
-      'DSH package(s) depend on a package that requires zod as a peer without declaring zod:\n'
+      'AH package(s) depend on a package that requires zod as a peer without declaring zod:\n'
       + '  - @deepseek-ai/dsh-first: zod-peer-host@1.0.0 requires zod@^4.0.0\n',
     )
   })

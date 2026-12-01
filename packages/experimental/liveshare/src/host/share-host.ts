@@ -657,7 +657,7 @@ export async function apply(ctx: Context, config: Config): Promise<() => Promise
 /**
  * Take this host's claim on the owner state directory.
  *
- * A second host on the same DSH home reads the shares without publishing them: it must not move the
+ * A second host on the same AH home reads the shares without publishing them: it must not move the
  * holder's Relay registrations, and a share operation there would otherwise run against a state
  * another process is serving.
  * @param dir - Directory that holds the owner state file.

@@ -1,6 +1,6 @@
 /**
  * A task that needs Feishu ends with the card of its official connector, which the profile does not hold. The card
- * installs the connector at the running DSH version, lists the install scripts pnpm blocked on the first run, allows
+ * installs the connector at the running AH version, lists the install scripts pnpm blocked on the first run, allows
  * exactly those on the retry, and then leads to the connector's page, where its account is connected.
  */
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -121,7 +121,7 @@ describe('official connector recommendation for a task that needs the app', () =
     await card.getByRole('status').getByText('Enabled', { exact: true }).waitFor()
     await compareOrRefreshGolden(join(directory, 'enabled.expected.md'), await captureStableAria(page, '[data-action-card]', scaffold.workspaceCwd), scaffold.mode)
     expect(await listed(FEISHU)).toMatchObject({ installed: true, enabled: true })
-    // Both runs ask for the connector at the running DSH version, saved exactly; the retry allowed only the listed script.
+    // Both runs ask for the connector at the running AH version, saved exactly; the retry allowed only the listed script.
     const runs = JSON.parse(await readFile(join(profile, '.added'), 'utf8')) as string[][]
     expect(runs.map(run => run.slice(0, 2))).toEqual([[`${FEISHU}@${version}`, '--save-exact'], [`${FEISHU}@${version}`, '--save-exact']])
     expect(await readFile(join(profile, 'pnpm-workspace.yaml'), 'utf8')).toMatch(/allowBuilds:\s+["']?@larksuite\/cli@1\.0\.97["']?: true\s*$/)

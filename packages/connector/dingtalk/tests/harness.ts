@@ -1,5 +1,5 @@
 /**
- * A Host for DingTalk plugin specs: scripted dws processes, a temporary DSH home, bin directory, and skills directory,
+ * A Host for DingTalk plugin specs: scripted dws processes, a temporary AH home, bin directory, and skills directory,
  * and a recording Plugins page registry.
  */
 

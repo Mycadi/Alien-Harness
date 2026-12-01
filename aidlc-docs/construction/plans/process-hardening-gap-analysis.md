@@ -4,9 +4,9 @@
 
 What do agnes `package-isolation` `process.ts`, `process-win32.ts`, `process-output.ts`, and `select.ts` harden that `dsh-subprocess`/`dsh-subprocess-local` lack?
 
-## Finding: every hardening pattern already exists in DSH
+## Finding: every hardening pattern already exists in AH
 
-| agnes hardening | DSH equivalent |
+| agnes hardening | AH equivalent |
 |---|---|
 | `signalIsolatedProcessTree` refuses to signal when `child.pid` is undefined, because POSIX pid 0 means the caller's own group | `signalTree` returns early on `pid === undefined` (`subprocess-local/src/spawn.ts:139`); same class of failure is tested (`linux-scope.spec.ts` "does not signal a direct group before the launcher publishes a pid") |
 | Detached POSIX process group so cancellation reaps descendants | `spawnSubprocess` spawns `detained: platform !== 'win32'`; `killGroup` signals `-pid` |
@@ -18,12 +18,12 @@ What do agnes `package-isolation` `process.ts`, `process-win32.ts`, `process-out
 | Pre-abort rejection before spawn | `validateSubprocessSpec` throws a stable `AbortError` for an already-aborted signal |
 | ENOENT spawn failure preserved | Node-shaped ENOENT/EACCES preserved without replay (`native-containment.spec.ts`) |
 
-## What DSH has that agnes lacks
+## What AH has that agnes lacks
 
 Linux systemd-scope containment, a spill-to-file complete-output recovery path, a managed process range with `waitForExit` survivor tracking, and ConPTY terminal ownership — all stronger than the agnes baseline.
 
 ## Decision
 
-No code delta for U10. `select.ts` (package selection for out-of-process execution) has no DSH counterpart because DSH plugins run in-process under its sandbox model; porting it would create a second plugin-execution model, which the application-launch rule forbids.
+No code delta for U10. `select.ts` (package selection for out-of-process execution) has no AH counterpart because AH plugins run in-process under its sandbox model; porting it would create a second plugin-execution model, which the application-launch rule forbids.
 
 The outcome is this document: the gap analysis is the deliverable, so a future comparison does not repeat the survey.

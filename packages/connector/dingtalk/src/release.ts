@@ -1,5 +1,5 @@
 /**
- * The pinned dws release the plugin installs into the DSH cache: the executable and the upstream skills. In a profile
+ * The pinned dws release the plugin installs into the AH cache: the executable and the upstream skills. In a profile
  * they go to that profile's own cache directory, where the release in place replaces the earlier ones.
  */
 

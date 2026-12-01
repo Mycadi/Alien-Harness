@@ -65,7 +65,7 @@ final class CapabilitiesFixture: NSObject, NSApplicationDelegate, NSWindowDelega
         window = NSWindow(contentRect: NSRect(x: 140, y: 160, width: 640, height: 500),
                           styleMask: [.titled, .closable], backing: .buffered, defer: false)
         window.delegate = self
-        window.title = "DSH CUA capability checks"
+        window.title = "AH CUA capability checks"
         window.isReleasedWhenClosed = false
         window.animationBehavior = .none
         signal(SIGUSR1, SIG_IGN)

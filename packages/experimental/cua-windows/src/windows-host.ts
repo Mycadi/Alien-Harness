@@ -9,7 +9,7 @@ import type { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
 import { z } from 'zod'
 import type { NativeArchitecture } from './native-build.ts'
 
-/** DSH execution environment, independently of the Windows desktop it controls. */
+/** AH execution environment, independently of the Windows desktop it controls. */
 export type WindowsHost = 'windows' | 'wsl'
 
 /**

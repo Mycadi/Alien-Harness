@@ -3,7 +3,7 @@
 Unit: `packages/enterprise/package-signing` plus a hook in `packages/boot/plugin-manager`. Requirement FR-8.
 
 ## Gap analysis against agnes `package-provenance`
-- DSH's plugin manager installs bundles with pnpm and had no point where an operator could refuse installed content.
+- AH's plugin manager installs bundles with pnpm and had no point where an operator could refuse installed content.
 - **Ported**: Ed25519-signed catalog of approved name, version and tree digest; `enforce` and `record` policies; an append-only JSONL decision log; digest that refuses links and special files.
 - **Replaced**: agnes's install hook becomes the new serial event `plugin-manager/admit-install`, dispatched by `installBundle` after the compatibility check; a refusal throws and the existing rollback restores `package.json`, the lockfile and `node_modules`.
 - **Skipped**: registry attestation (npm provenance, Sigstore), which needs network trust roots outside the operator's catalog.

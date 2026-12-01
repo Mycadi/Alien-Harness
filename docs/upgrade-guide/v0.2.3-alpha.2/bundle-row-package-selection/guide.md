@@ -13,7 +13,7 @@ In 0.2.3-alpha.2, every plugin row of a profile loaded the nearest package of it
 
 A row whose bundle declares the package under `peerDependencies` or `devDependencies`, or not at all, is unchanged: it loads the copy in `<profile>/node_modules` when one exists, and otherwise the package `dsh` ships. Imports made by installed plugins are unchanged: a plugin still receives the copy it declares.
 
-Three groups are affected. A profile that installed a second copy of a package in order to change what a bundle's row runs no longer gets that copy. A bundle that declares a dependency and keeps it in its own `node_modules`, including a linked development checkout, now runs its row from that copy instead of the copy at the top of the profile or the one `dsh` ships. A bundle that declares a dependency it does not install can no longer load its row from a copy in the profile. A profile where a third-party plugin pinned an old DSH package changes in the other direction: the built-in row is no longer disabled as incompatible.
+Three groups are affected. A profile that installed a second copy of a package in order to change what a bundle's row runs no longer gets that copy. A bundle that declares a dependency and keeps it in its own `node_modules`, including a linked development checkout, now runs its row from that copy instead of the copy at the top of the profile or the one `dsh` ships. A bundle that declares a dependency it does not install can no longer load its row from a copy in the profile. A profile where a third-party plugin pinned an old AH package changes in the other direction: the built-in row is no longer disabled as incompatible.
 
 ## Migration
 

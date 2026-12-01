@@ -7,7 +7,7 @@ export type ConnectorId = 'feishu' | 'wecom' | 'dingtalk' | 'tencent-meeting' | 
 export interface Connector {
   /** Dictionary prefix of its title and description. */
   readonly id: ConnectorId
-  /** npm package name of its bundle, released with DSH at the same version. */
+  /** npm package name of its bundle, released with AH at the same version. */
   readonly packageName: string
 }
 

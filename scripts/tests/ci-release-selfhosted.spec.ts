@@ -185,7 +185,7 @@ it('keeps vendor publication manual and entirely hosted', () => {
   expect(Object.keys(publish.on)).toEqual(['workflow_dispatch'])
   for (const job of Object.values(publish.jobs)) expect(job['runs-on']).toBe(hosted)
 })
-it('keeps DSH publication manual and delegates all helper selections to the Mac workflow', () => {
+it('keeps AH publication manual and delegates all helper selections to the Mac workflow', () => {
   const publish = workflow('release-publish.yml')
   expect(Object.keys(publish.on)).toEqual(['workflow_dispatch'])
   const helper = publish.jobs['cua-helper-macos']!

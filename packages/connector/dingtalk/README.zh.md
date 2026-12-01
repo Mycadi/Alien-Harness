@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-钉钉插件让对话通过钉钉官方 CLI（DingTalk Workspace CLI，命令 `dws`）使用钉钉。它从一个固定版本的 release 下载这个 CLI 和钉钉官方技能到 DSH 缓存目录，在运行时上下文中把 `dws` 的绝对路径告诉模型，并注册一个 `dingtalk` skill 为这些技能建立索引。它把账号注册到 [连接器账号注册表](../../client/ui-connector-account/README.zh.md)，其插件页区块负责检查登录、通过浏览器登录、退出登录和取消操作。CLI 把登录保存在 `~/.dws` 和系统钥匙串中，与用户自己的终端共用。仅支持 macOS 和 Windows x64。
+钉钉插件让对话通过钉钉官方 CLI（DingTalk Workspace CLI，命令 `dws`）使用钉钉。它从一个固定版本的 release 下载这个 CLI 和钉钉官方技能到 AH 缓存目录，在运行时上下文中把 `dws` 的绝对路径告诉模型，并注册一个 `dingtalk` skill 为这些技能建立索引。它把账号注册到 [连接器账号注册表](../../client/ui-connector-account/README.zh.md)，其插件页区块负责检查登录、通过浏览器登录、退出登录和取消操作。CLI 把登录保存在 `~/.dws` 和系统钥匙串中，与用户自己的终端共用。仅支持 macOS 和 Windows x64。
 
 ## 目录
 
@@ -56,7 +56,7 @@ dsh plugin --profile web remove @deepseek-ai/dsh-dingtalk
 | `sign-out` | 用户确认后，对最近一次检查发现的账号运行 `auth logout --profile <corpId>:<userId>`，这也会让用户自己的终端退出该账号，然后重新检查 |
 | 取消 | 在登录等待授权时取消它，或在检查下载时取消下载，并等待命令或下载停止；其他步骤会被忽略 |
 
-检查运行 `auth status --format json`，它会向服务端刷新已过期的访问令牌，无论是否有用户登录，退出码都是 0。`authenticated` 为 true 时，账号为 `connected`，并带上 dws 报告的用户名和组织名；为 false 且原因属于 dws 报告为无法判断的几种（`local_state_requires_repair`、`local_state_unreadable`、`ciphertext_key_mismatch`、`dek_missing`、`keychain_unavailable`）时为 `unverified`；其余为 `signed-out`。退出码非零，或输出不是状态 JSON，会使检查失败并保留之前的账号状态，只是下载就位之后 `not-installed` 会换成 `unchecked`；下载没有完成时为 `not-installed`。退出登录要求两个 id 都存在，因此不会选中一个组织的全部账号；其他组织的账号保持登录，下一次检查显示 dws 届时报告的当前账号。`auth login` 在 stderr 中单独一行、带缩进打印的链接，只有是 `login.dingtalk.com` 上的 HTTPS 地址时才会提供。结果分为成功、已取消和失败。失败时，页面和 Host 日志显示命令和观察到的退出码；CLI 的输出会被省略。运行 DSH 的进程需要能访问 `~/.dws` 和该 CLI 的 macOS 钥匙串项；`DSH_HOME` 不会改变它们的位置。
+检查运行 `auth status --format json`，它会向服务端刷新已过期的访问令牌，无论是否有用户登录，退出码都是 0。`authenticated` 为 true 时，账号为 `connected`，并带上 dws 报告的用户名和组织名；为 false 且原因属于 dws 报告为无法判断的几种（`local_state_requires_repair`、`local_state_unreadable`、`ciphertext_key_mismatch`、`dek_missing`、`keychain_unavailable`）时为 `unverified`；其余为 `signed-out`。退出码非零，或输出不是状态 JSON，会使检查失败并保留之前的账号状态，只是下载就位之后 `not-installed` 会换成 `unchecked`；下载没有完成时为 `not-installed`。退出登录要求两个 id 都存在，因此不会选中一个组织的全部账号；其他组织的账号保持登录，下一次检查显示 dws 届时报告的当前账号。`auth login` 在 stderr 中单独一行、带缩进打印的链接，只有是 `login.dingtalk.com` 上的 HTTPS 地址时才会提供。结果分为成功、已取消和失败。失败时，页面和 Host 日志显示命令和观察到的退出码；CLI 的输出会被省略。运行 AH 的进程需要能访问 `~/.dws` 和该 CLI 的 macOS 钥匙串项；`DSH_HOME` 不会改变它们的位置。
 
 ### 配置
 
@@ -85,7 +85,7 @@ dsh plugin --profile web remove @deepseek-ai/dsh-dingtalk
 
 `dws` 和技能都已安装时，[CLI 账号 Service](../cli-account/README.zh.md) 在运行时上下文中把这个路径告诉模型；任一项缺失时，它在检查的第一条命令之前运行 `prepare` 步骤；它按同一路径运行每条命令，一次执行一个账号操作，并以退出码报告失败的命令。[`src/account.ts`](src/account.ts) 用 dws 的命令完成每个操作，从 `auth login` 的 stderr 行中读取授权链接，并解析 `auth status` 的 JSON。[`src/presentation.ts`](src/presentation.ts) 用 [`src/locales.ts`](src/locales.ts) 中的文案，把每个视图映射为注册表提供的区块。它把已登录账号的 id 留在 Host 上供退出登录使用；Remote 视图只包含名字。释放时取消进行中的操作，中止正在运行的命令和下载，并在这些进程退出后完成。
 
-[`skills/dingtalk/SKILL.md`](skills/dingtalk/SKILL.md) 是唯一的 skill：DSH 指引、16 个子指南的索引，以及打开方式。子指南是 release `v1.0.64` 的 `dws-skills.zip` 中的 `multi/` 目录树，上游安装程序默认使用它；另一种 `mono/` 是重复同样内容的单一入口。文件系统提供方只发现 `<root>/<name>/SKILL.md`，因此子指南不是独立的 skill。子指南之间用 `../dingtalk-shared/SKILL.md` 这样的相对路径互相引用，由于子指南保持同级布局，这些路径可以解析；它们的辅助脚本也从各自的 `scripts/` 目录运行。DSH 指引与子指南不一致时，总入口要求 Agent 以 DSH 指引为准：使用插件提供的 `dws`，不另装或升级，不运行 `dws skill setup`，并把登录交给插件页面。
+[`skills/dingtalk/SKILL.md`](skills/dingtalk/SKILL.md) 是唯一的 skill：AH 指引、16 个子指南的索引，以及打开方式。子指南是 release `v1.0.64` 的 `dws-skills.zip` 中的 `multi/` 目录树，上游安装程序默认使用它；另一种 `mono/` 是重复同样内容的单一入口。文件系统提供方只发现 `<root>/<name>/SKILL.md`，因此子指南不是独立的 skill。子指南之间用 `../dingtalk-shared/SKILL.md` 这样的相对路径互相引用，由于子指南保持同级布局，这些路径可以解析；它们的辅助脚本也从各自的 `scripts/` 目录运行。AH 指引与子指南不一致时，总入口要求 Agent 以 AH 指引为准：使用插件提供的 `dws`，不另装或升级，不运行 `dws skill setup`，并把登录交给插件页面。
 
 </details>
 
@@ -122,7 +122,7 @@ dsh plugin --profile web remove @deepseek-ai/dsh-dingtalk
 
 #### 模型看到的内容
 
-`dingtalk` 的 `skill` 工具结果约 2,400 个字符：DSH 指引、16 个子指南各一句话的索引，以及打开方式。DSH 指引要求 Agent 按当前运行时上下文给出的绝对路径运行插件提供的 `dws`，不另装或升级，不运行 `dws skill setup`，只用 `dws auth status --readonly --format json` 检查登录状态，在自己运行 `dws auth login --no-browser` 之前先请用户在插件页面连接，并在该命令第一次尝试时就申请 `sandbox_permissions`；命令因为写不了 `~/.dws` 而失败时，带 `sandbox_permissions` 重跑同一条命令，而不是请用户重新连接，对话中出现过一次这种拒绝后，后面访问钉钉数据的命令第一次运行就申请；dws 报告 CLI 访问未开启时，告诉用户需要组织管理员开启；两者不一致时以 DSH 指引为准。它的资源目录是 DSH 缓存中 skill 根目录下的 `dingtalk` 目录，因此 Agent 用文件工具而不是 `skill` 工具打开 `guides/<名字>/SKILL.md`，并以每个子指南自己的目录解析其中的相对路径和脚本。
+`dingtalk` 的 `skill` 工具结果约 2,400 个字符：AH 指引、16 个子指南各一句话的索引，以及打开方式。AH 指引要求 Agent 按当前运行时上下文给出的绝对路径运行插件提供的 `dws`，不另装或升级，不运行 `dws skill setup`，只用 `dws auth status --readonly --format json` 检查登录状态，在自己运行 `dws auth login --no-browser` 之前先请用户在插件页面连接，并在该命令第一次尝试时就申请 `sandbox_permissions`；命令因为写不了 `~/.dws` 而失败时，带 `sandbox_permissions` 重跑同一条命令，而不是请用户重新连接，对话中出现过一次这种拒绝后，后面访问钉钉数据的命令第一次运行就申请；dws 报告 CLI 访问未开启时，告诉用户需要组织管理员开启；两者不一致时以 AH 指引为准。它的资源目录是 AH 缓存中 skill 根目录下的 `dingtalk` 目录，因此 Agent 用文件工具而不是 `skill` 工具打开 `guides/<名字>/SKILL.md`，并以每个子指南自己的目录解析其中的相对路径和脚本。
 
 #### Token 影响
 
@@ -166,15 +166,15 @@ Scripts in the DingTalk skill call `dws` by name; start only the commands that r
 
 - 仅支持 macOS 和 Windows x64。固定的 Linux 归档未经验证，release 中的 Windows arm64 归档没有固定。
 - 命令必须在本 Host 上运行。组合把命令放到别处运行（例如通过 SSH）时，插件仍会加载，但每条运行 `dws` 的命令都会因为那里没有这个路径而失败。
-- 插件使用 CLI 的默认配置。在 DSH 中登录或退出登录会影响用户自己的终端，以及这台电脑上其他运行 dws 的程序，没有 DSH 专用的账号。页面只显示 dws 报告为当前的账号，不提供在已保存账号之间选择；在终端执行 `dws profile switch` 可以更换当前账号。
-- 从插件页面登录需要运行 DSH 的这台电脑上的浏览器，因为 CLI 的授权回调监听 `127.0.0.1`。
+- 插件使用 CLI 的默认配置。在 AH 中登录或退出登录会影响用户自己的终端，以及这台电脑上其他运行 dws 的程序，没有 AH 专用的账号。页面只显示 dws 报告为当前的账号，不提供在已保存账号之间选择；在终端执行 `dws profile switch` 可以更换当前账号。
+- 从插件页面登录需要运行 AH 的这台电脑上的浏览器，因为 CLI 的授权回调监听 `127.0.0.1`。
 - 插件不设置 `DWS_CHANNEL`，在只允许已登记渠道访问 CLI 的组织中未经验证。
 - 除非同时设置了 `binDir` 和 `skillsDir`，第一次检查需要能访问 GitHub 或 Gitee，成功之前没有 `dingtalk` skill；Gitee 镜像可能比 release 晚几天。下载源必须发送 `Content-Length`。
-- dws 保留其默认的遥测和更新检查；DSH 指引要求 Agent 不要升级它。
+- dws 保留其默认的遥测和更新检查；AH 指引要求 Agent 不要升级它。
 - 在文件沙箱下，访问钉钉数据的 `dws` 命令都会在打开 `~/.dws` 下的锁文件时失败，每条命令都需要单条命令审批才能运行。不带 `--readonly` 的 `dws auth status` 在文件沙箱下以退出码 0 把已登录的账号报告成未登录，因此自己运行这项检查的子指南脚本（例如考勤签到报表）会以登录错误退出。
 - 移除插件后，已下载的资产和 skill 根目录仍会留在 Harness 缓存中。每个加载该插件的 profile 都各自下载一份 dws 和技能。没有 profile 时，换到新的 release 后，更早的 release 也会留在那里。
 - 同一个 profile 的多个进程可以同时运行该插件的不同版本，例如一个在插件更新之前启动，另一个在更新之后启动。后启动的进程会删除先启动的进程正在使用的 release：在先启动的进程中，运行 `dws` 的命令失败，技能目录中也没有 `dingtalk` skill，直到它下一次检查重新下载完成。此后两个 release 都保留，直到这个 profile 的某个进程再次加载该插件。
-- 子指南对应 release `v1.0.64`；更新版本需要修改固定的大小和摘要，再对照新的子指南检查总入口的索引和 DSH 指引。
+- 子指南对应 release `v1.0.64`；更新版本需要修改固定的大小和摘要，再对照新的子指南检查总入口的索引和 AH 指引。
 
 <a id="dev-note"></a>
 ### 开发备注

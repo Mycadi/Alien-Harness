@@ -1,6 +1,6 @@
 # Application Design: Services and Orchestration
 
-Method-level design is deferred to per-unit Functional Design (U3, U6, U7, U8, U9) because it depends on the concrete DSH APIs found while implementing each unit.
+Method-level design is deferred to per-unit Functional Design (U3, U6, U7, U8, U9) because it depends on the concrete AH APIs found while implementing each unit.
 
 ## Service `ctx.principals` (Definition: `enterprise/principals`)
 - Abstract Cordis `Service`, not a TypeScript interface.

@@ -2,7 +2,7 @@
 
 ## Question
 
-Which agnes README features were missing after Waves 1-5, and which can DSH host without a second runtime model?
+Which agnes README features were missing after Waves 1-5, and which can AH host without a second runtime model?
 
 ## Findings
 
@@ -21,4 +21,4 @@ Which agnes README features were missing after Waves 1-5, and which can DSH host
 
 ## U16 hot upgrade
 
-Agnes pins each session to a plugin generation snapshot and drains old generations after a host upgrade. DSH has no plugin-generation concept (its "generation" is the Session log format version). Adding one needs a generation model in the loader, a Session event recording the pinned generation, reconciliation of unknown outcomes, and expected-output updates in both SDKs. This is a runtime change to a documented extension point, so it is not built without the user's decision.
+Agnes pins each session to a plugin generation snapshot and drains old generations after a host upgrade. AH has no plugin-generation concept (its "generation" is the Session log format version). Adding one needs a generation model in the loader, a Session event recording the pinned generation, reconciliation of unknown outcomes, and expected-output updates in both SDKs. This is a runtime change to a documented extension point, so it is not built without the user's decision.

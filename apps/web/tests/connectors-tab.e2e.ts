@@ -26,7 +26,7 @@ const connectorFiles = (name: string, id: string, version: string) => ({
   'index.js': 'export function apply() {}\n',
 })
 
-it('lists the official connectors, opens and switches an installed one, and installs a missing one at the running DSH version', async () => {
+it('lists the official connectors, opens and switches an installed one, and installs a missing one at the running AH version', async () => {
   const root = await mkdtemp(join(tmpdir(), 'connectors-tab-web-'))
   const owned: { scaffold?: WebScaffold; browser?: Browser } = {}
   onTestFinished(async () => {
@@ -89,7 +89,7 @@ it('lists the official connectors, opens and switches an installed one, and inst
   await panel.getByRole('button', { name: '返回插件', exact: true }).click()
   await feishu.waitFor()
 
-  // Install hands the page's dialog the connector at the running DSH version; the dialog names it by the tab's title.
+  // Install hands the page's dialog the connector at the running AH version; the dialog names it by the tab's title.
   const wecomRow = panel.locator('[data-connector="wecom"]')
   await wecomRow.getByRole('button', { name: '安装 企业微信', exact: true }).click()
   const dialog = page.getByRole('dialog')

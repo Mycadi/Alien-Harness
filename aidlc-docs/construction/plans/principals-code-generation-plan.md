@@ -3,7 +3,7 @@
 Units: `packages/enterprise/principals`, `principals-local`, `principals-remote-access`. Requirement FR-3. Design decisions D1-D12 are in `construction/principals/functional-design/functional-design.md`.
 
 ## Gap analysis against agnes `principals` / `principals-local`
-- DSH `remoteAccess` already does method-level RBAC for non-owner Peers. It has no organization hierarchy, row scope, field mask, limits, approval, expiry, or decision id. **Port the data-level decision model as a new capability seam.**
+- AH `remoteAccess` already does method-level RBAC for non-owner Peers. It has no organization hierarchy, row scope, field mask, limits, approval, expiry, or decision id. **Port the data-level decision model as a new capability seam.**
 - The agnes local Provider allows every request. **Replaced** by a JSON policy file with ordered first-match rules, expiry, and `reload()`.
 - The bridge only maps method-level answers (`effect`, `reason`) into `remoteAccess`; row filters and masks stay with Consumers that read the decision.
 - Session events for model-visible decisions are not written here. U6 owns that.

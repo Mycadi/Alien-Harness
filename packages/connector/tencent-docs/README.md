@@ -48,7 +48,7 @@ While the plugin is on, its page on the **Plugins** page shows a **Tencent Docs 
 | Connected | **Sign out** asks for confirmation, then deletes the local grant |
 | Cannot connect right now | **Retry** restarts the server and keeps the existing grant |
 
-Authorization must be completed in a browser on the Host machine. After the user approves access in Tencent Docs, the callback page says DSH received the authorization; the section then shows the result. Leaving the page does not cancel an attempt, which the Host owns. A failed attempt shows **Authorization was not completed. Try again.**; a failed page action shows a toast. Sign-out keeps the client registration and does not revoke the tokens Tencent Docs issued.
+Authorization must be completed in a browser on the Host machine. After the user approves access in Tencent Docs, the callback page says AH received the authorization; the section then shows the result. Leaving the page does not cancel an attempt, which the Host owns. A failed attempt shows **Authorization was not completed. Try again.**; a failed page action shows a toast. Sign-out keeps the client registration and does not revoke the tokens Tencent Docs issued.
 
 The page follows the account through the [`connectorAccounts` Remote](../../client/ui-connector-account/README.md) under the key `mcp:tencent-docs`, and its buttons start `connect`, `sign-out`, or `retry` or cancel the attempt there. On the Host, [`dsh-mcp-account`](../../mcp/mcp-account/README.md) runs them through the manager's [OAuth operations](../../mcp/mcp-manager/README.md#oauth-authorization): `startAuthorization('tencent-docs')` returns an attempt whose `authorizationUrl` the stream reports, `cancelAuthorization('tencent-docs', id)` cancels it, `signOut('tencent-docs')` deletes the grant, and `restart('tencent-docs')` retries. Other Remote clients can use the same operations.
 
@@ -126,7 +126,7 @@ After authorization, the model sees Tencent Docs' server instructions under `###
 
 #### Token effect
 
-Tencent Docs' server defines the tool set and instructions, and their size can change without a DSH update. With `on-demand`, a connected Tencent Docs costs about 3,000 characters of instructions, the loader, and a catalog of about 37,900 characters for its 225 tools, plus the definitions an agent has loaded; with `eager`, all 225 definitions repeat on every request.
+Tencent Docs' server defines the tool set and instructions, and their size can change without an AH update. With `on-demand`, a connected Tencent Docs costs about 3,000 characters of instructions, the loader, and a catalog of about 37,900 characters for its 225 tools, plus the definitions an agent has loaded; with `eager`, all 225 definitions repeat on every request.
 
 #### KV Cache effect
 
@@ -142,7 +142,7 @@ Tencent Docs' instructions (or, with `eager`, its tools) appear when the connect
 - Desktop listens on an OS-assigned port for each launch. Authorizing again after a restart registers a new OAuth client and keeps the earlier registration record; saved grants refresh normally across restarts.
 - Before the account is connected, the shared resource prompt still lists `tencent-docs` as a server name, and resource calls to it fail until the user connects.
 - One Tencent Docs authorization serves the whole Host; there is no account or workspace picker.
-- Turning the plugin off or uninstalling it keeps the local grant. Signing out deletes the local grant, but DSH does not revoke the tokens Tencent Docs issued; Tencent Docs' authorization server publishes no revocation endpoint.
+- Turning the plugin off or uninstalling it keeps the local grant. Signing out deletes the local grant, but AH does not revoke the tokens Tencent Docs issued; Tencent Docs' authorization server publishes no revocation endpoint.
 
 <a id="dev-note"></a>
 ### Dev Note

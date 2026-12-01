@@ -102,4 +102,4 @@ Preinstalling the receiver lets users install or enable the plugin without a C++
 
 ### Native producer SDK
 
-The native producer interface is still evolving with the Office integration. DSH defers publishing a third-party producer SDK because external plugins could come to depend on C calls that still change with the engine. Reconsider publication once the producer interface has settled. LibreOffice Kit connects through its own engine.
+The native producer interface is still evolving with the Office integration. AH defers publishing a third-party producer SDK because external plugins could come to depend on C calls that still change with the engine. Reconsider publication once the producer interface has settled. LibreOffice Kit connects through its own engine.

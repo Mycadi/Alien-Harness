@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`dsh-resource-governance` 在两个准入事件上挂载监听器：`mcp-manager/admit` 检查每个 MCP 服务器条目，`skills/admit` 检查提供方列出的每个技能。没有配置允许列表时，所有 stdio 可执行文件、HTTP 主机和技能提供方都会被拒绝。被拒绝的 MCP 条目会在写入处校验失败、探测失败，或在挂载时保持 `failed`；被拒绝的技能不会进入目录。设计来源：agnes-harness（Apache-2.0）；此包基于 DSH 自己的准入事件重新实现。
+`dsh-resource-governance` 在两个准入事件上挂载监听器：`mcp-manager/admit` 检查每个 MCP 服务器条目，`skills/admit` 检查提供方列出的每个技能。没有配置允许列表时，所有 stdio 可执行文件、HTTP 主机和技能提供方都会被拒绝。被拒绝的 MCP 条目会在写入处校验失败、探测失败，或在挂载时保持 `failed`；被拒绝的技能不会进入目录。设计来源：agnes-harness（Apache-2.0）；此包基于 AH 自己的准入事件重新实现。
 
 ## 目录
 

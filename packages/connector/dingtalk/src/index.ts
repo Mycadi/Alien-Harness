@@ -1,5 +1,5 @@
 /**
- * DingTalk plugin: installs dws and its upstream skills from the pinned release into the DSH cache, registers dws and
+ * DingTalk plugin: installs dws and its upstream skills from the pinned release into the AH cache, registers dws and
  * its account with `ctx.cliAccounts`, which tells the model dws's absolute path once both are installed and shows the
  * account on the Plugins page, and registers the `dingtalk` skill once its root is published. In a profile, the
  * release in place replaces the earlier ones in that profile's cache directory. The CLI's sign-in is shared with the

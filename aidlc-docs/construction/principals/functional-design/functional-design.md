@@ -4,7 +4,7 @@ Scope: FR-3. Three packages in a new `packages/enterprise/` group: `principals` 
 
 Reference design (reimplemented, no source copied): agnes `PrincipalsSeam` and `authz.json`. The agnes local provider allowed everything. This provider decides.
 
-## Gap against existing DSH mechanism
+## Gap against existing AH mechanism
 
 `ctx.remoteAccess` already authorizes method calls of non-owner Peers with roles, bindings and conditions. It has no organization hierarchy, no row scope, no field mask, no limits, no approval outcome, no expiry, and no decision id. U3 adds those as a data-level decision and bridges its method-level part into `remoteAccess`, so there is one decision site per concern and no second RBAC engine.
 
@@ -17,13 +17,13 @@ Reference design (reimplemented, no source copied): agnes `PrincipalsSeam` and `
 | D3 | First matching rule wins. Order: the user's role list, then each role's rule list. | Deterministic and explainable. `deny` rules placed earlier act as exceptions. |
 | D4 | A rule that has expired is skipped, not denied. | Expiry ends a grant; it is not a prohibition. The `Decision.expiresAt` of an allow carries the rule's expiry so callers do not cache past it. |
 | D5 | No matching rule yields `deny` with reason `no-grant`; an unknown principal yields `deny` with `unknown-principal`. | Default deny. |
-| D6 | Row scopes: `all_org`, `self`, `own_dept`, `dept_subtree`, `named_regions`. `ref(...)` is not ported. | `ref` needs an external reference store that DSH does not have. |
+| D6 | Row scopes: `all_org`, `self`, `own_dept`, `dept_subtree`, `named_regions`. `ref(...)` is not ported. | `ref` needs an external reference store that AH does not have. |
 | D7 | `Principals.expandRowScope(actor, scope)` resolves a scope to concrete org units or the user id. | `dept_subtree` has no meaning for a consumer without the hierarchy. |
 | D8 | The Provider reads one policy file, validated with zod after `inspectJsonData`. `maxPolicyBytes` and `maxPolicyDepth` are Config fields. | Fail loud at load; bounded input from disk. |
 | D9 | `reload()` re-reads the file, swaps atomically, and emits `principals/changed`. A failed reload keeps the old policy and throws. | A bad edit must not widen or drop access silently. |
 | D10 | The Provider emits `principals/decision` for every `authorize()` call. It does not write Session events. | U3 decides for Peers, not for model requests. Session events are written by U6, where decisions shape model-visible tool results (model-visible ⟺ logged). |
-| D11 | The bridge governs only the explicit `governedActions` list from its Config, mapped to target kind `endpoint` with the action name as id and action `execute`. | A role action list must be closed, and DSH has no endpoint catalog the bridge could enumerate. Fails loud when the list is empty or malformed. |
-| D12 | `require_approval` maps to a `remoteAccess` deny with reason `approval-required`. | DSH has no approval flow for Peer calls yet; refusing is the safe reading. |
+| D11 | The bridge governs only the explicit `governedActions` list from its Config, mapped to target kind `endpoint` with the action name as id and action `execute`. | A role action list must be closed, and AH has no endpoint catalog the bridge could enumerate. Fails loud when the list is empty or malformed. |
+| D12 | `require_approval` maps to a `remoteAccess` deny with reason `approval-required`. | AH has no approval flow for Peer calls yet; refusing is the safe reading. |
 
 ## Domain model
 

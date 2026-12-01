@@ -2,7 +2,7 @@
 
 ## Goal
 
-Port the agnes-harness ledger integrity chain (design only; the agnes reducer, SQLite row schema, and ledger query path are not ported) to DSH as a sidecar seal over the existing session log.
+Port the agnes-harness ledger integrity chain (design only; the agnes reducer, SQLite row schema, and ledger query path are not ported) to AH as a sidecar seal over the existing session log.
 
 ## Steps
 

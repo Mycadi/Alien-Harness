@@ -24,4 +24,4 @@ The three packages below were built and passed their gates, then deleted at the 
 ## Skipped
 
 - FR-3 System 1 routing: not recommended.
-- FR-1, 2, 4.2, 4.3, 7.1, 7.2, 7.5, 9: already covered by DSH or not code.
+- FR-1, 2, 4.2, 4.3, 7.1, 7.2, 7.5, 9: already covered by AH or not code.

@@ -5,7 +5,7 @@ The user delegated all decisions to the AI recommendations ("按你推荐的做�
 ## Question 1
 How should agnes-harness code be brought into deepseek-harness?
 
-A) Clean-room reimplementation on DSH seams: reuse schemas, contracts, algorithms and test cases; do not copy daemon/Host/Core runtime code
+A) Clean-room reimplementation on AH seams: reuse schemas, contracts, algorithms and test cases; do not copy daemon/Host/Core runtime code
 
 B) Verbatim copy of packages with import rewrites (`@agnes/*` to `@deepseek-ai/dsh-*`)
 
@@ -13,7 +13,7 @@ C) Hybrid: verbatim for zero-coupling files only (for example error-sanitization
 
 D) Other (please describe after [Answer]: tag below)
 
-**💡 Recommended Answer**: C — The quality assessment found only items 1 to 4 and 11 are free of `@agnes/system-node`, daemon and Host coupling; everything else needs re-implementation, and DSH's gates (Cordis effects, per-file 100% coverage, bilingual docs) reject a raw copy anyway.
+**💡 Recommended Answer**: C — The quality assessment found only items 1 to 4 and 11 are free of `@agnes/system-node`, daemon and Host coupling; everything else needs re-implementation, and AH's gates (Cordis effects, per-file 100% coverage, bilingual docs) reject a raw copy anyway.
 
 [Answer]: C
 
@@ -28,7 +28,7 @@ C) Everything in the enterprise inventory, including items on the do-not-migrate
 
 D) Other (please describe after [Answer]: tag below)
 
-**💡 Recommended Answer**: A — Covers every feature judged well built and not already present in DSH; the do-not-migrate list (superagent, loop-jev, judgment, web-admin code, daemon/Host/Core kernels) is circular, a stub, or would replace DSH's own kernel.
+**💡 Recommended Answer**: A — Covers every feature judged well built and not already present in AH; the do-not-migrate list (superagent, loop-jev, judgment, web-admin code, daemon/Host/Core kernels) is circular, a stub, or would replace AH's own kernel.
 
 [Answer]: A
 

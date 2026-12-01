@@ -204,8 +204,8 @@ describe('Python SDK dsh profile keyless smoke', () => {
         'Time sampled while preparing']) {
         expect(requestText.includes(text), text).toBe(true)
       }
-      expect(requestText).not.toContain('Current DeepSeek Harness implementation checkout:')
-      expect(requestText).not.toContain('Current DeepSeek Harness Web GUI URL:')
+      expect(requestText).not.toContain('Current Alien Harness implementation checkout:')
+      expect(requestText).not.toContain('Current Alien Harness Web GUI URL:')
 
       child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'shutdown' })}\n`)
       const shutdown = await waitForLine(lines, value => value.id === 3, () => stderr)
@@ -771,20 +771,20 @@ it.each(['standard', 'ptc'] as const)('lists and loads the packaged dsh-doc skil
     return waitForLine(lines, value => value.id === id, () => stderr)
   }
   expect(await send(1, 'initialize', { cwd: root, provider: 'deepseek-official', model: 'deepseek-v4-pro' })).toHaveProperty('result')
-  await send(2, 'session/prompt', { sessionId: 'dsh-doc', contentBlocks: [{ type: 'text', text: 'How do DSH presets work?' }] })
+  await send(2, 'session/prompt', { sessionId: 'dsh-doc', contentBlocks: [{ type: 'text', text: 'How do AH presets work?' }] })
   await waitForLine(lines, (value) => {
     const params = value.params as { sessionId?: string; event?: { type?: string } } | undefined
     return value.method === 'session.event' && params?.sessionId === 'dsh-doc' && params.event?.type === 'turn/end'
   }, () => stderr)
   expect(requests).toHaveLength(toolUses.length + 1)
-  expect(JSON.stringify(requests[0]!.messages)).toMatch(/- `dsh-doc`: Use when a task needs facts about DeepSeek Harness/)
+  expect(JSON.stringify(requests[0]!.messages)).toMatch(/- `dsh-doc`: Use when a task needs facts about Alien Harness/)
   if (mode === 'ptc') expect(requests[0]!.tools.map(tool => tool.name)).toEqual(['run_code'])
   else {
     const messages = requests[1]!.messages as { content: { tool_use_id?: string }[] }[]
     const loaded = JSON.stringify(messages.flatMap(message => message.content).find(block => block.tool_use_id === 'dsh-doc'))
     const directory = join(repoRoot, 'packages/preset/agent-preset/skills/dsh-doc').split(sep).join('/')
     expect(loaded).toContain(JSON.stringify(`Base directory for this skill: ${directory}`).slice(1, -1))
-    expect(loaded).toContain('# DeepSeek Harness documentation')
+    expect(loaded).toContain('# Alien Harness documentation')
   }
   await send(3, 'shutdown')
   const exit = await child
@@ -835,7 +835,7 @@ it('inspects the Host runtime through cordis_inspect in the SDK profile', async 
     return waitForLine(lines, value => value.id === id, () => stderr)
   }
   expect(await send(1, 'initialize', { cwd: root, provider: 'deepseek-official', model: 'deepseek-v4-pro' })).toHaveProperty('result')
-  await send(2, 'session/prompt', { sessionId: 'cordis-inspect', contentBlocks: [{ type: 'text', text: 'Which DSH version is running?' }] })
+  await send(2, 'session/prompt', { sessionId: 'cordis-inspect', contentBlocks: [{ type: 'text', text: 'Which AH version is running?' }] })
   await waitForLine(lines, (value) => {
     const params = value.params as { sessionId?: string; event?: { type?: string } } | undefined
     return value.method === 'session.event' && params?.sessionId === 'cordis-inspect' && params.event?.type === 'turn/end'

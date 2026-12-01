@@ -48,7 +48,7 @@ bundle patch 在 profile 其他层之后插入 `tencent-docs` 行。插件需要
 | 已连接 | **退出登录**确认后删除本地 grant |
 | 暂时无法连接 | **重试**重启服务器并保留现有授权 |
 
-授权必须在 Host 所在机器的浏览器中完成。用户在腾讯文档中同意授权后，回调页面说明 DSH 已收到授权，区块随后显示结果。离开页面不会取消授权尝试，尝试由 Host 持有。授权失败时显示**授权未完成，请重试**；页面操作失败时显示 toast。退出登录保留客户端注册，不会撤销腾讯文档签发的 token。
+授权必须在 Host 所在机器的浏览器中完成。用户在腾讯文档中同意授权后，回调页面说明 AH 已收到授权，区块随后显示结果。离开页面不会取消授权尝试，尝试由 Host 持有。授权失败时显示**授权未完成，请重试**；页面操作失败时显示 toast。退出登录保留客户端注册，不会撤销腾讯文档签发的 token。
 
 页面通过 [`connectorAccounts` Remote](../../client/ui-connector-account/README.zh.md) 以 key `mcp:tencent-docs` 跟随账号，其按钮在该 Remote 上发起 `connect`、`sign-out` 或 `retry`，或取消授权尝试。在 Host 上，[`dsh-mcp-account`](../../mcp/mcp-account/README.zh.md) 通过管理器的 [OAuth 操作](../../mcp/mcp-manager/README.zh.md#oauth-authorization)执行它们：`startAuthorization('tencent-docs')` 返回一次授权尝试，其 `authorizationUrl` 由流报告，`cancelAuthorization('tencent-docs', id)` 取消它，`signOut('tencent-docs')` 删除 grant，`restart('tencent-docs')` 重试。其他 Remote 客户端可以使用同样的操作。
 
@@ -126,7 +126,7 @@ Tools named `mcp__tencent-docs__*` come from the Tencent Docs plugin. In user-fa
 
 #### Token 影响
 
-工具集与服务器说明由腾讯文档服务器定义，其大小可能在 DSH 不更新的情况下变化。设为 `on-demand` 时，已连接的腾讯文档的开销是约 3,000 字符的服务器说明、加载工具、225 个工具约 37,900 字符的目录，以及 agent 已加载的定义；设为 `eager` 时，全部 225 个定义在每次请求中重复出现。
+工具集与服务器说明由腾讯文档服务器定义，其大小可能在 AH 不更新的情况下变化。设为 `on-demand` 时，已连接的腾讯文档的开销是约 3,000 字符的服务器说明、加载工具、225 个工具约 37,900 字符的目录，以及 agent 已加载的定义；设为 `eager` 时，全部 225 个定义在每次请求中重复出现。
 
 #### KV Cache 影响
 
@@ -142,7 +142,7 @@ Tools named `mcp__tencent-docs__*` come from the Tencent Docs plugin. In user-fa
 - Desktop 每次启动都监听操作系统分配的端口。重启后再次授权会注册一个新的 OAuth 客户端，并保留之前的注册记录；已保存的 grant 在重启前后正常刷新。
 - 账号连接之前，共享资源的提示词仍把 `tencent-docs` 列为服务器名，对它的资源调用会失败，直到用户完成连接。
 - 一次腾讯文档授权供整个 Host 使用；没有账号或工作区选择器。
-- 停用或卸载插件会保留本地 grant。退出登录会删除本地 grant，但 DSH 不会撤销腾讯文档已签发的 token；腾讯文档的授权服务器没有公布撤销端点。
+- 停用或卸载插件会保留本地 grant。退出登录会删除本地 grant，但 AH 不会撤销腾讯文档已签发的 token；腾讯文档的授权服务器没有公布撤销端点。
 
 <a id="dev-note"></a>
 ### 开发备注

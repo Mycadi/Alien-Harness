@@ -11,7 +11,7 @@ description: "ui-slots、ui-primitives、ui-dockkit 改为带 immediately: true 
 
 在 0.2.3-alpha.2 中，Web 外壳静态链接 `@deepseek-ai/dsh-client-ui-slots`、`@deepseek-ai/dsh-client-ui-primitives` 和 `@deepseek-ai/dsh-client-ui-dockkit`：包根是带 `__$dsh_client_module_manifest` 导出的浏览器 ESM。升级后，每个包都是带 `immediately: true` 的动态插件包，与 `ui-renderer` 相同。它的 row 先于其他插件加载，它的 `./client` 导出 `lib/client.js` 向模块加载器登记本包的模块，因此其他 bundle 可以 require 它的导出。这些 `/client` 实体导出暂时保留，并会逐步缩减。`@deepseek-ai/dsh-client-store` 不变，仍静态链接。
 
-值、类型和 `declare module` 扩展的推荐写法都是 `<包名>/client`。对按包根编写的代码，这几个包调整了导出与类型，DSH 也保留两条兼容承诺，每条都有测试守住：
+值、类型和 `declare module` 扩展的推荐写法都是 `<包名>/client`。对按包根编写的代码，这几个包调整了导出与类型，AH 也保留两条兼容承诺，每条都有测试守住：
 
 - **TypeScript。** 代码可以从包根导入类型，用 `declare module '<包名>'` 扩展包根，也可以在同一文件或不同文件中与 `/client` 写法混用：已发布包的根 `types` 与 `./client` types 是同一个声明文件，所以每种写法读到的都是同一个合并后的接口。[`verify-client-package-consumer-types`](../../../../scripts/verify-client-package-consumer-types.ts) 在 NodeNext 与 Bundler 两种解析设置下编译[外部消费者 fixture](../../../../scripts/fixtures/client-package-consumer/)。
 - **浏览器。** 已构建插件的 `require('<包名>')` 从模块表拿到的导出与 `require('<包名>/client')` 相同（[单元测试](../../../../packages/client/modules/tests/loader.client.spec.ts)、[浏览器测试](../../../../apps/web/tests/client-package-specifiers.e2e.ts)）。

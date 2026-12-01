@@ -1,6 +1,6 @@
 # Component Inventory
 
-Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications of DeepSeek Harness. Purposes are the `description` field of each `package.json`; categorization (Application / Infrastructure / Shared / Test) is an analysis label applied per package *group*, not a product classification. Data derived from `package.json` files; see `packages/README.md` for the authoritative group map and `AGENTS.md` for the repository layout.
+Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications of Alien Harness. Purposes are the `description` field of each `package.json`; categorization (Application / Infrastructure / Shared / Test) is an analysis label applied per package *group*, not a product classification. Data derived from `package.json` files; see `packages/README.md` for the authoritative group map and `AGENTS.md` for the repository layout.
 
 ## Totals
 
@@ -27,7 +27,7 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `acp` | `@deepseek-ai/dsh-acp` | Automation-only Agent Client Protocol server for driving DeepSeek Harness agents over JSON-RPC stdio |
+| `acp` | `@deepseek-ai/dsh-acp` | Automation-only Agent Client Protocol server for driving Alien Harness agents over JSON-RPC stdio |
 
 ### `browser-use/` — 1 package(s)
 
@@ -40,8 +40,8 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | Package | npm name | Purpose |
 | --- | --- | --- |
 | `command-compact` | `@deepseek-ai/dsh-command-compact` | Human-facing slash command for explicit session compaction |
-| `compaction` | `@deepseek-ai/dsh-compaction` | Abstract compaction service seam (ctx.compaction) for the DeepSeek Harness |
-| `compaction-basic` | `@deepseek-ai/dsh-compaction-basic` | Token-meter-driven compaction policy and LLM summarization backend for the DeepSeek Harness |
+| `compaction` | `@deepseek-ai/dsh-compaction` | Abstract compaction service seam (ctx.compaction) for the Alien Harness |
+| `compaction-basic` | `@deepseek-ai/dsh-compaction-basic` | Token-meter-driven compaction policy and LLM summarization backend for the Alien Harness |
 | `compaction-image-offload` | `@deepseek-ai/dsh-compaction-image-offload` | Durable image offload for image-capable routes: replace over-budget request images with placeholders and retry |
 | `compaction-tool-result-pruner` | `@deepseek-ai/dsh-compaction-tool-result-pruner` | Replay-safe model-free head/middle/tail pruning for tool-result surface nodes |
 
@@ -62,7 +62,7 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | `notion` | `@deepseek-ai/dsh-notion` | Notion plugin: Notion's hosted MCP server, authorized through the shared MCP manager |
 | `tencent-docs` | `@deepseek-ai/dsh-tencent-docs` | Tencent Docs plugin: Tencent Docs' hosted MCP server, authorized through the shared MCP manager |
 | `tencent-meeting` | `@deepseek-ai/dsh-tencent-meeting` | Tencent Meeting plugin: the official tmeet with its skill, and account connection from the Plugins page |
-| `upstream-skills` | `@deepseek-ai/dsh-upstream-skills` | Host Service of CLI app plugins: each plugin registers its entry skill and a pinned directory of the vendor's GitHub repository, and the Service downloads that directory into the DSH cache and lists the entry skill over it |
+| `upstream-skills` | `@deepseek-ai/dsh-upstream-skills` | Host Service of CLI app plugins: each plugin registers its entry skill and a pinned directory of the vendor's GitHub repository, and the Service downloads that directory into the AH cache and lists the entry skill over it |
 | `wecom` | `@deepseek-ai/dsh-wecom` | WeCom plugin: the official wecom-cli with its skills, and authorization from the Plugins page |
 
 ### `context/` — 7 package(s)
@@ -72,7 +72,7 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | `agent-instructions` | `@deepseek-ai/dsh-agent-instructions` | Workspace context loader for AGENTS.md/CLAUDE.md instruction files |
 | `file-reference` | `@deepseek-ai/dsh-file-reference` | File-reference discovery contract and shared @file grammar |
 | `file-reference-local` | `@deepseek-ai/dsh-file-reference-local` | Local-filesystem ctx.fileReferences provider with bounded fuzzy indexes |
-| `harness-dev-context` | `@deepseek-ai/dsh-harness-dev-context` | Model context naming the DeepSeek Harness checkout and Web GUI URL without letting either change the system prompt |
+| `harness-dev-context` | `@deepseek-ai/dsh-harness-dev-context` | Model context naming the Alien Harness checkout and Web GUI URL without letting either change the system prompt |
 | `session-reference` | `@deepseek-ai/dsh-session-reference` | Cross-session snapshot references and durable untrusted model context (ctx.sessionReferenceResolver) |
 | `time-context` | `@deepseek-ai/dsh-time-context` | Durable per-step context with the current time and elapsed time |
 | `tmux-context` | `@deepseek-ai/dsh-tmux-context` | Opt-in durable per-step context with this agent's tmux pane and window location |
@@ -81,9 +81,9 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `deliverable-file-references` | `@deepseek-ai/dsh-deliverable-file-references` | Shared model guidance for file links and deliverables across DeepSeek Harness hosts |
-| `tool-present` | `@deepseek-ai/dsh-tool-present` | Explicit workspace file delivery declarations for the DeepSeek Harness |
-| `workspace-changes` | `@deepseek-ai/dsh-workspace-changes` | Per-turn workspace file changes recorded from git working-tree snapshots and whole-file captures, with per-file comparisons, for the DeepSeek Harness |
+| `deliverable-file-references` | `@deepseek-ai/dsh-deliverable-file-references` | Shared model guidance for file links and deliverables across Alien Harness hosts |
+| `tool-present` | `@deepseek-ai/dsh-tool-present` | Explicit workspace file delivery declarations for the Alien Harness |
+| `workspace-changes` | `@deepseek-ai/dsh-workspace-changes` | Per-turn workspace file changes recorded from git working-tree snapshots and whole-file captures, with per-file comparisons, for the Alien Harness |
 
 ### `document/` — 2 package(s)
 
@@ -97,13 +97,13 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | Package | npm name | Purpose |
 | --- | --- | --- |
 | `api-speech-to-text` | `@deepseek-ai/dsh-experimental-api-speech-to-text` | Authenticated experimental speech transcription for browser clients |
-| `auto-review` | `@deepseek-ai/dsh-experimental-auto-review` | Per-tool LLM authorization review for the DeepSeek Harness Auto permission preset |
+| `auto-review` | `@deepseek-ai/dsh-experimental-auto-review` | Per-tool LLM authorization review for the Alien Harness Auto permission preset |
 | `badge-skill-bundle` | `@deepseek-ai/dsh-experimental-badge-skill-bundle` | Let agents add a “powered by dsh” badge to documents, pull requests, and other outputs. |
 | `browser-use-chrome-devtools-mcp` | `@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp` | Experimental per-Session Chromium browser tools through chrome-devtools-mcp |
 | `browser-use-playwright-mcp` | `@deepseek-ai/dsh-experimental-browser-use-playwright-mcp` | Experimental per-Session Chromium browser tools through @playwright/mcp |
 | `browser-use-runtime` | `@deepseek-ai/dsh-experimental-browser-use-runtime` | Session-owned browser resource lifecycles and MCP integration for experimental providers |
 | `browser-use-stagehand-native` | `@deepseek-ai/dsh-experimental-browser-use-stagehand-native` | Experimental Stagehand browser tools with separately configured native models |
-| `claude-code-mods` | `@deepseek-ai/dsh-experimental-claude-code-mods` | Experimental bridge: load Claude Code mods (hooks modules) and run their hook chains on DeepSeek Harness extension points |
+| `claude-code-mods` | `@deepseek-ai/dsh-experimental-claude-code-mods` | Experimental bridge: load Claude Code mods (hooks modules) and run their hook chains on Alien Harness extension points |
 | `client-ui-claude-code-mods` | `@deepseek-ai/dsh-experimental-client-ui-claude-code-mods` | Web band above the prompt for Claude Code mods: draws each session's mod tree and sends button presses back to the bridge |
 | `client-ui-connectors` | `@deepseek-ai/dsh-client-ui-connectors` | Plugins page tab that lists, installs, and opens the official connectors and manages custom MCP servers |
 | `client-ui-cot-translation` | `@deepseek-ai/dsh-experimental-client-ui-cot-translation` | Optional machine translation of expanded reasoning, preserving original Session text |
@@ -133,8 +133,8 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | `forge-session` | `@deepseek-ai/dsh-experimental-forge-session` | Binds change requests to the Session that created, pushed, or tracked them |
 | `frame-forwarding` | `@deepseek-ai/dsh-frame-forwarding` | Experimental native frame forwarding: transferable channels whose producer processes present frames through Desktop shared textures |
 | `hook-protocol` | `@deepseek-ai/dsh-hook-protocol` | Shared Claude Code / Codex hook wire protocol: matcher engine, stdin/exit-code/stdout codec, multi-hook merge, and hook/* session events |
-| `hooks-claude-code` | `@deepseek-ai/dsh-hooks-claude-code` | Bridge plugin: run a Claude Code hooks.json / settings hook config on the DeepSeek Harness interception seams |
-| `hooks-codex` | `@deepseek-ai/dsh-hooks-codex` | Bridge plugin: run a Codex hooks.json hook config on the DeepSeek Harness interception seams |
+| `hooks-claude-code` | `@deepseek-ai/dsh-hooks-claude-code` | Bridge plugin: run a Claude Code hooks.json / settings hook config on the Alien Harness interception seams |
+| `hooks-codex` | `@deepseek-ai/dsh-hooks-codex` | Bridge plugin: run a Codex hooks.json hook config on the Alien Harness interception seams |
 | `im` | `@deepseek-ai/dsh-im` | Platform-neutral IM host: intake, message store, im/message waterfall, hosted sessions, send funnel and output renderers |
 | `im-bundle` | `@deepseek-ai/dsh-im-bundle` | Connect Feishu/Lark chats to one shared agent session. |
 | `im-session-commands` | `@deepseek-ai/dsh-im-session-commands` | Slash-command handling at the head of the dsh-im message waterfall |
@@ -151,9 +151,9 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | `sandbox-policy-git` | `@deepseek-ai/dsh-sandbox-policy-git` | Grants a Session that works in a linked Git worktree write access to its repository's Git directory |
 | `session-inspector` | `@deepseek-ai/dsh-experimental-session-inspector` | Experimental virtualized Session log and live Chat group/node inspectors |
 | `session-search` | `@deepseek-ai/dsh-experimental-session-search` | Give agents tools to search and read earlier sessions from the current workspace. |
-| `session-title-all-prompts-llm` | `@deepseek-ai/dsh-session-title-all-prompts-llm` | All-user-messages LLM provider plugin for DeepSeek Harness session titles |
+| `session-title-all-prompts-llm` | `@deepseek-ai/dsh-session-title-all-prompts-llm` | All-user-messages LLM provider plugin for Alien Harness session titles |
 | `session-titles-bundle` | `@deepseek-ai/dsh-experimental-session-titles-bundle` | Refresh session titles as new human prompts arrive. |
-| `skill-badge` | `@deepseek-ai/dsh-skill-badge` | Bundled dsh badge skill provider for DeepSeek Harness |
+| `skill-badge` | `@deepseek-ai/dsh-skill-badge` | Bundled dsh badge skill provider for Alien Harness |
 | `speech-to-text` | `@deepseek-ai/dsh-experimental-speech-to-text` | Experimental speech recognition with independently selectable providers |
 | `speech-to-text-deepseek` | `@deepseek-ai/dsh-speech-to-text-deepseek` | DeepSeek speech recognition through the /v1/tools/asr API, authenticated by the DeepSeek account or API key |
 | `speech-to-text-sensevoice` | `@deepseek-ai/dsh-experimental-speech-to-text-sensevoice` | Local SenseVoice ONNX transcription with a managed sherpa-onnx process |
@@ -170,8 +170,8 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | `tool-worktree` | `@deepseek-ai/dsh-experimental-tool-worktree` | Model tool that creates and enters a new Git worktree |
 | `translator` | `@deepseek-ai/dsh-experimental-translator` | Machine translation with reusable Session results |
 | `voice-input-bundle` | `@deepseek-ai/dsh-experimental-voice-input-bundle` | Experimental voice input with DeepSeek cloud recognition through a DeepSeek account or API key, and optional local SenseVoice |
-| `webhook` | `@deepseek-ai/dsh-webhook` | Fire-and-forget webhook rule runtime that creates Workspace-backed DeepSeek Harness Sessions |
-| `webhook-github` | `@deepseek-ai/dsh-webhook-github` | Signed GitHub HTTP webhook adapter for the DeepSeek Harness webhook runtime |
+| `webhook` | `@deepseek-ai/dsh-webhook` | Fire-and-forget webhook rule runtime that creates Workspace-backed Alien Harness Sessions |
+| `webhook-github` | `@deepseek-ai/dsh-webhook-github` | Signed GitHub HTTP webhook adapter for the Alien Harness webhook runtime |
 | `webworker-packer` | `@deepseek-ai/dsh-experimental-webworker-packer` | Build-time packer for the browser runtime's base VFS image and ordered data-overlay archives |
 | `webworker-runtime` | `@deepseek-ai/dsh-experimental-webworker-runtime` | Browser-only harness runtime: in-memory VFS, module transform and loader, postMessage tunnel, and the dedicated Web Worker assembly, with the Node-compatibility layer that lets the host tree run unchanged |
 | `worktree` | `@deepseek-ai/dsh-experimental-worktree` | Creates a named Git worktree and changes the calling Session working directory |
@@ -199,7 +199,7 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | Package | npm name | Purpose |
 | --- | --- | --- |
 | `command-goal` | `@deepseek-ai/dsh-command-goal` | Human-facing slash command for persisted same-session goals |
-| `goal` | `@deepseek-ai/dsh-goal` | Event-sourced same-session goal state and lifecycle service for the DeepSeek Harness |
+| `goal` | `@deepseek-ai/dsh-goal` | Event-sourced same-session goal state and lifecycle service for the Alien Harness |
 | `goal-round-driver` | `@deepseek-ai/dsh-goal-round-driver` | Race-fenced same-session goal-round driver |
 | `tool-goal` | `@deepseek-ai/dsh-tool-goal` | Model-facing same-session goal tools with execution-time authority checks |
 
@@ -215,18 +215,18 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | Package | npm name | Purpose |
 | --- | --- | --- |
 | `action-cards` | `@deepseek-ai/dsh-action-cards` | Optional action cards below answers: card state, user actions and status notices |
-| `commands` | `@deepseek-ai/dsh-commands` | Plugin-owned human command registry for DeepSeek Harness UIs |
-| `permission-presets` | `@deepseek-ai/dsh-permission-presets` | User-facing permission presets (ctx.permissionPresets) for the DeepSeek Harness: one product-level Permissions select bundling the sandbox-mode and approval-policy knobs, written through to their own session events |
+| `commands` | `@deepseek-ai/dsh-commands` | Plugin-owned human command registry for Alien Harness UIs |
+| `permission-presets` | `@deepseek-ai/dsh-permission-presets` | User-facing permission presets (ctx.permissionPresets) for the Alien Harness: one product-level Permissions select bundling the sandbox-mode and approval-policy knobs, written through to their own session events |
 | `tool-ask-user` | `@deepseek-ai/dsh-tool-ask-user` | Model-facing ask_user_question tool over the ctx.userQuestions seam |
-| `user-approval` | `@deepseek-ai/dsh-user-approval` | User-approval seam (ctx.approval) for the DeepSeek Harness: one-shot permission decisions dispatched to composed answerers over the approval/request waterfall, fail-closed by default |
+| `user-approval` | `@deepseek-ai/dsh-user-approval` | User-approval seam (ctx.approval) for the Alien Harness: one-shot permission decisions dispatched to composed answerers over the approval/request waterfall, fail-closed by default |
 | `user-questions` | `@deepseek-ai/dsh-user-questions` | Abstract user-questions seam (ctx.userQuestions) for asking the human during agent runs |
 
 ### `jobs/` — 3 package(s)
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `jobs` | `@deepseek-ai/dsh-jobs` | Background job registry (ctx.jobs) for the DeepSeek Harness — shared ids, owner isolation, polling, cancellation, and completion listeners for long-running tool work |
-| `jobs-local` | `@deepseek-ai/dsh-jobs-local` | Process-local implementation of the DeepSeek Harness background job registry seam |
+| `jobs` | `@deepseek-ai/dsh-jobs` | Background job registry (ctx.jobs) for the Alien Harness — shared ids, owner isolation, polling, cancellation, and completion listeners for long-running tool work |
+| `jobs-local` | `@deepseek-ai/dsh-jobs-local` | Process-local implementation of the Alien Harness background job registry seam |
 | `tool-jobs` | `@deepseek-ai/dsh-tool-jobs` | Model-facing background job control tools (job_output, job_list, job_kill) over the ctx.jobs registry |
 
 ### `llm/` — 9 package(s)
@@ -234,22 +234,22 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | Package | npm name | Purpose |
 | --- | --- | --- |
 | `deepseek-llm-api-extensions` | `@deepseek-ai/dsh-deepseek-llm-api-extensions` | Additive request-field registry for the official DeepSeek LLM API adapter |
-| `llm` | `@deepseek-ai/dsh-llm` | Provider-neutral LLM service interface for the DeepSeek Harness |
+| `llm` | `@deepseek-ai/dsh-llm` | Provider-neutral LLM service interface for the Alien Harness |
 | `llm-deepseek` | `@deepseek-ai/dsh-llm-deepseek` | DeepSeek Messages adapter |
 | `llm-deepseek-account` | `@deepseek-ai/dsh-llm-deepseek-account` | DeepSeek account provider authentication and discovery |
 | `llm-deepseek-api-key` | `@deepseek-ai/dsh-llm-deepseek-api-key` | DeepSeek api-key provider authentication and discovery |
-| `llm-pi-ai` | `@deepseek-ai/dsh-llm-pi-ai` | pi-ai-backed DeepSeek adapter for the DeepSeek Harness LLM seam (design-verification twin of dsh-llm-deepseek) |
-| `llm-retry` | `@deepseek-ai/dsh-llm-retry` | Provider-routed LLM request retry policy for the DeepSeek Harness |
+| `llm-pi-ai` | `@deepseek-ai/dsh-llm-pi-ai` | pi-ai-backed DeepSeek adapter for the Alien Harness LLM seam (design-verification twin of dsh-llm-deepseek) |
+| `llm-retry` | `@deepseek-ai/dsh-llm-retry` | Provider-routed LLM request retry policy for the Alien Harness |
 | `plugin-package-inventory-deepseek` | `@deepseek-ai/dsh-plugin-package-inventory-deepseek` | Active Loader-backed plugin package inventory for official DeepSeek LLM API requests |
-| `token-meter` | `@deepseek-ai/dsh-token-meter` | Replay-aware token measurement service (ctx.tokenMeter) for the DeepSeek Harness |
+| `token-meter` | `@deepseek-ai/dsh-token-meter` | Replay-aware token measurement service (ctx.tokenMeter) for the Alien Harness |
 
 ### `lsp/` — 3 package(s)
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `lsp` | `@deepseek-ai/dsh-lsp` | Abstract LSP capability seam (ctx.lsp) for the DeepSeek Harness — language-server provider registry keyed by branded id and extension mapping, order-independent per-query selection, normalized definition/references/implementation/hover requests and results, and the LspError taxonomy |
-| `lsp-stdio` | `@deepseek-ai/dsh-lsp-stdio` | Generic stdio language-server provider for the DeepSeek Harness LSP capability seam (ctx.lsp) — spawns configured servers, translates JSON-RPC, and serves transient-open goToDefinition/findReferences/goToImplementation/hover queries in the host filesystem namespace |
-| `tool-lsp` | `@deepseek-ai/dsh-tool-lsp` | Model-facing lsp tool over the DeepSeek Harness LSP capability seam (ctx.lsp) — one read-only tool with goToDefinition/findReferences/goToImplementation/hover operations, one-based UTF-16 cursor coordinates, bounded location rendering, and hover normalization |
+| `lsp` | `@deepseek-ai/dsh-lsp` | Abstract LSP capability seam (ctx.lsp) for the Alien Harness — language-server provider registry keyed by branded id and extension mapping, order-independent per-query selection, normalized definition/references/implementation/hover requests and results, and the LspError taxonomy |
+| `lsp-stdio` | `@deepseek-ai/dsh-lsp-stdio` | Generic stdio language-server provider for the Alien Harness LSP capability seam (ctx.lsp) — spawns configured servers, translates JSON-RPC, and serves transient-open goToDefinition/findReferences/goToImplementation/hover queries in the host filesystem namespace |
+| `tool-lsp` | `@deepseek-ai/dsh-tool-lsp` | Model-facing lsp tool over the Alien Harness LSP capability seam (ctx.lsp) — one read-only tool with goToDefinition/findReferences/goToImplementation/hover operations, one-based UTF-16 cursor coordinates, bounded location rendering, and hover normalization |
 
 ### `mcp/` — 4 package(s)
 
@@ -272,7 +272,7 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | --- | --- | --- |
 | `agent-preset` | `@deepseek-ai/dsh-agent-preset` | Declare an Agent capability composition in Cordis YAML |
 | `agent-preset-registry` | `@deepseek-ai/dsh-agent-preset-registry` | Declarative Agent preset registry and profile-backed editing |
-| `persona` | `@deepseek-ai/dsh-persona` | Composition-authored deployment persona section for the DeepSeek Harness |
+| `persona` | `@deepseek-ai/dsh-persona` | Composition-authored deployment persona section for the Alien Harness |
 
 ### `schedule/` — 2 package(s)
 
@@ -285,11 +285,11 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `bash-local` | `@deepseek-ai/dsh-bash-local` | Local-subprocess implementation of the DeepSeek Harness bash executor seam |
-| `bash-sandbox` | `@deepseek-ai/dsh-bash-sandbox` | Sandbox-consuming implementation of the DeepSeek Harness bash executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts) |
-| `pwsh-local` | `@deepseek-ai/dsh-pwsh-local` | Local PowerShell implementation of the DeepSeek Harness bash executor seam |
-| `pwsh-sandbox` | `@deepseek-ai/dsh-pwsh-sandbox` | Sandbox-consuming implementation of the DeepSeek Harness PowerShell executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts) |
-| `shell` | `@deepseek-ai/dsh-shell` | Abstract bash executor seam (ctx.shell) for the DeepSeek Harness |
+| `bash-local` | `@deepseek-ai/dsh-bash-local` | Local-subprocess implementation of the Alien Harness bash executor seam |
+| `bash-sandbox` | `@deepseek-ai/dsh-bash-sandbox` | Sandbox-consuming implementation of the Alien Harness bash executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts) |
+| `pwsh-local` | `@deepseek-ai/dsh-pwsh-local` | Local PowerShell implementation of the Alien Harness bash executor seam |
+| `pwsh-sandbox` | `@deepseek-ai/dsh-pwsh-sandbox` | Sandbox-consuming implementation of the Alien Harness PowerShell executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts) |
+| `shell` | `@deepseek-ai/dsh-shell` | Abstract bash executor seam (ctx.shell) for the Alien Harness |
 | `shell-env` | `@deepseek-ai/dsh-shell-env` | Tool-independent managed DSH_* shell environment registry |
 | `tool-bash` | `@deepseek-ai/dsh-tool-bash` | Model-facing bash tool with optional generic background-job and sandbox-escalation support |
 | `tool-bash-persistent` | `@deepseek-ai/dsh-tool-bash-persistent` | Model-facing owner-scoped persistent Bash tool backed by the Harness PTY service |
@@ -300,10 +300,10 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `skill` | `@deepseek-ai/dsh-skill` | Agent skill provider registry for the DeepSeek Harness |
-| `skill-filesystem` | `@deepseek-ai/dsh-skill-filesystem` | Local filesystem skill provider for the DeepSeek Harness |
+| `skill` | `@deepseek-ai/dsh-skill` | Agent skill provider registry for the Alien Harness |
+| `skill-filesystem` | `@deepseek-ai/dsh-skill-filesystem` | Local filesystem skill provider for the Alien Harness |
 | `skill-office` | `@deepseek-ai/dsh-skill-office` | Bundled Word, PowerPoint, and Excel workflows and Office operation guidance |
-| `tool-skill` | `@deepseek-ai/dsh-tool-skill` | Model-facing skill loading tool for the DeepSeek Harness |
+| `tool-skill` | `@deepseek-ai/dsh-tool-skill` | Model-facing skill loading tool for the Alien Harness |
 | `tool-workspace-dependencies` | `@deepseek-ai/dsh-tool-workspace-dependencies` | The load_workspace_dependencies tool: absolute paths into a bundled Python, Node.js, and pnpm payload |
 
 ### `subagent/` — 9 package(s)
@@ -314,7 +314,7 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | `subagent-acp` | `@deepseek-ai/dsh-subagent-acp` | Out-of-process ACP subagent backend: drives a child agent in a spawned subprocess over the Agent Client Protocol |
 | `subagent-claude-code` | `@deepseek-ai/dsh-subagent-claude-code` | One-shot Claude Code subagent provider over the official Agent SDK |
 | `subagent-codex` | `@deepseek-ai/dsh-subagent-codex` | One-shot Codex subagent provider over the official app-server protocol |
-| `subagent-dsh-sdk` | `@deepseek-ai/dsh-subagent-dsh-sdk` | Out-of-process SDK subagent backend: drives a child DeepSeek Harness runtime subprocess over stdio JSON-RPC through the TypeScript SDK client |
+| `subagent-dsh-sdk` | `@deepseek-ai/dsh-subagent-dsh-sdk` | Out-of-process SDK subagent backend: drives a child Alien Harness runtime subprocess over stdio JSON-RPC through the TypeScript SDK client |
 | `subagent-fork-in-process` | `@deepseek-ai/dsh-subagent-fork-in-process` | In-process fork subagent backend: runs a child agent seeded with a prefix of the parent's log |
 | `subagent-spawn-in-process` | `@deepseek-ai/dsh-subagent-spawn-in-process` | In-process spawn subagent backend: runs a fresh child agent on ctx.agents |
 | `tool-subagent` | `@deepseek-ai/dsh-tool-subagent` | Model-facing subagent delegation tool over the ctx.subagents seam |
@@ -331,17 +331,17 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `tool-todo` | `@deepseek-ai/dsh-tool-todo` | Model-facing todo_write tool over the DeepSeek Harness event-sourced session log |
+| `tool-todo` | `@deepseek-ai/dsh-tool-todo` | Model-facing todo_write tool over the Alien Harness event-sourced session log |
 
 ### `web/` — 5 package(s)
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `tool-web` | `@deepseek-ai/dsh-tool-web` | Model-facing web tools (web_search, web_fetch) over the DeepSeek Harness web capability seam (ctx.web) |
-| `web` | `@deepseek-ai/dsh-web` | Abstract web access capability seam (ctx.web) for the DeepSeek Harness — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy |
-| `web-deepseek-api` | `@deepseek-ai/dsh-web-deepseek-api` | DeepSeek Search and Fetch API providers for the DeepSeek Harness web capability seam (ctx.web) |
-| `web-fetch-http` | `@deepseek-ai/dsh-web-fetch-http` | Anonymous HTTP(S) fetch provider for the DeepSeek Harness web capability seam (ctx.web) |
-| `web-search-deepseek` | `@deepseek-ai/dsh-web-search-deepseek` | DeepSeek-backed search provider (native web_search via the Anthropic-compatible API) for the DeepSeek Harness web capability seam (ctx.web) |
+| `tool-web` | `@deepseek-ai/dsh-tool-web` | Model-facing web tools (web_search, web_fetch) over the Alien Harness web capability seam (ctx.web) |
+| `web` | `@deepseek-ai/dsh-web` | Abstract web access capability seam (ctx.web) for the Alien Harness — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy |
+| `web-deepseek-api` | `@deepseek-ai/dsh-web-deepseek-api` | DeepSeek Search and Fetch API providers for the Alien Harness web capability seam (ctx.web) |
+| `web-fetch-http` | `@deepseek-ai/dsh-web-fetch-http` | Anonymous HTTP(S) fetch provider for the Alien Harness web capability seam (ctx.web) |
+| `web-search-deepseek` | `@deepseek-ai/dsh-web-search-deepseek` | DeepSeek-backed search provider (native web_search via the Anthropic-compatible API) for the Alien Harness web capability seam (ctx.web) |
 
 ### `workflow/` — 3 package(s)
 
@@ -371,7 +371,7 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `attachment` | `@deepseek-ai/dsh-attachment` | Durable immutable attachment storage seam for the DeepSeek Harness |
+| `attachment` | `@deepseek-ai/dsh-attachment` | Durable immutable attachment storage seam for the Alien Harness |
 | `attachment-local` | `@deepseek-ai/dsh-attachment-local` | Private content-addressed DSH_HOME attachment storage |
 
 ### `boot/` — 6 package(s)
@@ -419,7 +419,7 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | `ui-agent-team` | `@deepseek-ai/dsh-client-ui-agent-team` | Web shared task board for a subagent tree |
 | `ui-approval` | `@deepseek-ai/dsh-client-ui-approval` | Approval composer takeover over the scoped Remote Event waterfall |
 | `ui-attachment` | `@deepseek-ai/dsh-client-ui-attachment` | Dynamic attachment presentation plugin for conversation input, message-image, and trajectory image slots |
-| `ui-brand-official` | `@deepseek-ai/dsh-client-ui-brand-official` | Official DeepSeek Harness brand artwork and click-triggered home background |
+| `ui-brand-official` | `@deepseek-ai/dsh-client-ui-brand-official` | Official Alien Harness brand artwork and click-triggered home background |
 | `ui-chat` | `@deepseek-ai/dsh-client-ui-chat` | Chat Conversation target, node definitions, renderers, and details surface |
 | `ui-commands` | `@deepseek-ai/dsh-client-ui-commands` | Client command surface: global directory cache, '/' source, three command UI kinds, popupSelect registry |
 | `ui-connector-account` | `@deepseek-ai/dsh-client-ui-connector-account` | Connector account surfaces: the Host registry CLI app plugins and MCP connectors register their accounts with, and the Plugins page section, title tag, activation prompt, and notices it serves over one Remote |
@@ -485,16 +485,16 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `agent` | `@deepseek-ai/dsh-agent` | Agent interface, registry, initiator scope, and event vocabulary for the DeepSeek Harness |
+| `agent` | `@deepseek-ai/dsh-agent` | Agent interface, registry, initiator scope, and event vocabulary for the Alien Harness |
 | `agent-default-model` | `@deepseek-ai/dsh-agent-default-model` | Default model selection shared by Agent entry points |
-| `agent-loop` | `@deepseek-ai/dsh-agent-loop` | The concrete agent loop plugin for the DeepSeek Harness |
+| `agent-loop` | `@deepseek-ai/dsh-agent-loop` | The concrete agent loop plugin for the Alien Harness |
 | `agent-tool-presentation` | `@deepseek-ai/dsh-agent-tool-presentation` | Deprecated tool presentation selector; use dsh-tool-registry-native or dsh-tool-registry-ptc directly |
-| `scope` | `@deepseek-ai/dsh-scope` | Scoped-context registration primitive (scope tags, scope-filtered event dispatch) for the DeepSeek Harness |
-| `session` | `@deepseek-ai/dsh-session` | Event-sourced session store for the DeepSeek Harness |
-| `system-prompt` | `@deepseek-ai/dsh-system-prompt` | System prompt assembly registry for the DeepSeek Harness |
+| `scope` | `@deepseek-ai/dsh-scope` | Scoped-context registration primitive (scope tags, scope-filtered event dispatch) for the Alien Harness |
+| `session` | `@deepseek-ai/dsh-session` | Event-sourced session store for the Alien Harness |
+| `system-prompt` | `@deepseek-ai/dsh-system-prompt` | System prompt assembly registry for the Alien Harness |
 | `tool-registry-native` | `@deepseek-ai/dsh-tool-registry-native` | Native tool registry plugin |
 | `tool-registry-ptc` | `@deepseek-ai/dsh-tool-registry-ptc` | PTC program execution, tool bindings, and generated SDK prompts |
-| `tools` | `@deepseek-ai/dsh-tools` | Tool registry and execution pipeline for the DeepSeek Harness |
+| `tools` | `@deepseek-ai/dsh-tools` | Tool registry and execution pipeline for the Alien Harness |
 
 ### `credentials/` — 3 package(s)
 
@@ -502,18 +502,18 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | --- | --- | --- |
 | `authorization` | `@deepseek-ai/dsh-authorization` | Authorization seam (ctx.authorization): plugin-owned flows that obtain a credential through a conversation with the human |
 | `credentials` | `@deepseek-ai/dsh-credentials` | Abstract credential seam (ctx.credentials): settings carry references to secrets, providers own the values |
-| `credentials-local` | `@deepseek-ai/dsh-credentials-local` | File-backed credentials provider ($DSH_HOME/.env under the live process environment) for the DeepSeek Harness |
+| `credentials-local` | `@deepseek-ai/dsh-credentials-local` | File-backed credentials provider ($DSH_HOME/.env under the live process environment) for the Alien Harness |
 
 ### `fs/` — 8 package(s)
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `fs` | `@deepseek-ai/dsh-fs` | Abstract filesystem capability seam (ctx.fs) for the DeepSeek Harness — vocabulary types, the FileSystem service (text IO + optional version-guarded atomic mutations), and the fs/* policy event vocabulary |
-| `fs-local` | `@deepseek-ai/dsh-fs-local` | Local-filesystem implementation of the DeepSeek Harness filesystem seam (ctx.fs) |
-| `fs-observation-policy` | `@deepseek-ai/dsh-fs-observation-policy` | File-context policy plugin for the DeepSeek Harness — observed-state, read-before-edit, and version-guarded write/edit added over the ctx.fs provider seam through the fs/* event gate (no service API) |
+| `fs` | `@deepseek-ai/dsh-fs` | Abstract filesystem capability seam (ctx.fs) for the Alien Harness — vocabulary types, the FileSystem service (text IO + optional version-guarded atomic mutations), and the fs/* policy event vocabulary |
+| `fs-local` | `@deepseek-ai/dsh-fs-local` | Local-filesystem implementation of the Alien Harness filesystem seam (ctx.fs) |
+| `fs-observation-policy` | `@deepseek-ai/dsh-fs-observation-policy` | File-context policy plugin for the Alien Harness — observed-state, read-before-edit, and version-guarded write/edit added over the ctx.fs provider seam through the fs/* event gate (no service API) |
 | `fs-patch` | `@deepseek-ai/dsh-fs-patch` | Pure Codex-style patch parser and LF text updater with structured match failures |
-| `fs-sandbox` | `@deepseek-ai/dsh-fs-sandbox` | Sandbox-enforcing implementation of the DeepSeek Harness filesystem seam: fences write/edit by the per-call sandbox mode (read-only denies mutation, workspace-write contains it to the workspace + temp roots) while reads pass through |
-| `tool-fs` | `@deepseek-ai/dsh-tool-fs` | Model-facing filesystem tools (read, write, edit) over the DeepSeek Harness filesystem seam (ctx.fs) |
+| `fs-sandbox` | `@deepseek-ai/dsh-fs-sandbox` | Sandbox-enforcing implementation of the Alien Harness filesystem seam: fences write/edit by the per-call sandbox mode (read-only denies mutation, workspace-write contains it to the workspace + temp roots) while reads pass through |
+| `tool-fs` | `@deepseek-ai/dsh-tool-fs` | Model-facing filesystem tools (read, write, edit) over the Alien Harness filesystem seam (ctx.fs) |
 | `tool-fs-search` | `@deepseek-ai/dsh-tool-fs-search` | Model-facing filesystem discovery tools (glob, grep) backed by the packaged ripgrep binary (@vscode/ripgrep) |
 | `tool-str-replace-editor` | `@deepseek-ai/dsh-tool-str-replace-editor` | Model-facing view, create, literal replace, and line insert tool over the Harness filesystem service |
 
@@ -523,10 +523,10 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | --- | --- | --- |
 | `authentication-desktop` | `@deepseek-ai/dsh-host-authentication-desktop` | Desktop private-channel authentication provider |
 | `authentication-token` | `@deepseek-ai/dsh-host-authentication-token` | Default token authentication provider and HTTP cookie exchange |
-| `directory-picker` | `@deepseek-ai/dsh-host-directory-picker` | Abstract workspace-directory picking seam (ctx.directoryPicker) for the DeepSeek Harness web GUI host |
-| `directory-picker-auto` | `@deepseek-ai/dsh-host-directory-picker-auto` | Adaptive chooser of the directory-picker seam: resolves the host situation at boot and mounts the native or browse backend for the DeepSeek Harness web GUI host |
+| `directory-picker` | `@deepseek-ai/dsh-host-directory-picker` | Abstract workspace-directory picking seam (ctx.directoryPicker) for the Alien Harness web GUI host |
+| `directory-picker-auto` | `@deepseek-ai/dsh-host-directory-picker-auto` | Adaptive chooser of the directory-picker seam: resolves the host situation at boot and mounts the native or browse backend for the Alien Harness web GUI host |
 | `directory-picker-browse` | `@deepseek-ai/dsh-host-directory-picker-browse` | In-app browsing backend of the directory-picker seam (listing/creation primitives over the host filesystem) |
-| `directory-picker-native` | `@deepseek-ai/dsh-host-directory-picker-native` | Native-OS-chooser backend of the directory-picker seam for the DeepSeek Harness web GUI host |
+| `directory-picker-native` | `@deepseek-ai/dsh-host-directory-picker-native` | Native-OS-chooser backend of the directory-picker seam for the Alien Harness web GUI host |
 | `frontend-static` | `@deepseek-ai/dsh-host-frontend-static` | SPA dist server for the Web shell: owns the webserver fallback seat, serving explicit index entries and static assets with traversal rejection and 404 misses |
 | `open-in-app` | `@deepseek-ai/dsh-host-open-in-app` | Host half of open-in-app: resolved application catalog, icons, and the launch endpoint as three webServer routes |
 | `plugin-inventory` | `@deepseek-ai/dsh-host-plugin-inventory` | Read-only Remote projection of current Cordis Loader plugin state |
@@ -537,31 +537,31 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `anonymous-user-id` | `@deepseek-ai/dsh-anonymous-user-id` | Shared anonymous user identity for DeepSeek Harness telemetry and feedback correlation |
+| `anonymous-user-id` | `@deepseek-ai/dsh-anonymous-user-id` | Shared anonymous user identity for Alien Harness telemetry and feedback correlation |
 
 ### `ptc-runtime/` — 2 package(s)
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `ptc-runtime` | `@deepseek-ai/dsh-ptc-runtime` | Abstract PTC execution seam (ctx.ptcRuntime) for the DeepSeek Harness |
+| `ptc-runtime` | `@deepseek-ai/dsh-ptc-runtime` | Abstract PTC execution seam (ctx.ptcRuntime) for the Alien Harness |
 | `ptc-runtime-node` | `@deepseek-ai/dsh-ptc-runtime-node` | Node PTC execution with async function, REPL, scoped REPL and VM Script evaluators and optional retained state |
 
 ### `sandbox/` — 4 package(s)
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `sandbox` | `@deepseek-ai/dsh-sandbox` | Abstract process-sandbox seam (ctx.sandbox) for the DeepSeek Harness: same-world confinement vocabulary and the SandboxProvider contract |
-| `sandbox-local` | `@deepseek-ai/dsh-sandbox-local` | Local process-sandbox backends for the DeepSeek Harness sandbox seam: bwrap, the npm-distributed landlock-run launcher, macOS Seatbelt, or the Windows ACL restricted-token runner — functionally probed, fail-closed |
+| `sandbox` | `@deepseek-ai/dsh-sandbox` | Abstract process-sandbox seam (ctx.sandbox) for the Alien Harness: same-world confinement vocabulary and the SandboxProvider contract |
+| `sandbox-local` | `@deepseek-ai/dsh-sandbox-local` | Local process-sandbox backends for the Alien Harness sandbox seam: bwrap, the npm-distributed landlock-run launcher, macOS Seatbelt, or the Windows ACL restricted-token runner — functionally probed, fail-closed |
 | `sandbox-policy` | `@deepseek-ai/dsh-sandbox-policy` | Per-call sandbox policy resolver and current model context: deployment fallbacks plus each session's mode and workspace root, shared by every enforcing capability family |
-| `sandbox-windows-acl` | `@deepseek-ai/dsh-sandbox-windows-acl` | Windows ACL write-restriction sandbox backend (restricted-token spawn with capability-SID write allowlist) for the DeepSeek Harness sandbox seam |
+| `sandbox-windows-acl` | `@deepseek-ai/dsh-sandbox-windows-acl` | Windows ACL write-restriction sandbox backend (restricted-token spawn with capability-SID write allowlist) for the Alien Harness sandbox seam |
 
 ### `sdk/` — 3 package(s)
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `client` | `@deepseek-ai/dsh-sdk-client` | TypeScript client SDK for driving a DeepSeek Harness runtime subprocess over stdio JSON-RPC: the DeepSeekHarness high-level turns API and the lower-level HarnessClient |
-| `protocol` | `@deepseek-ai/dsh-sdk-protocol` | Shared wire protocol for the DeepSeek Harness SDK runtime: the newline-delimited JSON-RPC stdio transport and the named request, result, and notification types spoken between the runtime server and SDK clients |
-| `server` | `@deepseek-ai/dsh-sdk-jsonrpc-server` | Stdio JSON-RPC server plugin for out-of-process DeepSeek Harness SDK clients |
+| `client` | `@deepseek-ai/dsh-sdk-client` | TypeScript client SDK for driving an Alien Harness runtime subprocess over stdio JSON-RPC: the DeepSeekHarness high-level turns API and the lower-level HarnessClient |
+| `protocol` | `@deepseek-ai/dsh-sdk-protocol` | Shared wire protocol for the Alien Harness SDK runtime: the newline-delimited JSON-RPC stdio transport and the named request, result, and notification types spoken between the runtime server and SDK clients |
+| `server` | `@deepseek-ai/dsh-sdk-jsonrpc-server` | Stdio JSON-RPC server plugin for out-of-process Alien Harness SDK clients |
 
 ### `session/` — 23 package(s)
 
@@ -576,18 +576,18 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | `session-format-v2-to-v3` | `@deepseek-ai/dsh-session-format-v2-to-v3` | Streaming system-prompt, canonical-envelope and PTC migration into V3 |
 | `session-format-v3-to-v4` | `@deepseek-ai/dsh-session-format-v3-to-v4` | Streaming tool-role migration and delivery validation from Session V3 to V4 |
 | `session-log-deepseek` | `@deepseek-ai/dsh-session-log-deepseek` | Incremental lossless session-log request extension for the official DeepSeek LLM API |
-| `session-persistence` | `@deepseek-ai/dsh-session-persistence` | Abstract durable session persistence seam (ctx.sessionPersistence) for the DeepSeek Harness |
-| `session-persistence-jsonl` | `@deepseek-ai/dsh-session-persistence-jsonl` | JSONL durable session persistence backend for the DeepSeek Harness |
-| `session-persistence-sqlite` | `@deepseek-ai/dsh-session-persistence-sqlite` | SQLite Session event storage backend for the DeepSeek Harness |
+| `session-persistence` | `@deepseek-ai/dsh-session-persistence` | Abstract durable session persistence seam (ctx.sessionPersistence) for the Alien Harness |
+| `session-persistence-jsonl` | `@deepseek-ai/dsh-session-persistence-jsonl` | JSONL durable session persistence backend for the Alien Harness |
+| `session-persistence-sqlite` | `@deepseek-ai/dsh-session-persistence-sqlite` | SQLite Session event storage backend for the Alien Harness |
 | `session-projection` | `@deepseek-ai/dsh-session-projection` | Session-projection seam: the merge-extensible projection type table, the provider contract, and the ctx.sessionProjections registry serving whole current values of log-derived per-session state |
 | `session-projection-cache` | `@deepseek-ai/dsh-session-projection-cache` | Persisted projection cache (ctx.sessionProjectionCache): durable per-session checkpoint records on the session_projcache storage domain (per-record layout), throttled write-behind, and the cached listing read |
-| `session-stats` | `@deepseek-ai/dsh-session-stats` | Whole-log conversation counts and wall times projection (sessionStats) for the DeepSeek Harness |
-| `session-telemetry` | `@deepseek-ai/dsh-session-telemetry` | SessionTelemetryBackend seam for the DeepSeek Harness: session-event capture, projection, redaction, and handoff to a reporting backend |
+| `session-stats` | `@deepseek-ai/dsh-session-stats` | Whole-log conversation counts and wall times projection (sessionStats) for the Alien Harness |
+| `session-telemetry` | `@deepseek-ai/dsh-session-telemetry` | SessionTelemetryBackend seam for the Alien Harness: session-event capture, projection, redaction, and handoff to a reporting backend |
 | `session-telemetry-otel` | `@deepseek-ai/dsh-session-telemetry-otel` | Feedback-authorized Session logs over byte-bounded OpenTelemetry HTTP requests |
-| `session-title` | `@deepseek-ai/dsh-session-title` | Log-backed session title service and provider registry for the DeepSeek Harness |
-| `session-title-first-prompt-llm` | `@deepseek-ai/dsh-session-title-first-prompt-llm` | First-message LLM provider plugin for DeepSeek Harness session titles |
-| `session-title-llm` | `@deepseek-ai/dsh-session-title-llm` | Shared LLM generation policy for DeepSeek Harness session-title providers |
-| `session-turn-outline` | `@deepseek-ai/dsh-session-turn-outline` | Whole-log turn outline projection (turnOutline) for the DeepSeek Harness |
+| `session-title` | `@deepseek-ai/dsh-session-title` | Log-backed session title service and provider registry for the Alien Harness |
+| `session-title-first-prompt-llm` | `@deepseek-ai/dsh-session-title-first-prompt-llm` | First-message LLM provider plugin for Alien Harness session titles |
+| `session-title-llm` | `@deepseek-ai/dsh-session-title-llm` | Shared LLM generation policy for Alien Harness session-title providers |
+| `session-turn-outline` | `@deepseek-ai/dsh-session-turn-outline` | Whole-log turn outline projection (turnOutline) for the Alien Harness |
 | `tool-session-control` | `@deepseek-ai/dsh-tool-session-control` | Send model-authored messages to ordinary Web Sessions with acceptance receipts |
 | `working-directory` | `@deepseek-ai/dsh-working-directory` | Session working directories with durable changes and model context |
 
@@ -604,7 +604,7 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `settings` | `@deepseek-ai/dsh-settings` | Abstract user-settings seam (ctx.settings) for the DeepSeek Harness |
+| `settings` | `@deepseek-ai/dsh-settings` | Abstract user-settings seam (ctx.settings) for the Alien Harness |
 
 ### `shared-texture/` — 1 package(s)
 
@@ -616,8 +616,8 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `spill` | `@deepseek-ai/dsh-spill` | Abstract spill storage seam (ctx.spillStore) for the DeepSeek Harness — save oversized tool text and return a retrieval locator |
-| `spill-local` | `@deepseek-ai/dsh-spill-local` | Local-filesystem implementation of the DeepSeek Harness spill storage seam (private session-scoped files) |
+| `spill` | `@deepseek-ai/dsh-spill` | Abstract spill storage seam (ctx.spillStore) for the Alien Harness — save oversized tool text and return a retrieval locator |
+| `spill-local` | `@deepseek-ai/dsh-spill-local` | Local-filesystem implementation of the Alien Harness spill storage seam (private session-scoped files) |
 | `spill-policy` | `@deepseek-ai/dsh-spill-policy` | Token-budgeted tool-result retention with recoverable text and image paths |
 
 ### `ssh/` — 5 package(s)
@@ -634,17 +634,17 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `storage` | `@deepseek-ai/dsh-storage` | Storage hub (ctx.storage): named backend registry plus mounted data-form facilities for the DeepSeek Harness |
-| `storage-domain` | `@deepseek-ai/dsh-storage-domain` | Domain data form (ctx.storage.domain): schema-validated, event-emitting KV domains over storage backends for the DeepSeek Harness |
-| `storage-json` | `@deepseek-ai/dsh-storage-json` | JSON file KV storage backend for the DeepSeek Harness storage hub |
-| `storage-sqlite` | `@deepseek-ai/dsh-storage-sqlite` | SQLite storage backend (kv facet) for the DeepSeek Harness storage hub |
+| `storage` | `@deepseek-ai/dsh-storage` | Storage hub (ctx.storage): named backend registry plus mounted data-form facilities for the Alien Harness |
+| `storage-domain` | `@deepseek-ai/dsh-storage-domain` | Domain data form (ctx.storage.domain): schema-validated, event-emitting KV domains over storage backends for the Alien Harness |
+| `storage-json` | `@deepseek-ai/dsh-storage-json` | JSON file KV storage backend for the Alien Harness storage hub |
+| `storage-sqlite` | `@deepseek-ai/dsh-storage-sqlite` | SQLite storage backend (kv facet) for the Alien Harness storage hub |
 
 ### `subprocess/` — 3 package(s)
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `subprocess` | `@deepseek-ai/dsh-subprocess` | Subprocess seam (ctx.subprocess) for the DeepSeek Harness — managed process groups, bounded spill-backed output, and escalated kills behind one abstract service |
-| `subprocess-local` | `@deepseek-ai/dsh-subprocess-local` | Local-subprocess implementation of the DeepSeek Harness subprocess seam |
+| `subprocess` | `@deepseek-ai/dsh-subprocess` | Subprocess seam (ctx.subprocess) for the Alien Harness — managed process groups, bounded spill-backed output, and escalated kills behind one abstract service |
+| `subprocess-local` | `@deepseek-ai/dsh-subprocess-local` | Local-subprocess implementation of the Alien Harness subprocess seam |
 | `win32-process` | `@deepseek-ai/dsh-win32-process` | Shared low-level Win32 process, stdio, and Job Object primitives |
 
 ### `telemetry/` — 1 package(s)
@@ -657,8 +657,8 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `terminal` | `@deepseek-ai/dsh-terminal` | Persistent PTY session seam for the DeepSeek Harness — owner-scoped ids, backend registry, interactive sends, reads, signals, and awaited cleanup |
-| `terminal-bash` | `@deepseek-ai/dsh-terminal-bash` | Persistent shell PTY backend over the DeepSeek Harness subprocess terminal primitive |
+| `terminal` | `@deepseek-ai/dsh-terminal` | Persistent PTY session seam for the Alien Harness — owner-scoped ids, backend registry, interactive sends, reads, signals, and awaited cleanup |
+| `terminal-bash` | `@deepseek-ai/dsh-terminal-bash` | Persistent shell PTY backend over the Alien Harness subprocess terminal primitive |
 
 ### `typert/` — 4 package(s)
 
@@ -673,7 +673,7 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 
 | Package | npm name | Purpose |
 | --- | --- | --- |
-| `workspace` | `@deepseek-ai/dsh-workspace` | Workspace entity registry (ctx.workspaceRegistry): durable workspace records with validated session attachment over the domain data form for the DeepSeek Harness |
+| `workspace` | `@deepseek-ai/dsh-workspace` | Workspace entity registry (ctx.workspaceRegistry): durable workspace records with validated session attachment over the domain data form for the Alien Harness |
 
 ## Shared
 
@@ -682,16 +682,16 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | Package | npm name | Purpose |
 | --- | --- | --- |
 | `atomic-write` | `@deepseek-ai/dsh-atomic-write` | Atomic file replacement: exclusive-create random-suffix temp + rename carrying the caller-stated permissions (writeFileAtomic) |
-| `brand` | `@deepseek-ai/dsh-brand` | Stateless branded primitive types for the DeepSeek Harness |
+| `brand` | `@deepseek-ai/dsh-brand` | Stateless branded primitive types for the Alien Harness |
 | `chunked-list` | `@deepseek-ai/dsh-chunked-list` | Persistent append-only chunked lists with bounded copying and JSON checkpoint validation |
 | `code-language` | `@deepseek-ai/dsh-util-code-language` | Single file-extension to syntax-highlighting language table shared by Client code surfaces and the Host read card |
 | `crypto` | `@deepseek-ai/dsh-util-crypto` | Zero-dependency browser-safe UUID and byte-encoding helpers |
 | `deque` | `@deepseek-ai/dsh-deque` | Zero-dependency circular deque with amortized constant-time end operations and bounded vacant storage |
-| `error` | `@deepseek-ai/dsh-error` | Dependency-free HarnessError base class with a stable machine-routable code for the DeepSeek Harness |
+| `error` | `@deepseek-ai/dsh-error` | Dependency-free HarnessError base class with a stable machine-routable code for the Alien Harness |
 | `file-drag` | `@deepseek-ai/dsh-util-file-drag` | Shared file drag names and native transfer requests |
-| `home-paths` | `@deepseek-ai/dsh-home-paths` | Shared filesystem path helpers for the DeepSeek Harness |
-| `http-proxy` | `@deepseek-ai/dsh-http-proxy` | Process-wide outbound HTTP proxy policy for DeepSeek Harness: resolve it from the launch environment and install it as undici's global dispatcher |
-| `launch-environment` | `@deepseek-ai/dsh-launch-environment` | Immutable DeepSeek Harness launch environment that records which layer supplied each value |
+| `home-paths` | `@deepseek-ai/dsh-home-paths` | Shared filesystem path helpers for the Alien Harness |
+| `http-proxy` | `@deepseek-ai/dsh-http-proxy` | Process-wide outbound HTTP proxy policy for Alien Harness: resolve it from the launch environment and install it as undici's global dispatcher |
+| `launch-environment` | `@deepseek-ai/dsh-launch-environment` | Immutable Alien Harness launch environment that records which layer supplied each value |
 | `lazy-require` | `@deepseek-ai/dsh-lazy-require` | Caller-relative, success-cached lazy loading for CommonJS-compatible Host dependencies |
 | `native-command` | `@deepseek-ai/dsh-native-command` | Host-native command and path-opening utilities with shell-free execution, cancellation, desktop detection, and WSL handoff |
 | `official-bundles` | `@deepseek-ai/dsh-official-bundles` | Installation-owned lists of official dsh bundles (shipped profile templates, optional, on-demand, connector, and retired bundles) and the plugin manager's protected and presented packages |
@@ -703,7 +703,7 @@ Read-only inventory of the `packages/*/*` workspaces and `apps/*` applications o
 | `text-search` | `@deepseek-ai/dsh-util-text-search` | Multilingual fuzzy filtering for in-memory search lists |
 | `time` | `@deepseek-ai/dsh-util-time` | Strict instant and IANA zone parsing, millisecond spans, and bounded Cron/RRULE recurrence arithmetic |
 | `timeout` | `@deepseek-ai/dsh-timeout` | Zero-dependency timeout/deadline primitive: clampTimeout, deadline, timeoutOf, TimeoutReason (timing + classification only, no termination) |
-| `values` | `@deepseek-ai/dsh-util-values` | Duplicate-install-safe value primitives for the DeepSeek Harness |
+| `values` | `@deepseek-ai/dsh-util-values` | Duplicate-install-safe value primitives for the Alien Harness |
 | `workspace-path` | `@deepseek-ai/dsh-util-workspace-path` | Browser-safe Workspace path and display helpers |
 
 ## Test

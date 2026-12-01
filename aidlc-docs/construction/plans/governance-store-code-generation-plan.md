@@ -3,10 +3,10 @@
 Unit: `packages/enterprise/governance-store`. Requirement FR-7.
 
 ## Gap analysis against agnes `resource-control-store`
-- DSH has no durable record of an operator's decision about a Skill or MCP server, and nothing that binds a decision to the revision reviewed.
+- AH has no durable record of an operator's decision about a Skill or MCP server, and nothing that binds a decision to the revision reviewed.
 - **Ported**: serial per-profile transactions, the Skill trust state machine (first-sight trust, rebinding on edit, review-required Skills, removed-Skill tombstones), revision-bound MCP trust, and refusal of ids the record cannot hold.
 - **Replaced**: agnes's own file writer and recovery journal become `dsh-storage-domain`, which already writes atomically and drains writes on close.
-- **Skipped**: the RPC operation protocol, which has no DSH counterpart.
+- **Skipped**: the RPC operation protocol, which has no AH counterpart.
 - **Deferred**: enforcement. `SkillCandidate` has no revision or capability hash, so the store is not yet consulted by `skills/admit`. U8 and U12 are its first consumers.
 
 ## Steps

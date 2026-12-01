@@ -1180,11 +1180,11 @@ napi_value create(napi_env env, napi_callback_info info) {
     value->listener = listen(value->endpoint, value->readback_timeout);
     // The TX credential: producers present its secret; it names the receiver process, never a producer.
     auto tx = std::string("1|") + std::to_string(value->endpoint.pid) + "|" + value->endpoint.token + "|" + value->endpoint.name;
-    auto name = string(env, "DSH frame-forwarding receiver");
+    auto name = string(env, "AH frame-forwarding receiver");
     if (napi_create_threadsafe_function(env, args[2], nullptr, name, 0, 2, nullptr, nullptr, nullptr, dispatch, &value->callback) != napi_ok)
       return fail(env, "Cannot create frame-forwarding event dispatcher");
     done_holder = new std::shared_ptr<Receiver>(value);
-    auto done_name = string(env, "DSH frame-forwarding receiver completion");
+    auto done_name = string(env, "AH frame-forwarding receiver completion");
     if (napi_create_threadsafe_function(env, nullptr, nullptr, done_name, 0, 1, done_holder, receiver_done_finalized, value.get(),
       [](napi_env, napi_value, void* context, void*) { receiver_finish_on_main(static_cast<Receiver*>(context)); }, &value->done) != napi_ok) {
       receiver_abandon_setup(value.get(), done_holder); return fail(env, "Cannot create native receiver completion handle");

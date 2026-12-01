@@ -1,4 +1,4 @@
-"""Manage an explicitly requested developer identity outside DSH home.
+"""Manage an explicitly requested developer identity outside AH home.
 
 macOS keeps Accessibility and Screen Recording grants for a bundle identifier together with the
 designated requirement of the signature that was granted. An ad-hoc signature's requirement is the
@@ -24,7 +24,7 @@ import subprocess
 import sys
 import tempfile
 
-COMMON_NAME = "DSH Computer Use Dev (local)"
+COMMON_NAME = "AH Computer Use Dev (local)"
 OWNER_MARKER = ".dsh-cua-macos-signing"
 OWNER_VERSION = "1\n"
 SECURITY = "/usr/bin/security"
@@ -96,7 +96,7 @@ def keychain_path(directory):
 
 
 def default_directory():
-    """Keep developer credentials independent of DSH profiles, homes, and worktrees."""
+    """Keep developer credentials independent of AH profiles, homes, and worktrees."""
     return Path.home() / ".cua-macos-keys" / "dev"
 
 

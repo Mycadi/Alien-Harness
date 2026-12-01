@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-package-signing` mounts a listener on `plugin-manager/admit-install`. After pnpm installs a bundle, the listener hashes the installed files and looks the name, version, and hash up in a catalog an operator signed with an Ed25519 key. In `enforce` policy, content the catalog does not list is refused and the profile files are restored. Every decision is appended to a JSON-lines log. Design credit: agnes-harness (Apache-2.0); this is a reimplementation on DSH's own install event.
+`dsh-package-signing` mounts a listener on `plugin-manager/admit-install`. After pnpm installs a bundle, the listener hashes the installed files and looks the name, version, and hash up in a catalog an operator signed with an Ed25519 key. In `enforce` policy, content the catalog does not list is refused and the profile files are restored. Every decision is appended to a JSON-lines log. Design credit: agnes-harness (Apache-2.0); this is a reimplementation on AH's own install event.
 
 ## Table of Contents
 

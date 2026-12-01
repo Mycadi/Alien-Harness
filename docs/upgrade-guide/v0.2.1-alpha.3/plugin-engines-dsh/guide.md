@@ -1,6 +1,6 @@
 ---
 kind: upgrade-guide
-description: "Plugin compatibility checks read engines.dsh before DSH peerDependencies, and refusals report requirements instead of peers."
+description: "Plugin compatibility checks read engines.dsh before AH peerDependencies, and refusals report requirements instead of peers."
 ---
 
 # Plugin compatibility reads `engines.dsh` first
@@ -15,7 +15,7 @@ The `incompatible-version` refusal record that the plugin manager returns to cli
 
 ## Migration
 
-1. If your package declares `engines.dsh`, make that range cover every DSH release the package supports, because DSH peer ranges no longer widen or narrow it. Remove `engines.dsh` to keep peer-based checking.
+1. If your package declares `engines.dsh`, make that range cover every AH release the package supports, because AH peer ranges no longer widen or narrow it. Remove `engines.dsh` to keep peer-based checking.
 2. Replace `workspace:` values in `engines.dsh` with a semantic version range.
 3. Read `requirements` instead of `peers` from `IncompatiblePlugin` and `PluginCompatibility`.
 4. Confirm by installing the package with `dsh plugin --profile <profile> add <package@version>` or the plugin manager: a mismatch names `engines.dsh` or the peer package in the refusal.

@@ -406,7 +406,7 @@ napi_value connect(napi_env env, napi_callback_info info) {
   auto connection = new Connection(std::move(transport));
   napi_threadsafe_function events = nullptr;
   connection->retain();
-  if (napi_create_threadsafe_function(env, args[1], nullptr, string(env, "DSH shared-texture hop"), 0, 1, connection,
+  if (napi_create_threadsafe_function(env, args[1], nullptr, string(env, "AH shared-texture hop"), 0, 1, connection,
       [](napi_env, void* data, void*) { static_cast<Connection*>(data)->release(); }, nullptr, dispatch, &events) != napi_ok) {
     connection->release();
     connection->release();

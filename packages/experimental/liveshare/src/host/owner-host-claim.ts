@@ -1,7 +1,7 @@
 /**
  * One running host's claim on a LiveShare owner state directory.
  *
- * Two hosts that start on the same DSH home restore the same persisted shares. A Relay registration
+ * Two hosts that start on the same AH home restore the same persisted shares. A Relay registration
  * belongs to one host at a time, so the later host re-registering them makes the earlier host's
  * authority reads answer for a registration the Relay has moved: the earlier host then fences the
  * share and, with it, cancels the owner's running turn. This claim names the host that owns the

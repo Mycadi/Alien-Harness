@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-resource-governance` mounts listeners on two admission events: `mcp-manager/admit` for every MCP server entry and `skills/admit` for every skill a provider lists. With no allowlist configured, every stdio executable, HTTP host, and skill provider is refused. A refused MCP entry fails validation where it is written, fails its probe, or stays `failed` at mount; a refused skill is left out of the catalog. Design credit: agnes-harness (Apache-2.0); this is a reimplementation on DSH's own admission events.
+`dsh-resource-governance` mounts listeners on two admission events: `mcp-manager/admit` for every MCP server entry and `skills/admit` for every skill a provider lists. With no allowlist configured, every stdio executable, HTTP host, and skill provider is refused. A refused MCP entry fails validation where it is written, fails its probe, or stays `failed` at mount; a refused skill is left out of the catalog. Design credit: agnes-harness (Apache-2.0); this is a reimplementation on AH's own admission events.
 
 ## Table of Contents
 

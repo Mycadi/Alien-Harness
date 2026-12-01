@@ -102,4 +102,4 @@ Desktop 规格测试覆盖 [presenter](../../../../apps/desktop/tests/shared-tex
 
 ### Native producer SDK
 
-原生 producer 接口仍在随 Office 集成调整。DSH 暂不向第三方发布 producer SDK：现在公开 C 头文件和静态库会让外部插件依赖仍可能变化的调用方式。待接口定型后再决定是否开放。LibreOffice Kit 通过自己的引擎接入。
+原生 producer 接口仍在随 Office 集成调整。AH 暂不向第三方发布 producer SDK：现在公开 C 头文件和静态库会让外部插件依赖仍可能变化的调用方式。待接口定型后再决定是否开放。LibreOffice Kit 通过自己的引擎接入。

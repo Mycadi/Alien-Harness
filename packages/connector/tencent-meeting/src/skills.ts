@@ -8,7 +8,7 @@ export const ENTRY = fileURLToPath(new URL('../skills/tencent-meeting/SKILL.md',
 
 /**
  * The official tmeet guide at the release the plugin installs, without `scripts/agent_init.py`, which the entry tells the
- * agent to skip because DSH runs `tmeet` by its absolute path.
+ * agent to skip because AH runs `tmeet` by its absolute path.
  */
 export const TMEET_SKILLS: UpstreamSkillSet = {
   repository: 'TencentCloud/tencentmeeting-cli',

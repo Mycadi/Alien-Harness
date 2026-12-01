@@ -453,7 +453,7 @@ Text alternative (edges, "A -> B" = A depends on / is wired through B):
   `host-infrastructure/src/adapters/public-fetch`, Windows workspace write grant / restricted launch
   token in `system-node` (`DEEPSEEK-LICENSE.txt`); **Nous Research MIT** Computer Use; **JevLoop
   Apache-2.0**; bundled Skill Helper (MIT); **Superagent ported from dsh-superagent (MIT),
-  Copyright (c) 2026 DeepSeek Harness Team**, `LICENSE-MIT` + per-file "Adapted from dsh-superagent
+  Copyright (c) 2026 Alien Harness Team**, `LICENSE-MIT` + per-file "Adapted from dsh-superagent
   (MIT)" headers; Document Reader upstream PDF/Word/ZIP/OCR licenses; legacy DOC fixture (MIT);
   XMarkdown (MIT); ACP schema (Apache-2.0); Iconify/Lucide ISC.
 - **Package `license` fields (70 packages):** 57 `Apache-2.0`, **11 `Apache-2.0 AND MIT`**, 2 `MIT`.

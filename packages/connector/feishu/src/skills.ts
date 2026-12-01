@@ -1,4 +1,4 @@
-/** The packaged `feishu` entry skill: the DSH guidance, the index of the guides embedded in lark-cli, and how to open them. */
+/** The packaged `feishu` entry skill: the AH guidance, the index of the guides embedded in lark-cli, and how to open them. */
 
 import { readFileSync } from 'node:fs'
 import z from 'zod'

@@ -1,5 +1,5 @@
 /**
- * Verify npm's physical package placement for two incompatible DSH releases, and that one DSH release
+ * Verify npm's physical package placement for two incompatible AH releases, and that one AH release
  * installs the external package its packages share only once.
  */
 
@@ -19,7 +19,7 @@ const CORDIS_PACKAGE = '@deepseek-ai/cordis'
 const NESTED_DSH_ALIAS = 'dsh-previous'
 const NESTED_DSH_PATH = `node_modules/${NESTED_DSH_ALIAS}`
 const DEPENDENCY_FIELDS = ['dependencies', 'optionalDependencies', 'peerDependencies'] as const
-/** External package that about a hundred DSH packages pin to one version; each installation is about 9 MB. */
+/** External package that about a hundred AH packages pin to one version; each installation is about 9 MB. */
 const SHARED_EXTERNAL_PACKAGE = 'zod'
 
 /**
@@ -93,10 +93,10 @@ function cloneForVersion(manifest: object, version: string): MutableRegistryMani
 }
 
 /**
- * Replace the working release with two incompatible, internally consistent DSH releases.
+ * Replace the working release with two incompatible, internally consistent AH releases.
  * @param index - Registry metadata containing the working release.
  * @param sourceVersion - Workspace version copied into each synthetic release.
- * @returns Registry metadata containing both synthetic DSH releases and unchanged external packages.
+ * @returns Registry metadata containing both synthetic AH releases and unchanged external packages.
  */
 export function buildDualDshRegistry(index: RegistryIndex, sourceVersion: string): RegistryIndex {
   const output = new Map(index)
@@ -114,7 +114,7 @@ export function buildDualDshRegistry(index: RegistryIndex, sourceVersion: string
       cloneForVersion(source, version),
     ])))
   }
-  if (dshPackages === 0) throw new Error('registry contains no DSH packages')
+  if (dshPackages === 0) throw new Error('registry contains no AH packages')
   return output
 }
 
@@ -150,9 +150,9 @@ function setDifference(left: ReadonlySet<string>, right: ReadonlySet<string>): s
 }
 
 /**
- * Assert that npm isolates both DSH releases while sharing the Cordis runtime.
+ * Assert that npm isolates both AH releases while sharing the Cordis runtime.
  * @param packageLock - Metadata-only package lock produced by npm.
- * @returns Counts for the verified DSH packages and dependency edges.
+ * @returns Counts for the verified AH packages and dependency edges.
  */
 export function assertDualDshInstallLayout(packageLock: NpmPackageLock): DshInstallLayoutSummary {
   const [nestedVersion, rootVersion] = SYNTHETIC_DSH_VERSIONS
@@ -167,12 +167,12 @@ export function assertDualDshInstallLayout(packageLock: NpmPackageLock): DshInst
   for (const [path, manifest] of installed) {
     const name = packageNameAtPath(path, manifest)
     if (name === 'react' || name === 'react-dom') {
-      errors.push(`${path}: ${name} is a browser build input, not a dependency of the synthetic DSH-only consumer`)
+      errors.push(`${path}: ${name} is a browser build input, not a dependency of the synthetic AH-only consumer`)
     }
     if (name === undefined || !isDshPackage(name)) continue
     const version = manifest.version
     if (version !== nestedVersion && version !== rootVersion) {
-      errors.push(`${path}: expected DSH version ${nestedVersion} or ${rootVersion}, got ${String(version)}`)
+      errors.push(`${path}: expected AH version ${nestedVersion} or ${rootVersion}, got ${String(version)}`)
       continue
     }
     namesByVersion.get(version)?.add(name)
@@ -251,9 +251,9 @@ export function assertResolutionWorkBudget(summary: DshInstallLayoutSummary): nu
  * Add the release a later registry holds: one minor above the newest indexed version of an external package.
  *
  * The local index lists only the versions in the pnpm lockfile, so every range resolves to the locked version
- * and npm cannot hoist anything else. A release other than the DSH pin that a third-party peer range accepts
- * is the input that makes npm hoist a version DSH packages cannot share.
- * @param index - Registry metadata for one DSH release.
+ * and npm cannot hoist anything else. A release other than the AH pin that a third-party peer range accepts
+ * is the input that makes npm hoist a version AH packages cannot share.
+ * @param index - Registry metadata for one AH release.
  * @param name - External package that receives the newer release.
  * @returns Registry metadata with that release added; `index` is unchanged.
  */
@@ -278,13 +278,13 @@ function requiresPeer(manifest: PeerDeclarations | undefined, name: string): boo
 }
 
 /**
- * Assert that every DSH package depending on an external package that requires `name` as a peer declares `name`.
+ * Assert that every AH package depending on an external package that requires `name` as a peer declares `name`.
  *
  * npm installs a required peer that no dependent provides at the newest release the peer range accepts, and
  * whether that release reaches the top level depends on the order npm processes the tree. This check reads
- * manifests, so it also covers DSH packages outside the `@deepseek-ai/dsh` graph and orders npm does not
+ * manifests, so it also covers AH packages outside the `@deepseek-ai/dsh` graph and orders npm does not
  * produce today.
- * @param index - Registry metadata for one DSH release.
+ * @param index - Registry metadata for one AH release.
  * @param name - External package required as a peer.
  */
 export function assertRequiredPeerDeclared(index: RegistryIndex, name: string): void {
@@ -304,17 +304,17 @@ export function assertRequiredPeerDeclared(index: RegistryIndex, name: string): 
   }
   if (undeclared.length === 0) return
   throw new Error(
-    `DSH package(s) depend on a package that requires ${name} as a peer without declaring ${name}:\n`
+    `AH package(s) depend on a package that requires ${name} as a peer without declaring ${name}:\n`
     + `${undeclared.sort().map(line => `  - ${line}`).join('\n')}\n`
-    + `  Add ${name} to each package's dependencies at the version other DSH packages pin. npm otherwise\n`
-    + `  installs the newest ${name} release that peer range accepts, and DSH packages that cannot share it\n`
+    + `  Add ${name} to each package's dependencies at the version other AH packages pin. npm otherwise\n`
+    + `  installs the newest ${name} release that peer range accepts, and AH packages that cannot share it\n`
     + '  install their own copies.',
   )
 }
 
 /**
- * Assert that npm installs an external package shared by DSH packages exactly once, at the top level.
- * @param packageLock - Metadata-only package lock npm produced for one DSH release.
+ * Assert that npm installs an external package shared by AH packages exactly once, at the top level.
+ * @param packageLock - Metadata-only package lock npm produced for one AH release.
  * @param name - External package that must have a single installation.
  */
 export function assertSingleExternalInstallation(packageLock: NpmPackageLock, name: string): void {
@@ -328,8 +328,8 @@ export function assertSingleExternalInstallation(packageLock: NpmPackageLock, na
     `expected one ${name} installation at ${expected}, got ${String(paths.length)}: `
     + `${hoisted === undefined ? `no ${expected}` : `${expected}@${hoisted}`} and ${String(others.length)} other(s)`
     + `${others.length === 0 ? '' : ` such as ${others.slice(0, 3).join(', ')}`}\n`
-    + `  A ${name} release other than the one DSH packages pin reached the top level, so each of them\n`
-    + `  installs its own copy. A DSH package whose external dependency requires ${name} as a peer must pin\n`
+    + `  A ${name} release other than the one AH packages pin reached the top level, so each of them\n`
+    + `  installs its own copy. An AH package whose external dependency requires ${name} as a peer must pin\n`
     + `  ${name} to the same version, so npm places that version first.`,
   )
 }
@@ -362,7 +362,7 @@ async function main(): Promise<void> {
   const summary = assertDualDshInstallLayout(result.packageLock)
   const units = assertResolutionWorkBudget(summary)
   console.log(
-    `verify-npm-install-layout: ${String(summary.dshPackagesPerVersion)} DSH package(s) per release and `
+    `verify-npm-install-layout: ${String(summary.dshPackagesPerVersion)} AH package(s) per release and `
     + `${String(summary.checkedDshEdges)} internal edge(s) verified in ${(result.durationMs / 1000).toFixed(2)} s; `
     + `${String(units)} of ${String(MAX_RESOLUTION_WORK_UNITS)} budgeted resolution work unit(s); `
     + `both releases share one Cordis installation; one release installs ${SHARED_EXTERNAL_PACKAGE} once beside a `

@@ -9,7 +9,7 @@ description: "DeepSeek 流式内容拒答的错误码从 MALFORMED_RESPONSE 改�
 
 ## 变更
 
-当 DeepSeek 以 `stop_reason: "refusal"` 结束模型流时，DSH 在 LLM 的错误终止块和失败轮次的 `turn/end` 错误中报告 `CONTENT_REFUSED`。此前，适配器对这一停止原因报告 `MALFORMED_RESPONSE`。
+当 DeepSeek 以 `stop_reason: "refusal"` 结束模型流时，AH 在 LLM 的错误终止块和失败轮次的 `turn/end` 错误中报告 `CONTENT_REFUSED`。此前，适配器对这一停止原因报告 `MALFORMED_RESPONSE`。
 
 ## 迁移
 

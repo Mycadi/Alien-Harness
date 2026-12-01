@@ -8,7 +8,7 @@ description: "语音输入 Bundle 的识别服务默认值由本地 SenseVoice �
 
 ## 变更
 
-实验性语音输入 Bundle 原先把 `speech-to-text.defaultProvider` 设为 `sensevoice-local`，录音在运行 DSH 的机器上识别。现在它设为 `defaultProvider: auto`，配合 `autoOrder: [deepseek-asr, sensevoice-local]`，并加入 DeepSeek 云端 Provider：已登录 DeepSeek 账号或配置了 DeepSeek API Key 时，录音发送到 DeepSeek 语音识别接口，并由该凭据付费；否则使用本地 SenseVoice Provider。受影响的是启用了 Bundle、未在其详情中选择识别服务、有 DeepSeek 凭据、并希望录音留在本机的用户。已在 Bundle 详情中选择的识别服务保持不变。
+实验性语音输入 Bundle 原先把 `speech-to-text.defaultProvider` 设为 `sensevoice-local`，录音在运行 AH 的机器上识别。现在它设为 `defaultProvider: auto`，配合 `autoOrder: [deepseek-asr, sensevoice-local]`，并加入 DeepSeek 云端 Provider：已登录 DeepSeek 账号或配置了 DeepSeek API Key 时，录音发送到 DeepSeek 语音识别接口，并由该凭据付费；否则使用本地 SenseVoice Provider。受影响的是启用了 Bundle、未在其详情中选择识别服务、有 DeepSeek 凭据、并希望录音留在本机的用户。已在 Bundle 详情中选择的识别服务保持不变。
 
 ## 迁移
 
