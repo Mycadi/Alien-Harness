@@ -15,8 +15,8 @@
   en: 7a34195d528c191b
   zh: 75979f76214888a9
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/decision/client-store-is-a-statically-linked-library:
-  en: b9737ccd537fa2ee
-  zh: 1b57fb604301b1a5
+  en: 148adb93479b7005
+  zh: f0496819d600bc66
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/decision/the-package-root-a-host-entry-with-the-client-types:
   en: f31140235b594234
   zh: f7e20b1c99cbf20e
@@ -27,11 +27,11 @@
   en: 1a74ea871fd9782d
   zh: 68fddb7b3fdca13e
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/decision/compatibility-commitments:
-  en: 377f185528c7f125
-  zh: 3d2b9662dd247792
+  en: f71eff64cbc7b0a8
+  zh: 957ee8512da91fd8
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/alternatives-considered:
-  en: e655be0fac71c29f
-  zh: 3968d36b340cf2ab
+  en: 3e8f7bc3786047e4
+  zh: 713ba8f38e1f7741
 /agent-note-three-client-packages-as-immediately-dynamic-plugins/consequences:
   en: 14d8f4d89f940069
   zh: c11f24c898072c1f

@@ -2,18 +2,18 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/core-guidelines/README.md
-/dsh-core-guidelines:
-  en: 98cc70438bfa7733
-  zh: 2d295d0026eae37c
-/dsh-core-guidelines/summary:
-  en: 60d80dd9a9b0c5ed
-  zh: a110afe0725237f7
-/dsh-core-guidelines/sections:
+/ah-core-guidelines:
+  en: 1850c28aebf8e694
+  zh: cf3c79ac89772264
+/ah-core-guidelines/summary:
+  en: 97581d31d133f38e
+  zh: cafedff3fa02ae46
+/ah-core-guidelines/sections:
   en: 197cab9cb11feebb
   zh: d9288f6511768d87
-/dsh-core-guidelines/status-and-scope:
-  en: d44105d88f9dc6a1
-  zh: 60d770cd66f23e37
-/dsh-core-guidelines/introduction:
+/ah-core-guidelines/status-and-scope:
+  en: ea0a7df50a1390bb
+  zh: 4f66d78af2ce84cb
+/ah-core-guidelines/introduction:
   en: 14e77288589b5eb1
   zh: bd17d56e47447076

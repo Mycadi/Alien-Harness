@@ -34,7 +34,6 @@ kind: "package-group"
 | [`principals-remote-access/`](principals-remote-access/README.zh.md) | 用 principals 决策管控用户主体对已配置 Remote 端点的访问 |
 | [`resource-governance/`](resource-governance/README.zh.md) | 只放行已批准的 MCP 服务器和技能提供方的允许列表 |
 | [`session-integrity/`](session-integrity/README.zh.md) | 对已存储的会话事件日志生成哈希链封印，在每次 flush 时写入并可按需校验 |
-| [`session-telemetry-redaction/`](session-telemetry-redaction/README.zh.md) | 对导出的会话遥测记录脱敏并限制长度，或扣留其正文 |
 
 -----
 

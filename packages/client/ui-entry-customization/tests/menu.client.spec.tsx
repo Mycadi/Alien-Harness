@@ -9,7 +9,6 @@ import { makeTranslate, SlotTestRuntime } from '@deepseek-ai/dsh-client-test-run
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { Menu } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { TrackProductEvent } from '@deepseek-ai/dsh-client-product-analytics/client'
 import { EntryMenuContent } from '../src/client/EntryMenuContent.tsx'
 import { en } from '../src/client/locales.ts'
 import { apply, inject } from '../src/client/index.ts'

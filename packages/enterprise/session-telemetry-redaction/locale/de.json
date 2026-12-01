@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Session-Telemetrie-Schwärzung",
-    "description": "Schwärzt und begrenzt exportierte Session-Telemetriedatensätze, bevor sie das Backend erreichen."
-  }
-}

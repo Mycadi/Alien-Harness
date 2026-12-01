@@ -5,7 +5,6 @@
  * selectModel call. A switch made in either entry updates this shared state.
  */
 import type { ModelSelectionProjection } from '@deepseek-ai/dsh-agent/types'
-import type { TrackProductEvent } from '@deepseek-ai/dsh-client-product-analytics/client'
 import type {
   ModelCatalogFailure, ModelProviderGroup, ModelSelection, SessionSelectModelValue,
 } from '@deepseek-ai/dsh-api-session-controller/types'
@@ -76,7 +75,7 @@ export class ModelDirectory {
     private readonly catalog: ModelCatalogDirectory,
     private readonly projected: ObservableSnapshot<unknown>,
     private readonly isBlank: () => boolean,
-    private readonly track?: TrackProductEvent,
+    private readonly track?: (name: string, attributes: Record<string, unknown>) => void,
   ) {
     this.unsubscribeCatalog = catalog.store.subscribe(() => { this.syncInputs() })
     this.unsubscribeSelection = projected.subscribe(() => { this.syncInputs() })

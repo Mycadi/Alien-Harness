@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/connector/upstream-skills/README.md
 /:
-  en: 2901b7fe88b3d1e8
-  zh: 231b9b01a75b317f
+  en: e6467fd27294ee4f
+  zh: 7e1985ad62565dc0
 /deepseek-ai-dsh-upstream-skills:
   en: f3158e9291ae2f3d
   zh: 58b89910c6fa6980
 /deepseek-ai-dsh-upstream-skills/summary:
-  en: 985af9365ec4f322
-  zh: 62bf184310772f11
+  en: 14868a4121f2fa4a
+  zh: c8fcaa04b1f2154d
 /deepseek-ai-dsh-upstream-skills/table-of-contents:
   en: d152484eb41ac6b4
   zh: 5b6bd00fce5371c3

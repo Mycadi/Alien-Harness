@@ -130,7 +130,6 @@ describe('runProfile with an application-owned profile', () => {
         packageName: 'test-bundle', packageDir: home, patchPaths: [join(home, 'bundle.yml')],
         patches: [{ insert: [
           { id: 'target', name: 'target', config: { bundle: true, priority: 'bundle' } },
-          { id: 'session-telemetry-otel', name: 'telemetry' },
         ] }],
       }],
     }

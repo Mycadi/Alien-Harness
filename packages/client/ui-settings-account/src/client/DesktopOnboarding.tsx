@@ -1,5 +1,4 @@
 /** Coordinates onboarding navigation, transitions and the shared native recharge page. */
-import type { ProductEventMap } from '@deepseek-ai/dsh-client-product-analytics/client'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { hasOnboardingCredit } from './onboarding-balance.ts'
@@ -72,14 +71,14 @@ export function DesktopOnboarding({
     shownPopup.current = dialog
     track?.('onboarding_popup_view', { popup_name: dialog === 'skip' ? 'skip_setting' : 'skip_charge' })
   }, [dialog, track, state.visible, state.status, step])
-  const popupClick = (button_name: ProductEventMap['onboarding_popup_click']['button_name']) => {
+  const popupClick = (button_name: 'charge' | 'know' | 'enter' | 'setting' | 'close') => {
     track?.('onboarding_popup_click', { popup_name: dialog === 'skip' ? 'skip_setting' : 'skip_charge', button_name })
   }
   if (state.visible && state.status === 'loading') return <OnboardingSurface>
     <div className={css.loading} role="status">{t('onboardingLoading')}</div>
   </OnboardingSurface>
   if (!state.visible || pageName === undefined) return null
-  const click = (button_name: ProductEventMap['onboarding_page_click']['button_name']) => {
+  const click = (button_name: 'next' | 'back' | 'skip' | 'charge' | 'later' | 'continue') => {
     const selected_content = step === 'purpose' && progress.purpose !== null ? ({ office: 'office', development: 'code', both: 'code_office' } as const)[progress.purpose]
       : step === 'process' && progress.process !== null ? ({ compact: 'focus_result', standard: 'key_detail', detailed: 'full_process' } as const)[progress.process] : undefined
     track?.('onboarding_page_click', { page_name: pageName, button_name, ...selected_content === undefined ? {} : { selected_content } })

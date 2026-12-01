@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/reviewing-ui-design.md
 /:
-  en: 7a1a3135b7683184
-  zh: b518133afc663a6e
+  en: 69770602fe00f0f2
+  zh: 49968d7e0ca07f3b
 /cookbook-review-a-ui-design:
   en: d42b121ca63177aa
   zh: 68b637fae3252c7b

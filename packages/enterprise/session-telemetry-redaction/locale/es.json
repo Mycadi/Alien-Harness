@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Redacción de telemetría de sesión",
-    "description": "Redacta y acota los registros de telemetría de sesión exportados antes de que lleguen al backend."
-  }
-}

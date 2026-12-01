@@ -6,11 +6,11 @@
   en: cd9f68956ba34672
   zh: 1fc649c5eb0d3cf4
 /agent-note-pi-extensions-bridge/problem:
-  en: eb4d3f10c3feedb4
-  zh: a1a1a75a724c9a8b
+  en: b1deab6f110cc8ed
+  zh: d57f4208b59a1349
 /agent-note-pi-extensions-bridge/proposal:
-  en: 56b36193ca6f829d
-  zh: a31e226794c1ca90
+  en: 41494a8044a797b1
+  zh: 99e3b51462f194f1
 /agent-note-pi-extensions-bridge/proposal/packages-and-composition:
   en: 2ab10852b93ad41b
   zh: 3c14d410235fcfac
@@ -18,26 +18,26 @@
   en: d95ece799bc6bab7
   zh: 1e19d3b49473a57e
 /agent-note-pi-extensions-bridge/proposal/serving-the-api:
-  en: d972a4df4c0ad1f3
-  zh: b5212bd2351dfb30
+  en: 051c85aafce5c794
+  zh: d4bce5516c9168ea
 /agent-note-pi-extensions-bridge/proposal/built-in-tool-calls-as-pi-sees-them:
-  en: c74e4662ad0a8ee7
-  zh: 653729b41e983b13
+  en: 64b77fd2914cd133
+  zh: 026c96f24922ac50
 /agent-note-pi-extensions-bridge/proposal/unserved-features:
-  en: 70c74cf93526cfad
-  zh: cab3efc2c109ad5a
+  en: 67c2c66b7f9b10e7
+  zh: ea5175fae0f87d21
 /agent-note-pi-extensions-bridge/proposal/extension-state:
   en: be58f498b8d28548
   zh: 4cc057f794c288bf
 /agent-note-pi-extensions-bridge/proposal/core-mechanisms-narrower-than-pi-s:
-  en: 9fa8297436332064
-  zh: 9a000e157940b0f8
+  en: abb7d3b29365f398
+  zh: 6c66c964cbd59027
 /agent-note-pi-extensions-bridge/alternatives-considered:
-  en: a3769b960278c17f
-  zh: e7d86ff1aff243b8
+  en: 1c73d19f69f1a3e0
+  zh: c558b91bb014c535
 /agent-note-pi-extensions-bridge/acceptance-criteria:
-  en: 60894db423a54ec3
-  zh: 13b435271f6a1371
+  en: 4c37e970fc70da64
+  zh: 9460ec478c026e27
 /agent-note-pi-extensions-bridge/risks:
   en: 2b9a626b13c604f6
   zh: f67cb80d2b699989

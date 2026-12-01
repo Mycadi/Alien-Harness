@@ -140,7 +140,9 @@ async function main(): Promise<void> {
     release,
     target: resolveDesktopBuildTarget(),
   })
-  await preparePrimaryRuntime()
+  // The unpackaged launch still verifies prepared resources; a machine whose
+  // antivirus stalls venv creation can defer the smoke, as packaging does.
+  await preparePrimaryRuntime({ deferSmoke: process.env.DSH_DESKTOP_DEFER_PRIMARY_RUNTIME_SMOKE === '1' })
   await launchElectron()
 }
 

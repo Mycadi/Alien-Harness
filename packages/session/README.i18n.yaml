@@ -18,8 +18,8 @@
   en: da3210529eedca2c
   zh: 0a0b0aaa56a1ad18
 /session-durable-session-data-plane/packages/persistence:
-  en: cbe033c3f37b8aa7
-  zh: 69aa84f0712d0111
+  en: ee003a3214683fee
+  zh: 5f78e3f98c208348
 /session-durable-session-data-plane/packages/projection:
   en: 60d032a14f9ac2cd
   zh: bff58d8ebd1f4cea
@@ -30,11 +30,11 @@
   en: 81245e5ca5f8b773
   zh: 0abee7434238c342
 /session-durable-session-data-plane/packages/telemetry:
-  en: e0edfc0566463495
-  zh: 4af9904d7ba97d97
+  en: f913ece06b7574eb
+  zh: 62c63e8d6be25e49
 /session-durable-session-data-plane/related-documentation:
-  en: 9380a0278b1453e8
-  zh: 6cf3e8d1e5e9f27a
+  en: 0b34adbc81e64a7e
+  zh: b8d378af526764c2
 /session-durable-session-data-plane/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

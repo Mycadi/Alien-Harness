@@ -34,7 +34,6 @@ The `enterprise/` group adds governance that a single-user harness does not need
 | [`principals-remote-access/`](principals-remote-access/README.md) | Governs configured Remote endpoints for user principals with principals decisions |
 | [`resource-governance/`](resource-governance/README.md) | Allowlists that admit only approved MCP servers and skill providers |
 | [`session-integrity/`](session-integrity/README.md) | Hash-chain seals over stored Session event logs, written at each flush and checked on demand |
-| [`session-telemetry-redaction/`](session-telemetry-redaction/README.md) | Redacts and bounds exported Session telemetry records, or withholds their bodies |
 
 -----
 
