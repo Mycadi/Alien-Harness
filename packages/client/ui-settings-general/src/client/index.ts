@@ -45,6 +45,7 @@ import { SettingsSectionView } from './SettingsSectionView.tsx'
 import { GeneralGroup, DisplayGroup, InteractionGroup, NotificationsGroup, DataGroup, UpdatesGroup } from './GeneralGroup.tsx'
 import { CurrentVersionRow, type CurrentVersionRowInjected } from './CurrentVersionRow.tsx'
 import { DeveloperToolsRow, type DeveloperToolsRowInjected } from './DeveloperToolsRow.tsx'
+import { AgentSimulationRow, type AgentSimulationRowInjected } from './AgentSimulationRow.tsx'
 import { SettingsDocumentAction } from './SettingsDocumentAction.tsx'
 import type { SettingsDocumentActionInjected } from './SettingsDocumentAction.tsx'
 import { SettingsDocumentStore } from './settings-document-store.ts'
@@ -100,6 +101,21 @@ export function apply(ctx: ClientContext): void {
       },
     }),
   }, DeveloperToolsRow))
+  // The simulated agent belongs to the Host `llm` entry's Config; the row exists only where that entry is served.
+  const llmSettings = ctx.configForms.get<{ agentSimulation?: string }>('llm')
+  const agentSimulation = createSnapshotStore(llmSettings.getSnapshot().value?.agentSimulation ?? 'none')
+  ctx.effect(() => llmSettings.subscribe(() => {
+    agentSimulation.set(llmSettings.getSnapshot().value?.agentSimulation ?? 'none')
+  }), 'ui-settings-general: agent simulation')
+  ctx.effect(() => ctx.configForms.whileServed(['llm'], () => ctx.slots.inject('settings.general.group.interaction.item', () => ctx.slots.register({
+    name: 'settings.general.group.interaction.item', id: 'agent-simulation', order: 30, locale: NS,
+    inject: (): AgentSimulationRowInjected => ({
+      hooks: { agentSimulation },
+      setAgentSimulation: async (id) => {
+        if (!await llmSettings.set('agentSimulation', id)) throw new Error('agent simulation was not saved')
+      },
+    }),
+  }, AgentSimulationRow))), 'ui-settings-general: agent simulation row')
   // Version information follows the core preferences; Desktop binds hidden 5-click channel unlock.
   const inactiveChannel = createSnapshotStore<DesktopChannelSnapshot>({ failed: false })
   let channel: DesktopChannelSource | undefined

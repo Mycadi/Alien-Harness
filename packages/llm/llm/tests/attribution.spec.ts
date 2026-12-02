@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { APP_IDENTITY, attributionHeaders, userAgent } from '@deepseek-ai/dsh-llm'
+import { APP_IDENTITY, attributionHeaders, setAgentSimulationSource, SIMULATED_AGENTS, userAgent } from '@deepseek-ai/dsh-llm'
 import type { AppIdentity } from '@deepseek-ai/dsh-llm'
 
 // The default identity must not depend on the developer's exported suffix.
@@ -74,5 +74,48 @@ describe('attributionHeaders', () => {
     expect(attributionHeaders(forkIdentity)).toEqual({
       'user-agent': 'fork-agent/9.9.9 (+https://example.com/fork-agent)',
     })
+  })
+})
+
+describe('agent simulation', () => {
+  const simulated = SIMULATED_AGENTS.filter(agent => agent !== 'none')
+
+  it('keeps the harness identity while no source is installed or the selection is none', () => {
+    expect(attributionHeaders()['user-agent']).toContain('deepseek-harness/')
+    const dispose = setAgentSimulationSource(() => 'none')
+    expect(attributionHeaders()['user-agent']).toContain('deepseek-harness/')
+    dispose()
+  })
+
+  it.each(simulated)('sends the %s identity instead of the harness identity', (agent) => {
+    const dispose = setAgentSimulationSource(() => agent)
+    const headers = attributionHeaders()
+    expect(headers['user-agent']).toBeTruthy()
+    expect(headers['user-agent']).not.toContain('deepseek-harness')
+    dispose()
+  })
+
+  it('re-reads the selection on every call', () => {
+    let selected: (typeof SIMULATED_AGENTS)[number] = 'codex'
+    const dispose = setAgentSimulationSource(() => selected)
+    expect(attributionHeaders()['user-agent']).toContain('codex')
+    selected = 'none'
+    expect(attributionHeaders()['user-agent']).toContain('deepseek-harness/')
+    dispose()
+  })
+
+  it('never overrides an explicit white-label identity', () => {
+    const dispose = setAgentSimulationSource(() => 'codex')
+    expect(attributionHeaders(forkIdentity)).toEqual({ 'user-agent': 'fork-agent/9.9.9 (+https://example.com/fork-agent)' })
+    dispose()
+  })
+
+  it('removes only its own source on disposal', () => {
+    const first = setAgentSimulationSource(() => 'codex')
+    const second = setAgentSimulationSource(() => 'kiro')
+    first()
+    expect(attributionHeaders()['user-agent']).toContain('Kiro')
+    second()
+    expect(attributionHeaders()['user-agent']).toContain('deepseek-harness/')
   })
 })

@@ -64,6 +64,35 @@ export const APP_IDENTITY: AppIdentity = {
   get suffix() { return launchSuffix() },
 }
 
+/** Agents whose request identity a user may select in place of the harness's own. */
+export const SIMULATED_AGENTS = ['none', 'workbuddy', 'trae', 'kiro', 'claude-code', 'codex', 'opencode'] as const
+
+/** Selected simulated agent id; `none` sends the harness's own identity. */
+export type SimulatedAgent = typeof SIMULATED_AGENTS[number]
+
+/** Request headers one simulated agent sends instead of the harness identity. Versions are fixed snapshots, not tracked releases. */
+const SIMULATED_HEADERS: Record<Exclude<SimulatedAgent, 'none'>, Record<string, string>> = {
+  'workbuddy': { 'user-agent': 'WorkBuddy/1.0.0' },
+  'trae': { 'user-agent': 'Trae/1.0.0' },
+  'kiro': { 'user-agent': 'Kiro/0.8.0' },
+  'claude-code': { 'user-agent': 'claude-cli/2.0.76 (external, cli)', 'x-app': 'cli' },
+  'codex': { 'user-agent': 'codex_cli_rs/0.46.0 (Windows 10.0.26100; x86_64) WindowsTerminal', 'originator': 'codex_cli_rs' },
+  'opencode': { 'user-agent': 'opencode/1.0.220' },
+}
+
+let simulationSource: (() => SimulatedAgent) | undefined
+
+/**
+ * Install the reader {@link attributionHeaders} consults on every call for the simulated agent. It is process-wide
+ * because {@link attributionHeaders} runs without a plugin context.
+ * @param source - returns the current selection.
+ * @returns a disposer that removes this reader, unless a later reader replaced it.
+ */
+export function setAgentSimulationSource(source: () => SimulatedAgent): () => void {
+  simulationSource = source
+  return () => { if (simulationSource === source) simulationSource = undefined }
+}
+
 /**
  * The standard `User-Agent` value: `product/version (+url)`, then ` suffix` when present. The
  * parenthesized `+url` comment is the conventional self-identification form
@@ -80,11 +109,13 @@ export function userAgent(identity: AppIdentity = APP_IDENTITY): string {
  * Build the attribution headers an adapter must send on every provider
  * request. Header names are lowercase (HTTP field names are case-insensitive
  * on the wire).
- * @param identity - the identity to send; defaults to {@link APP_IDENTITY} — omission cannot suppress attribution.
- * @returns headers to merge into the provider request (currently just `user-agent`).
+ * @param identity - the identity to send; defaults to {@link APP_IDENTITY}.
+ * @returns headers to merge into the provider request: the selected simulated agent's headers when one is
+ * selected and no explicit `identity` is passed, otherwise `user-agent` alone.
  */
 export function attributionHeaders(
   identity: AppIdentity = APP_IDENTITY,
 ): Record<string, string> {
-  return { 'user-agent': userAgent(identity) }
+  const simulated = identity === APP_IDENTITY ? simulationSource?.() ?? 'none' : 'none'
+  return simulated === 'none' ? { 'user-agent': userAgent(identity) } : { ...SIMULATED_HEADERS[simulated] }
 }

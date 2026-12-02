@@ -553,3 +553,23 @@ it('does not describe a saved selection that failed to apply as unsaved', () => 
   expect(zh['desktop.channel.result.apply']).toBe('设置保存异常')
   expect(en['desktop.channel.result.apply']).toBe('Settings save error')
 })
+
+describe('AgentSimulationRow', () => {
+  it('lists every agent, selects one, and reports a refused save', async () => {
+    const { AgentSimulationRow } = await import('../src/client/AgentSimulationRow.tsx')
+    const calls: string[] = []
+    const props = {
+      useAgentSimulation: bindSnapshotSelector(createSnapshotStore('none')),
+      setAgentSimulation: (id: string) => { calls.push(id); return Promise.reject(new Error('refused')) },
+      t: (key: keyof typeof en) => en[key],
+    } as never
+    render(<AgentSimulationRow {...props} />)
+    fireEvent.click(screen.getByRole('button', { name: /None/ }))
+    for (const label of ['WorkBuddy', 'Trae', 'Kiro', 'Claude Code', 'Codex', 'OpenCode']) {
+      expect(screen.getByText(label)).toBeTruthy()
+    }
+    fireEvent.click(screen.getByText('Codex'))
+    expect(calls).toEqual(['codex'])
+    expect(await screen.findByRole('alert')).toBeTruthy()
+  })
+})
