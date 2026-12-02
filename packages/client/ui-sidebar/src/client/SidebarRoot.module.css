@@ -304,7 +304,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 24px;
+  height: 28px;
   min-width: 0;
 }
 
@@ -320,10 +320,10 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  height: 24px;
+  height: 28px;
   font-size: 18px;
   font-weight: 600;
-  line-height: 24px;
+  line-height: 28px;
   letter-spacing: 0.04em;
 }
 
@@ -340,7 +340,7 @@
   align-items: flex-start;
   justify-content: center;
   gap: 1px;
-  height: 24px;
+  height: 28px;
   white-space: nowrap;
 }
 
@@ -353,8 +353,9 @@
 }
 
 .localBuildTitle {
-  font-size: 12px;
-  line-height: 13px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
   letter-spacing: 0;
 }
 
@@ -427,15 +428,15 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  height: 10px;
+  height: 11px;
   padding: 0 3px;
   border-radius: 2px;
   color: var(--dsw-alias-label-primary-inverted);
   background: var(--dsw-alias-label-primary);
   font-family: var(--ds-font-family-code);
-  font-size: 6px;
+  font-size: 7px;
   font-weight: 500;
-  line-height: 10px;
+  line-height: 11px;
   white-space: nowrap;
 }
 

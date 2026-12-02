@@ -150,11 +150,12 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
               >
                 <svg
                   aria-hidden="true"
-                  data-content="965fe321"
+                  data-content="a428dc8b"
                   fill="none"
-                  height="17.6580310880829"
-                  viewBox="0 0 23.16 17.04"
-                  width="24"
+                  height="28"
+                  shape-rendering="crispEdges"
+                  viewBox="0 0 8 8"
+                  width="28"
                 />
               </span>
             </div>
@@ -174,7 +175,7 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
                 <span
                   class="localBuildTitle"
                 >
-                  AH Local Build
+                  Alien Harness
                 </span>
                 <span
                   class="buildVersion"
@@ -317,10 +318,11 @@ exports[`sidebar shell snapshots > renders the collapsed rail after the crossfad
           >
             <svg
               aria-hidden="true"
-              data-content="965fe321"
+              data-content="a428dc8b"
               fill="none"
-              height="17.6580310880829"
-              viewBox="0 0 23.16 17.04"
+              height="24"
+              shape-rendering="crispEdges"
+              viewBox="0 0 8 8"
               width="24"
             />
           </div>
@@ -455,11 +457,12 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
               >
                 <svg
                   aria-hidden="true"
-                  data-content="965fe321"
+                  data-content="a428dc8b"
                   fill="none"
-                  height="17.6580310880829"
-                  viewBox="0 0 23.16 17.04"
-                  width="24"
+                  height="28"
+                  shape-rendering="crispEdges"
+                  viewBox="0 0 8 8"
+                  width="28"
                 />
               </span>
             </div>
@@ -479,7 +482,7 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
                 <span
                   class="localBuildTitle"
                 >
-                  AH Local Build
+                  Alien Harness
                 </span>
                 <span
                   class="buildVersion"
@@ -628,11 +631,12 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
               >
                 <svg
                   aria-hidden="true"
-                  data-content="965fe321"
+                  data-content="a428dc8b"
                   fill="none"
-                  height="17.6580310880829"
-                  viewBox="0 0 23.16 17.04"
-                  width="24"
+                  height="28"
+                  shape-rendering="crispEdges"
+                  viewBox="0 0 8 8"
+                  width="28"
                 />
               </span>
             </div>
@@ -652,7 +656,7 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
                 <span
                   class="localBuildTitle"
                 >
-                  AH 本地构建
+                  Alien Harness
                 </span>
                 <span
                   class="buildVersion"
