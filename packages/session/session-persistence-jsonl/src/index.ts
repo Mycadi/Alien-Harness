@@ -23,11 +23,12 @@ import pLimit, { type LimitFunction } from 'p-limit'
 import {
   SessionPersistence, SessionFormatUnsupportedError,
   SessionPersistenceCorruptionError,
-  SessionAlreadyExistsError, SessionPersistenceNotFoundError,
+  SessionAlreadyExistsError, SessionAlreadyOwnedError, SessionPersistenceNotFoundError,
   assertStoredId, materializeCreateHeader, sessionFormatVersionRefusal, validateStoredEvents,
   type SessionAccess, type SessionHandle,
   type SessionHandleReadResult,
   type SessionLocation, type SessionPersistenceCreateOptions,
+  type SessionPersistenceDeleteOptions,
   type SessionPersistenceListOptions, type SessionPersistenceOpenOptions,
   type SessionPersistenceSnapshot, type SessionPersistenceStatOptions,
   type SessionPersistenceRevision as PersistenceRevision,
@@ -642,6 +643,41 @@ export class JsonlSessionPersistence extends SessionPersistence {
     }
     signal?.throwIfAborted()
     return snapshots
+  }
+
+  /**
+   * Permanently remove one stored session's artifact directory, including every
+   * committed generation and the write-ownership lock beside them. An active
+   * write handle refuses the removal as `SessionAlreadyOwnedError`; an
+   * identity this backend stores nothing for resolves `false`.
+   * @param id - the stored session to remove.
+   * @param options - optional cancellation observed before the lease and the removal.
+   * @returns `true` when an artifact was removed, `false` when none existed.
+   * @throws {SessionAlreadyOwnedError} while an active write handle owns the session.
+   */
+  override async delete(id: SessionId, options?: SessionPersistenceDeleteOptions): Promise<boolean> {
+    options?.signal?.throwIfAborted()
+    await this.ensureRootEncoding()
+    options?.signal?.throwIfAborted()
+    if (this.tracker.writeOwned(id)) throw new SessionAlreadyOwnedError(id)
+    const selected = await this.findLog(id, options?.signal)
+    if (selected === undefined) return false
+    const directory = dirname(selected.currentPath)
+    // The kernel lock is released when this call's lease closes, not by the
+    // directory removal, so an in-flight cross-process writer cannot race it.
+    const lease = await this.acquireLease(id, undefined, directory)
+    try {
+      options?.signal?.throwIfAborted()
+      await rm(directory, { recursive: true, force: true })
+    } finally {
+      await lease.release()
+    }
+    this.coldLogMemo.delete(id)
+    this.migrationPreparations.delete(id)
+    for (const path of this.listedHeaders.keys()) {
+      if (path.startsWith(`${directory}/`) || path.startsWith(`${directory}\\`)) this.listedHeaders.delete(path)
+    }
+    return true
   }
 
   // --- handle-facing storage internals (package-private via the handle class below) ---

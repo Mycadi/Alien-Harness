@@ -5,6 +5,7 @@ import { SessionSeq, type SessionId, type SessionOrigin } from '@deepseek-ai/dsh
 import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import { SESSION_SEARCH_RESULT_LIMIT } from '../../types.ts'
+import type { SessionDeleteValue } from '../../types.ts'
 import type { SessionProjectionSummaryValues } from '@deepseek-ai/dsh-session-projection/types'
 import {
   createSnapshotStore, notifySubscribers, type ObservableSnapshot, type SnapshotStore,
@@ -377,6 +378,15 @@ export class ClientSessions implements ISessions {
    */
   refresh(): Promise<void> {
     return this.manager.refreshList()
+  }
+
+  /**
+   * Permanently delete a Session on the Host and drop it from the local list.
+   * @param sessionId - Session to delete.
+   * @returns the Host failure when it refuses or cannot delete.
+   */
+  deleteSession(sessionId: SessionId): Promise<RemoteResult<SessionDeleteValue>> {
+    return this.manager.delete(sessionId)
   }
 
   /**

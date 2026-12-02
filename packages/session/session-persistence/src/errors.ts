@@ -64,6 +64,20 @@ export class SessionOwnershipLostError extends Error {
   }
 }
 
+/**
+ * A `delete` request reached a backend that stores Sessions but implements no
+ * permanent removal. Every first-party backend implements `delete`; this
+ * refusal names a third-party provider so a caller never mistakes an
+ * unimplemented deletion for a successful one.
+ */
+export class SessionDeleteUnsupportedError extends Error {
+  /** @param sessionId - the Session whose removal was refused. */
+  constructor(readonly sessionId: SessionId) {
+    super(`session "${sessionId}": this persistence backend cannot permanently delete stored Sessions`)
+    this.name = 'SessionDeleteUnsupportedError'
+  }
+}
+
 /** An operation was called on a handle after `close()` was called. */
 export class SessionHandleClosedError extends Error {
   /**

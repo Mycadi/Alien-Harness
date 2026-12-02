@@ -12,7 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { SessionSeq, SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
+import { SessionLogOffset, SessionSeq, SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
 import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
 import { type MessageId, freezeMessage } from '@deepseek-ai/dsh-llm'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -41,6 +41,12 @@ export interface ContractBackend extends ContractBackendInstance {
    * those tests self-skip.
    */
   reopen?: () => Promise<ContractBackendInstance>
+  /**
+   * Whether this backend implements `SessionPersistence.delete`. Enable to run
+   * the removal tests; a backend that keeps the seam's default refusal omits it
+   * and those tests self-skip.
+   */
+  supportsDelete?: boolean
   /**
    * Inject a torn physical tail after the committed log of one stored session,
    * simulating a crash mid-write. Enables the torn-tail tests.
@@ -607,6 +613,58 @@ export function runPersistenceContract(name: string, make: () => Promise<Contrac
         await writer.close()
 
         expect(await persistence.stat(brandString<SessionId>('absent-stat'))).toBeUndefined()
+      } finally {
+        await dispose()
+      }
+    })
+
+    it('delete removes a stored session permanently, idempotently, and only for closed sessions', async () => {
+      const backend = await make()
+      if (backend.supportsDelete !== true) return
+      const { persistence, dispose } = backend
+      try {
+        const m = meta('delete-me', '/work')
+        const writer = await persistence.create(m)
+        await writer.append(oneTurnLog())
+        // A live write handle refuses removal rather than deleting under it.
+        await expect(persistence.delete(m.id)).rejects.toThrow(SessionAlreadyOwnedError)
+        await writer.close()
+
+        await expect(persistence.delete(m.id)).resolves.toBe(true)
+        expect(await persistence.stat(m.id)).toBeUndefined()
+        expect((await persistence.list()).some(s => s.header.id === m.id)).toBe(false)
+        await expect(persistence.open(m.id, 'read')).rejects.toThrow(SessionPersistenceNotFoundError)
+
+        // Unknown / already-removed identities are an idempotent no-op.
+        await expect(persistence.delete(m.id)).resolves.toBe(false)
+        await expect(persistence.delete(brandString<SessionId>('never-existed'))).resolves.toBe(false)
+      } finally {
+        await dispose()
+      }
+    })
+
+    it('delete leaves a sibling fork\'s inherited prefix readable', async () => {
+      const backend = await make()
+      if (backend.supportsDelete !== true || backend.reopen === undefined) return
+      const { persistence, dispose } = backend
+      try {
+        const parent = meta('delete-fork-parent', '/work')
+        const log = oneTurnLog()
+        const parentWriter = await persistence.create(parent)
+        await parentWriter.append(log)
+        await parentWriter.close()
+        const child = meta('delete-fork-child', '/work')
+        const childWriter = await persistence.create(child, {
+          parentSource: { sessionId: parent.id, endSeq: SessionLogOffset(log.length), events: log },
+        })
+        await childWriter.close()
+
+        await expect(persistence.delete(parent.id)).resolves.toBe(true)
+
+        // The child survives and still reads the history it inherited.
+        const childReader = await persistence.open(child.id, 'read')
+        expect((await childReader.read()).events).toEqual(log)
+        await childReader.close()
       } finally {
         await dispose()
       }

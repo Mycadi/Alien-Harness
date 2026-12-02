@@ -23,6 +23,7 @@ import { SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
 import type { Session, SessionEvent, SessionHeader, SessionId, UserMessage } from '@deepseek-ai/dsh-session'
 import { SessionQueryError, type SessionObservation } from '@deepseek-ai/dsh-session-query'
 import { SessionTitleInvalidError } from '@deepseek-ai/dsh-session-title'
+import { SessionAlreadyOwnedError, SessionDeleteUnsupportedError } from '@deepseek-ai/dsh-session-persistence'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
 import type { Workspace } from '@deepseek-ai/dsh-workspace'
@@ -42,6 +43,8 @@ import type {
   SessionCancelValue,
   SessionCreateRequest,
   SessionCreateValue,
+  SessionDeleteRequest,
+  SessionDeleteValue,
   SessionForkRequest,
   SessionForkValue,
   SessionPromptRequest,
@@ -218,6 +221,61 @@ export class SessionCommandController {
         {},
       )
     }
+  }
+
+  /**
+   * Permanently delete one Session this Host stores: release the Agent this
+   * controller owns, remove the stored log, then forget the id in the Workspace
+   * projection. Running work is stopped by the Agent teardown, so the caller
+   * does not confirm it first. A subagent's child Session is refused — its
+   * parent's routing owns it — and an identity with no stored Session resolves
+   * `false`.
+   * @param request - Session identity to delete.
+   * @returns whether a stored Session was removed.
+   * @throws {RemoteError} `session/delete-refused` for a subagent child,
+   * `session/writer-held` while another owner holds the write handle,
+   * `session/delete-unsupported` when the backend implements no removal.
+   */
+  async delete(request: SessionDeleteRequest): Promise<SessionDeleteValue> {
+    const sessionId = request.sessionId
+    const resident = this.ctx.sessions.get(sessionId)
+    if (resident !== undefined && hasApiSessionSubagentOwner(resident)) {
+      throw new RemoteError('session/delete-refused',
+        `session "${sessionId}" belongs to a subagent and cannot be deleted from here`,
+        { sessionId, reason: 'subagent' })
+    }
+    // Releasing the Agent stops its turn, drops its write handle, and detaches
+    // the Session, so the persistence delete runs with no live writer.
+    await this.agents.disposeAgent(sessionId)
+    if (this.ctx.agents.get(sessionId) !== undefined) {
+      throw new RemoteError('session/agent-busy',
+        `session "${sessionId}" is owned by another Agent that must stop before deletion`,
+        { reason: 'delete' })
+    }
+    const persistence = this.ctx.get('sessionPersistence')
+    if (persistence === undefined) {
+      throw new RemoteError('session/delete-unsupported',
+        'deleting a Session requires a composed session-persistence backend',
+        { sessionId })
+    }
+    let deleted: boolean
+    try {
+      deleted = await persistence.delete(sessionId)
+    } catch (error: unknown) {
+      if (error instanceof SessionAlreadyOwnedError) {
+        throw new RemoteError('session/writer-held', error.message, { sessionId })
+      }
+      if (error instanceof SessionDeleteUnsupportedError) {
+        throw new RemoteError('session/delete-unsupported', error.message, { sessionId })
+      }
+      if (remoteErrorOf(error) !== undefined) throw error
+      throw new RemoteError('gateway/internal',
+        `failed to delete session "${sessionId}": ${String(error)}`, {})
+    }
+    // The workspace projection still names the id in its archive, pin, and
+    // account sets; clean it after the storage is durable, never before.
+    await this.ctx.workspaceRegistry.forgetSession(sessionId)
+    return { deleted }
   }
 
   /**

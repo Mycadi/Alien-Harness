@@ -9,7 +9,7 @@ import { z } from 'zod'
 import { HarnessError } from '@deepseek-ai/dsh-llm'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { SessionPersistence, SessionAlreadyExistsError, SessionPersistenceNotFoundError, materializeCreateHeader } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionAccess, SessionPersistenceCreateOptions, SessionPersistenceOpenOptions,
+import type { SessionAccess, SessionPersistenceCreateOptions, SessionPersistenceDeleteOptions, SessionPersistenceOpenOptions,
   SessionPersistenceStatOptions, SessionPersistenceListOptions, SessionPersistenceSnapshot } from '@deepseek-ai/dsh-session-persistence'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import type { SessionHeader } from '@deepseek-ai/dsh-session'
@@ -245,6 +245,34 @@ export class SqliteSessionPersistence extends SessionPersistence {
   }
 
   async flush(): Promise<void> { await this.sqlite.flush() }
+
+  /**
+   * Permanently remove one stored Session, including any legacy JSONL artifact
+   * it was migrated from. A SQLite row is reclaimed with its routing record and
+   * cold archive; a Session still stored only as legacy JSONL is removed from
+   * that store too, so a deleted Session never resurfaces as a pending legacy
+   * import. Storage no surviving fork references is what gets reclaimed.
+   * @param id - the stored Session to remove.
+   * @param options - optional cancellation observed before removal begins.
+   * @returns `true` when a stored Session was removed, `false` when none existed.
+   * @throws {SessionAlreadyOwnedError} while an active write handle owns the Session.
+   */
+  override async delete(id: SessionId, options?: SessionPersistenceDeleteOptions): Promise<boolean> {
+    options?.signal?.throwIfAborted()
+    await this.start()
+    const removed = options?.signal === undefined
+      ? await this.sqlite.deleteSession(id)
+      : await this.sqlite.deleteSession(id, options.signal)
+    if (removed !== undefined) {
+      for (const archive of removed.archives) await this.sqlite.removeArchiveFile(archive)
+      try { await rm(this.markerPath(id), { force: true }) }
+      finally { this.publishedRoutes.delete(id) }
+      return true
+    }
+    // A Session still stored only as legacy JSONL is not in SQLite yet; removing
+    // its artifact keeps it from being imported after the user deleted it.
+    return await this.jsonl.delete(id, options)
+  }
 
   /**
    * Reclaim unused SQLite pages and truncate the WAL on an isolated worker connection.

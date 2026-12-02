@@ -315,7 +315,7 @@ export class TestSessions implements ISessions {
 
   /** Calls observed on the service-level face, newest last. */
   readonly calls: {
-    method: 'create' | 'refreshProjections' | 'refresh' | 'search' | 'fork'
+    method: 'create' | 'refreshProjections' | 'refresh' | 'search' | 'fork' | 'deleteSession'
     args: unknown[]
   }[] = []
 
@@ -653,6 +653,17 @@ export class TestSessions implements ISessions {
   refresh(): Promise<void> {
     this.calls.push({ method: 'refresh', args: [] })
     return Promise.resolve()
+  }
+
+  /**
+   * Record a permanent delete; the fixture removes the row so benches observe it.
+   * @param sessionId - Session the caller asked the Host to delete.
+   */
+  deleteSession(sessionId: SessionId): ReturnType<ISessions['deleteSession']> {
+    this.calls.push({ method: 'deleteSession', args: [sessionId] })
+    this.records.delete(sessionId)
+    this.list.set({ ...this.list.getSnapshot(), ids: this.list.getSnapshot().ids.filter(id => id !== sessionId) })
+    return Promise.resolve({ ok: true, value: { deleted: true } })
   }
 
   /**

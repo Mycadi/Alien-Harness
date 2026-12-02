@@ -68,6 +68,10 @@ For versioned artifacts, `stat` and `list` expose `formatStatus` as `current` or
 
 A stored log the current build cannot faithfully interpret is refused with a direction-aware error, never misread. `SessionHandle` exposes only current logical records identified by `SESSION_FORMAT_VERSION`; a provider must convert any supported historical storage before returning a handle, and the shipped JSONL provider migrates supported historical generations through its static catalog. A newer format instructs the operator to upgrade the harness. An event type unknown to this build refuses unless its envelope marks it `ignorable`, and committed-prefix corruption rejects as `SessionPersistenceCorruptionError`.
 
+### Permanently removing a Session
+
+`delete(id)` erases one stored Session and everything the backend keeps for it, irreversibly: no generation, prefix, or tombstone remains that a later read could recover, and a cold Session's absence holds across restarts. An identity with no stored log resolves `false` instead of failing, so a repeated or racing request is a no-op. An active write handle refuses the removal as `SessionAlreadyOwnedError` — a caller that holds the Session's Agent releases it first — and a backend that stores Sessions without implementing removal throws `SessionDeleteUnsupportedError` rather than resolving as if it deleted. A Session shared with a fork keeps its inherited prefix readable for every sibling that still references it; only storage no surviving Session references is reclaimed. The shipped JSONL and SQLite providers implement removal; `delete` addresses this Host's storage only.
+
 -----
 
 <a id="understand-the-implementation"></a>

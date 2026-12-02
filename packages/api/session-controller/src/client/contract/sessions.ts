@@ -129,6 +129,13 @@ export interface ISessions {
    */
   refresh(): Promise<void>
   /**
+   * Permanently delete a Session on the Host and drop it from the local list.
+   * Running work stops first; the scope is this Host's storage only.
+   * @param sessionId - Session to delete.
+   * @returns the Host failure when it refuses, cannot delete, or the carrier faults.
+   */
+  deleteSession(sessionId: SessionId): Promise<RemoteResult<{ readonly deleted: boolean }>>
+  /**
    * Search the Host's visible message-content index. Results stay
    * request-local; the list snapshot remains the metadata authority.
    * @param query - non-blank literal phrase.

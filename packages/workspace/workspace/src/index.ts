@@ -441,6 +441,38 @@ export class WorkspaceRegistry extends Service {
   }
 
   /**
+   * Forget one Session that no longer exists because its storage was deleted:
+   * drop it from the registry-global archive and pin sets, detach it from every
+   * workspace account, and release the header and path entries that named it.
+   * Removing an id cannot introduce an unknown one, so an id this registry never
+   * saw resolves without writing. The caller deletes the Session's storage
+   * separately; this method only repairs the navigation projection.
+   * @param sessionId - the removed Session.
+   * @returns resolution after every registry write the cleanup needed.
+   */
+  forgetSession(sessionId: SessionId): Promise<void> {
+    return this.enqueueOperation(async () => {
+      const state = this.requireState()
+      const archivedSessionIds = state.archivedSessionIds.filter(id => id !== sessionId)
+      const pinnedSessionIds = state.pinnedSessionIds.filter(id => id !== sessionId)
+      const archivedChanged = archivedSessionIds.length !== state.archivedSessionIds.length
+      const pinnedChanged = pinnedSessionIds.length !== state.pinnedSessionIds.length
+      if (archivedChanged || pinnedChanged) {
+        await this.setState({
+          ...state,
+          archivedSessionIds: archivedChanged ? archivedSessionIds : state.archivedSessionIds,
+          pinnedSessionIds: pinnedChanged ? pinnedSessionIds : state.pinnedSessionIds,
+        })
+      }
+      for (const entity of this.entities.values()) await entity.detachSession(sessionId)
+      this.headers.delete(sessionId)
+      this.sessionPaths.delete(sessionId)
+      this.missingSessionPaths.delete(sessionId)
+      this.invalidSessionPaths.delete(sessionId)
+    })
+  }
+
+  /**
    * The registry-global pin set: sessions surfaced ahead of every unpinned
    * session on grouping surfaces. Pinning never touches workspace accounting.
    * @returns Session ids in pin order (most recently pinned first).

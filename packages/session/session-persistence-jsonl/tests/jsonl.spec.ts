@@ -355,6 +355,7 @@ runPersistenceContract('jsonl-none', async () => {
       await rm(dir, { recursive: true, force: true })
     },
     reopen: instance,
+    supportsDelete: true,
     // A half-written record with no trailing newline: scanLog treats it as an
     // uncommitted crash fragment, so the write path sees a torn tail to truncate.
     corruptTail: async (id, cwd) => {
@@ -2640,6 +2641,26 @@ describe('JsonlSessionPersistence: edge cases', () => {
 
   it('list on an empty root returns nothing', async () => {
     expect(await ctx.sessionPersistence.list()).toEqual([])
+  })
+
+  it('delete removes the whole artifact directory and refuses a live writer', async () => {
+    const stored = meta('delete-stored', '/del')
+    await writeLog(ctx.sessionPersistence, stored, oneTurnLog())
+    expect((await stat(sessionDir(root, stored.cwd, stored.id))).isDirectory()).toBe(true)
+
+    // A live write handle refuses removal, whether the artifact exists or not.
+    const live = await ctx.sessionPersistence.open(stored.id, 'write')
+    await expect(ctx.sessionPersistence.delete(stored.id)).rejects.toThrow(/active write handle/)
+    await live.close()
+
+    expect(await ctx.sessionPersistence.delete(stored.id)).toBe(true)
+    await expect(stat(sessionDir(root, stored.cwd, stored.id))).rejects.toMatchObject({ code: 'ENOENT' })
+    expect(await ctx.sessionPersistence.delete(stored.id)).toBe(false)
+
+    // The id is free to create again once its artifact is gone.
+    expect(await ctx.sessionPersistence.stat(stored.id)).toBeUndefined()
+    const recreated = await ctx.sessionPersistence.create(stored)
+    await recreated.close()
   })
 
   it('list re-reads only the headers of logs whose file changed', async () => {

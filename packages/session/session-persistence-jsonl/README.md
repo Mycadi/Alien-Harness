@@ -48,6 +48,8 @@ Choose this backend when consumers benefit from one artifact per session — nav
 | `compression` | `'zstd'` | Physical encoding: `'zstd'` checksummed frames, or `'none'` newline-delimited UTF-8 text |
 | `listConcurrency` | `3` | Maximum directory, header, and stat reads in flight, shared by every concurrent listing of this backend |
 
+`delete(id)` permanently removes one stored Session: it takes the session directory's kernel write lease, removes the whole directory — every committed generation and the lock file — and drops the process caches. An active write handle refuses the removal as `SessionAlreadyOwnedError`, and an id this backend stores nothing for resolves `false`. Nothing is left behind, so the id can be created again.
+
 JSONL fork creation copies the supplied child history into the child's file before returning its writer; it does not read the parent artifact. Read opens wait for an in-progress local writer close to finish draining before reading that Session's history; a failed drain stops the open.
 
 Live-event write batching is not configuration: the batching window is the seam's internal scheduling policy inside each write handle.

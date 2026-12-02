@@ -282,6 +282,22 @@ export class DerivedTables {
   }
 
   /**
+   * Drop the derived rows of Segments reclaimed by a permanent Session delete.
+   * Only Segments no surviving Session reaches are passed here; derived tables
+   * are rebuildable from events, so a missed row costs a refill, never a wrong
+   * answer.
+   * @param db - open database inside the delete transaction.
+   * @param segmentIds - Segments whose derived rows go away.
+   */
+  forget(db: DatabaseSync, segmentIds: readonly number[]): void {
+    if (segmentIds.length === 0) return
+    const placeholders = segmentIds.map(() => '?').join(', ')
+    for (const derivation of this.derivations) {
+      db.prepare(`DELETE FROM ${derivation.name} WHERE segment_id IN (${placeholders})`).run(...segmentIds)
+    }
+  }
+
+  /**
    * Forget the statements prepared on a closed connection.
    * @param db - connection being closed.
    */

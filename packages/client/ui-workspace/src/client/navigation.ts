@@ -103,6 +103,13 @@ export interface UiWorkspace {
    */
   unarchiveSession(sessionId: SessionId): Promise<void>
   /**
+   * Permanently delete a Session on the Host and clear it when it is the
+   * current selection. Running work stops first; the deletion is irreversible.
+   * @param sessionId - Session to delete.
+   * @throws {Error} carrying the Host failure code and message when it refuses.
+   */
+  deleteSession(sessionId: SessionId): Promise<void>
+  /**
    * Pin a Session on the Host, then lead it in its accounts' saved orders
    * (its Workspace group or Ungrouped, and the flat list). The order write
    * reads the memberships current at completion, so reorders that landed
@@ -415,6 +422,14 @@ class UiWorkspaceService extends Service implements UiWorkspace {
 
   async unarchiveSession(sessionId: SessionId): Promise<void> {
     await this.workspaces.unarchiveSession(sessionId)
+  }
+
+  async deleteSession(sessionId: SessionId): Promise<void> {
+    const result = await this.sessions.deleteSession(sessionId)
+    if (!result.ok) throw new Error(`${result.error.code}: ${result.error.message}`)
+    // The Host's archive/pin/account sets are cleaned Host-side; the local list
+    // row is already gone, so only the main-view selection needs clearing here.
+    if (this.mainReference?.sessionId === sessionId) this.clearMain()
   }
 
   async pinSession(sessionId: SessionId): Promise<void> {

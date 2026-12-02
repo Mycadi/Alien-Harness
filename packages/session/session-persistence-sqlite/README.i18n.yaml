@@ -24,8 +24,11 @@
   en: 49a701b054c196c6
   zh: 5da299419ebc0d56
 /deepseek-ai-dsh-session-persistence-sqlite/use-this-package/opening-existing-history:
-  en: 3e7d7dbce6e73c05
-  zh: caf1844290efeda4
+  en: 3a0476996102dcce
+  zh: c0692ddc53045ff2
+/deepseek-ai-dsh-session-persistence-sqlite/use-this-package/delete-a-session-permanently:
+  en: 17f06eaf282594ee
+  zh: 887f43fc528187cc
 /deepseek-ai-dsh-session-persistence-sqlite/use-this-package/archiving-idle-sessions:
   en: 1f97962dd63424c3
   zh: beb6cd34b242c700
@@ -36,8 +39,8 @@
   en: c9adc0dab479e1a6
   zh: 53d323222a1535ea
 /deepseek-ai-dsh-session-persistence-sqlite/understand-the-implementation:
-  en: 3e46f301bc53771b
-  zh: a5c5b81d0781738b
+  en: 458e652892688f41
+  zh: 9968c9b1e24dea8d
 /deepseek-ai-dsh-session-persistence-sqlite/further-exploration:
   en: 6c9f517924d25414
   zh: 0a8400a08ec55dbf

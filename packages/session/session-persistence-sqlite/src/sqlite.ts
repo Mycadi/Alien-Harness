@@ -629,6 +629,16 @@ export class SqliteStore {
     catch (error: unknown) { this.reportArchive(error) }
   }
 
+  /**
+   * Remove one cold archive file whose Session was permanently deleted. An
+   * archive file that is already gone is fine; a removal failure is reported
+   * without failing the delete, because the archive is no longer referenced.
+   * @param name - archive identity recorded in the now-deleted locator row.
+   */
+  async removeArchiveFile(name: string): Promise<void> {
+    await this.removeArchive(name)
+  }
+
   private async touch(db: DatabaseSync, id: SessionId): Promise<void> {
     if (this.coldAfterMs !== undefined) {
       const now = Date.now()
@@ -1326,6 +1336,49 @@ export class SqliteStore {
     const row = this.row(await this.database(), id)
     if (row === undefined) return undefined
     return this.snapshot(id, row, this.parseHeader(id, row.header))
+  }
+
+  /**
+   * Permanently reclaim one stored Session: delete its row and every Segment no
+   * other Session still reaches, returning the cold archive file names to
+   * remove after the transaction commits. A Segment shared with a surviving fork
+   * stays because that fork's `segment_paths` still references it.
+   * @param id - the Session to reclaim.
+   * @param signal - optional cancellation observed before the transaction.
+   * @returns the cold archive names now unreferenced, or nothing when the Session is absent.
+   * @throws {SessionAlreadyOwnedError} while an active write handle owns the Session.
+   */
+  async deleteSession(id: SessionId, signal?: AbortSignal): Promise<{ readonly archives: readonly string[] } | undefined> {
+    this.check(); signal?.throwIfAborted()
+    // An unmaterialized create always carries a live write handle too.
+    if (this.writers.has(id)) throw new SessionAlreadyOwnedError(id)
+    if (!await this.exists()) return undefined
+    const db = await this.database()
+    const row = this.row(db, id)
+    if (row === undefined) return undefined
+    const head = row.head_segment_id
+    let archives: string[] = []
+    this.transaction(db, () => {
+      this.statement(db, 'store/delete-mark').run(id, head)
+      // The Session row leaves first so its own path rows no longer protect its Segments.
+      this.statement(db, 'store/delete-session-row').run(id)
+      // With this Session gone, its exclusive storage is exactly what no surviving fork reaches.
+      const exclusive = this.statement(db, 'store/delete-exclusive-segments').all(head)
+        .map(value => z.object({ segment_id: z.number().int() }).parse(value).segment_id)
+      // Cold archives exist only for root Segments no fork reaches, so they are always exclusive here.
+      archives = this.statement(db, 'store/delete-cold-archives').all(head)
+        .map(value => archiveRow.pick({ archive: true }).parse(value).archive)
+      this.statement(db, 'store/delete-cold-rows').run(head)
+      this.statement(db, 'store/delete-path-rows').run(head)
+      this.derived.forget(db, exclusive)
+      for (const segment of exclusive) {
+        this.statement(db, 'store/delete-events').run(segment)
+        this.statement(db, 'store/delete-segment-row').run(segment)
+      }
+      this.statement(db, 'store/delete-clear-marker').run(id)
+    })
+    this.chains.delete(id)
+    return { archives }
   }
 
   private snapshot(id: SessionId, row: Metadata, header: SessionHeader): SessionPersistenceSnapshot {

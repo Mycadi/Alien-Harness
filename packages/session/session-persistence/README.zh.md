@@ -68,6 +68,10 @@ await ctx.sessionPersistence.flush()                           // backend-wide d
 
 当前构建无法忠实解读的存储日志会被拒绝，并返回指明拒绝方向的错误，绝不会被误读。`SessionHandle` 只暴露由 `SESSION_FORMAT_VERSION` 标识的当前逻辑记录；提供方必须在返回句柄前转换任何受支持的历史存储，随产品交付的 JSONL 提供方会通过静态 catalog 迁移受支持的历史代际。更新的格式会要求操作者升级 harness。本构建不认识的事件类型会被拒绝，除非其信封标记为 `ignorable`；已提交前缀中的损坏以 `SessionPersistenceCorruptionError` 拒绝。
 
+### 永久删除会话
+
+`delete(id)` 不可恢复地清除一个已存储会话与该后端为其保留的全部内容：不会留下任何后续读取能恢复的代际、前缀或墓碑，冷会话的消失跨重启保持。没有已存日志的身份返回 `false` 而不是失败，因此重复或并发的请求是空操作。活跃写句柄以 `SessionAlreadyOwnedError` 拒绝删除——持有该会话 Agent 的调用方需先释放它——而未实现删除的存储后端抛出 `SessionDeleteUnsupportedError`，不会假装删除成功。与分叉共享的会话，其继承前缀对每个仍引用它的兄弟会话保持可读；只回收没有存活会话引用的存储。随产品交付的 JSONL 与 SQLite 提供方都实现删除；`delete` 只作用于本 Host 的存储。
+
 -----
 
 <a id="understand-the-implementation"></a>

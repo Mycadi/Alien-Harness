@@ -197,6 +197,10 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
     'session/queue-item-not-found': { readonly itemId: MessageId }
     'session/steer-unavailable': { readonly itemId: MessageId }
     'session/title-invalid': { readonly sessionId: SessionId }
+    /** A permanent delete named a Session this Host will not remove, such as a subagent's child. */
+    'session/delete-refused': { readonly sessionId: SessionId; readonly reason: string }
+    /** The composed persistence backend stores Sessions but implements no permanent removal. */
+    'session/delete-unsupported': { readonly sessionId: SessionId }
     'session/fork-unavailable': { readonly sessionId: SessionId }
     'session/migration-required': { readonly sessionId: SessionId }
     'subagent/not-found': {
@@ -296,6 +300,17 @@ export interface SessionRenameRequest {
 export interface SessionRenameValue {
   readonly title: string
   readonly seq: number
+}
+
+/** Session deletion request. */
+export interface SessionDeleteRequest {
+  readonly sessionId: SessionId
+}
+
+/** Session deletion receipt. */
+export interface SessionDeleteValue {
+  /** Whether this Host held a stored Session to remove; an absent identity resolves `false`. */
+  readonly deleted: boolean
 }
 
 /** Session fork request. */

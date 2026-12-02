@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { DatabaseSync } from 'node:sqlite'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { SessionLogOffset } from '@deepseek-ai/dsh-session'
 import { meta, oneTurnLog, runPersistenceContract } from '../../session-persistence/tests/contract.ts'
 import { persistenceFixture } from './fixtures/persistence.ts'
 import { headSegment, storedEvents } from './fixtures/store.ts'
@@ -17,6 +18,7 @@ runPersistenceContract('sqlite', async () => {
       const reopened = await fixture.mount('sqlite')
       return { persistence: reopened.persistence, dispose: () => reopened.context.fiber.dispose() }
     },
+    supportsDelete: true,
   }
 })
 
@@ -61,6 +63,40 @@ describe('SQLite persistence plugin', () => {
     await writer.append(oneTurnLog())
     await writer.close()
     expect(await readdir(fixture.root)).not.toContain('.segments')
+  })
+
+  it('deletes all persisted storage of one Session while keeping a fork sibling readable', async () => {
+    const fixture = await persistenceFixture()
+    const { persistence, context } = await fixture.mount('sqlite')
+    const parent = meta('delete-parent', '/workspace')
+    const log = oneTurnLog()
+    const parentWriter = await persistence.create(parent)
+    await parentWriter.append(log)
+    await parentWriter.close()
+    const child = meta('delete-child', '/workspace')
+    // An unseeded child copies the source prefix as its own history.
+    const childWriter = await persistence.create(child, {
+      parentSource: { sessionId: parent.id, endSeq: SessionLogOffset(log.length), events: log },
+    })
+    await childWriter.close()
+
+    await expect(persistence.delete(parent.id)).resolves.toBe(true)
+    expect(await persistence.stat(parent.id)).toBeUndefined()
+
+    // The child's inherited prefix is intact, and the shared ancestor survives.
+    const reader = await persistence.open(child.id, 'read')
+    try { expect((await reader.read()).events).toEqual(log) } finally { await reader.close() }
+
+    await context.fiber.dispose()
+    const db = new DatabaseSync(join(fixture.root, '.segments', 'sessions.sqlite'))
+    try {
+      expect(db.prepare('SELECT session_id FROM sessions').all().map(row => row.session_id)).toEqual([child.id])
+      expect(db.prepare('SELECT count(*) AS c FROM session_deletions').get()).toEqual({ c: 0 })
+      // Ordinary deletes stay refused outside a reclamation.
+      expect(() => { db.exec('DELETE FROM events') }).toThrow(/events are append-only/)
+    } finally {
+      db.close()
+    }
   })
 
   it('drains live Session events before provider disposal', async () => {

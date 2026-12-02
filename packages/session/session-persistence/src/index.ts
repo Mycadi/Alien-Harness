@@ -9,6 +9,7 @@
 import { Context, Service } from '@deepseek-ai/cordis'
 import type { SessionEvent, SessionHeader, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
 import type { SessionHandle, SessionAccess } from './handle.ts'
+import { SessionDeleteUnsupportedError } from './errors.ts'
 import type { SessionLocation } from './errors.ts'
 import type { SessionPersistenceRevision } from './revision.ts'
 
@@ -26,6 +27,7 @@ export type {
 export {
   SessionAlreadyExistsError,
   SessionAlreadyOwnedError,
+  SessionDeleteUnsupportedError,
   SessionFormatUnsupportedError,
   SessionHandleClosedError,
   SessionOwnershipLostError,
@@ -131,6 +133,12 @@ export interface SessionPersistenceListOptions {
   readonly signal?: AbortSignal
 }
 
+/** Options for {@link SessionPersistence.delete}. */
+export interface SessionPersistenceDeleteOptions {
+  /** Optional cancellation observed before the removal touches storage. */
+  readonly signal?: AbortSignal
+}
+
 declare module '@deepseek-ai/cordis' {
   interface Context {
     sessionPersistence: SessionPersistence
@@ -231,6 +239,34 @@ export abstract class SessionPersistence extends Service {
    * @returns one snapshot per stored session.
    */
   abstract list(options?: SessionPersistenceListOptions): Promise<readonly SessionPersistenceSnapshot[]>
+
+  /**
+   * Permanently remove one stored Session and every artifact this backend keeps
+   * for it: its durable log, its write-ownership lease, and any backend-owned
+   * auxiliary data (cold archives, indexes). Removal is irreversible — no
+   * generation, prefix, or tombstone survives that a later read could recover.
+   *
+   * A Session shared through a fork prefix removes only storage no other stored
+   * Session still references; siblings keep their inherited events readable.
+   *
+   * An identity with no durable log resolves `false` without writing, so a
+   * repeated or racing request is idempotent. An active write handle refuses
+   * the removal as {@link SessionAlreadyOwnedError} instead of deleting under a
+   * live writer; a caller that holds the Session's Agent must release it first.
+   *
+   * The default implementation refuses as
+   * {@link SessionDeleteUnsupportedError}: a backend stores Sessions by
+   * extending this class, so a provider that predates this method cannot be
+   * mistaken for one that deleted the Session.
+   * @param id - the stored Session to remove.
+   * @param options - optional cancellation and durability choices.
+   * @returns `true` when a stored Session was removed, `false` when none existed.
+   * @throws {SessionAlreadyOwnedError} while an active write handle owns the Session.
+   * @throws {SessionDeleteUnsupportedError} from a backend that implements no removal.
+   */
+  delete(id: SessionId, _options?: SessionPersistenceDeleteOptions): Promise<boolean> {
+    return Promise.reject(new SessionDeleteUnsupportedError(id))
+  }
 }
 
 export default SessionPersistence

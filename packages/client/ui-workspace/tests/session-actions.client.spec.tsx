@@ -25,11 +25,13 @@ import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts
 import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import type {
   RowToast, RowToastState, SessionArchiveConfirmInjected, SessionArchiveConfirmRequest,
+  SessionDeleteConfirmInjected, SessionDeleteConfirmRequest,
   SessionRenameDialogInjected, SessionRenameTarget,
 } from '../src/client/contract/slots.ts'
 import {
   ArchiveSessionRowButton, SessionArchiveConfirmDialog,
 } from '../src/client/session-actions/ArchiveSession.tsx'
+import { SessionDeleteConfirmDialog } from '../src/client/session-actions/DeleteSession.tsx'
 import { PinSessionRowButton } from '../src/client/session-actions/PinSession.tsx'
 import { SessionRenameDialog } from '../src/client/session-actions/RenameSession.tsx'
 import { RowActionToast } from '../src/client/session-actions/RowActionToast.tsx'
@@ -425,6 +427,68 @@ declare module '@deepseek-ai/dsh-workspace/types' {
 function ToastFrame({ renderSlot }: PropsRenderSlots<'shell.overlay'>) {
   return renderSlot('shell.overlay', {})
 }
+
+describe('SessionDeleteConfirmDialog', () => {
+  /** The delete dialog over a test-owned request source; settling clears the request the way apply does. */
+  function deleteDialog(confirmDeleteSession: SessionDeleteConfirmInjected['confirmDeleteSession'], translate = t) {
+    const request = createSnapshotStore<SessionDeleteConfirmRequest | null>(null)
+    const settleSessionDelete = vi.fn(() => { request.set(null) })
+    render(
+      <SessionDeleteConfirmDialog
+        {...overlay}
+        t={translate}
+        useDeleteRequest={bindSnapshotSelector(request)}
+        settleSessionDelete={settleSessionDelete}
+        confirmDeleteSession={confirmDeleteSession}
+      />,
+    )
+    const ask = (sessionId = 'one', displayTitle = 'Doomed session'): void => {
+      act(() => { request.set({ sessionId: sid(sessionId), displayTitle }) })
+    }
+    return { settleSessionDelete, ask }
+  }
+
+  it('renders nothing until a confirmation is requested', () => {
+    deleteDialog(vi.fn(async () => {}))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('shows the irreversible-delete copy and confirms against the captured Session', async () => {
+    const pending = Promise.withResolvers<undefined>()
+    const confirmDeleteSession = vi.fn(() => pending.promise)
+    const { settleSessionDelete, ask } = deleteDialog(confirmDeleteSession)
+    ask()
+    const dialog = screen.getByRole('dialog', { name: '删除该会话？' })
+    expect(dialog.textContent).toContain('删除后，该会话将从你的所有设备中移除，且无法恢复。')
+    fireEvent.click(screen.getByRole('button', { name: '删除会话' }))
+    expect(confirmDeleteSession).toHaveBeenCalledWith(sid('one'))
+    expect(screen.getByRole('status').textContent).toBe('正在删除会话…')
+    // Closing stays blocked until the Host call settles, and the settle dismisses it.
+    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    expect(settleSessionDelete).not.toHaveBeenCalled()
+    await act(async () => { pending.resolve(undefined) })
+    expect(settleSessionDelete).toHaveBeenCalledOnce()
+  })
+
+  it('reports a Host refusal inline and leaves the dialog open', async () => {
+    const confirmDeleteSession = vi.fn(async () => { throw new Error('session/delete-unsupported: no backend') })
+    const { settleSessionDelete, ask } = deleteDialog(confirmDeleteSession)
+    ask()
+    fireEvent.click(screen.getByRole('button', { name: '删除会话' }))
+    await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('session/delete-unsupported: no backend') })
+    expect(settleSessionDelete).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog')).toBeDefined()
+  })
+
+  it('cancels without deleting', () => {
+    const confirmDeleteSession = vi.fn(async () => {})
+    const { settleSessionDelete, ask } = deleteDialog(confirmDeleteSession)
+    ask()
+    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    expect(confirmDeleteSession).not.toHaveBeenCalled()
+    expect(settleSessionDelete).toHaveBeenCalledOnce()
+  })
+})
 
 describe('RowActionToast', () => {
   it('adds the archive filter action when the display mapping supplies no actions', () => {

@@ -1282,6 +1282,46 @@ describe('registry-global session unarchive', () => {
   })
 })
 
+describe('forget a deleted session', () => {
+  it('drops the id from archive and pin sets, detaches it from every account, and releases its header', async () => {
+    const dir = await makeDir('forget-home')
+    const other = await makeDir('forget-other')
+    const result = await harness({
+      sessions: [header('kept', dir, 100), header('gone', dir, 200), header('pinned-gone', other, 300)],
+    })
+    expect(result.registry.list().length).toBe(2)
+    await result.registry.archiveSession(brandString<SessionId>('gone'))
+    await result.registry.pinSession(brandString<SessionId>('pinned-gone'))
+    expect(result.registry.archivedSessionIds).toEqual(['gone'])
+    expect(result.registry.pinnedSessionIds).toEqual(['pinned-gone'])
+    const accounting = result.registry.list().map(workspace => ({
+      path: workspace.path, sessionIds: [...workspace.sessionIds],
+    }))
+
+    await result.registry.forgetSession(brandString<SessionId>('gone'))
+    await result.registry.forgetSession(brandString<SessionId>('pinned-gone'))
+
+    expect(result.registry.archivedSessionIds).toEqual([])
+    expect(result.registry.pinnedSessionIds).toEqual([])
+    for (const workspace of result.registry.list()) expect(workspace.sessionIds).not.toContain('gone')
+    for (const workspace of result.registry.list()) expect(workspace.sessionIds).not.toContain('pinned-gone')
+    // The surviving session keeps its account untouched.
+    const kept = result.registry.list().find(workspace => workspace.path === dir)!
+    expect(kept.sessionIds).toEqual(['kept'])
+    expect(accounting.some(entry => entry.sessionIds.includes(brandString<SessionId>('kept')))).toBe(true)
+  })
+
+  it('is idempotent for an unknown id and writes nothing then', async () => {
+    const dir = await makeDir('forget-noop')
+    const result = await harness({ sessions: [header('known', dir, 100)] })
+    const changesBefore = result.changes.length
+    await expect(result.registry.forgetSession(brandString<SessionId>('never-seen'))).resolves.toBeUndefined()
+    expect(result.registry.archivedSessionIds).toEqual([])
+    expect(result.registry.pinnedSessionIds).toEqual([])
+    expect(result.changes.length).toBe(changesBefore)
+  })
+})
+
 describe('registry-global session pin', () => {
   it('pins durably in prepend order, idempotently skips repeats, and leaves accounting untouched', async () => {
     const dir = await makeDir('pin-home')
