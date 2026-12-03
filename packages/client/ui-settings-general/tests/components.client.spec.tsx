@@ -19,6 +19,9 @@ import { DesktopChannelRow, DesktopChannelToast } from '../src/client/DesktopCha
 import { DesktopChannelSource } from '../src/client/desktop-channel-source.ts'
 import type { DesktopChannelChangeResult, DesktopChannelState } from '../src/types.ts'
 import { DeveloperToolsRow } from '../src/client/DeveloperToolsRow.tsx'
+import { InteractionAlertsRow } from '../src/client/InteractionAlertsRow.tsx'
+import { DesktopInteractionAlertsSource } from '../src/client/desktop-interaction-alerts-source.ts'
+import type { DesktopInteractionAlertsBridge, DesktopInteractionAlertsState } from '../src/types.ts'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { SettingsDescribeMirror } from '@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts'
 import { SettingsDocumentStore } from '../src/client/settings-document-store.ts'
@@ -109,6 +112,70 @@ it('toggles developer tools using the accepted setting and disables duplicate wr
   finish()
   await waitFor(() => { expect(toggle.getAttribute('aria-checked')).toBe('true') })
   expect(toggle.hasAttribute('disabled')).toBe(false)
+})
+
+it('toggles the interaction reminder and reports a failed save', async () => {
+  const state = createSnapshotStore(false)
+  const setEnabled = vi.fn((enabled: boolean) => enabled ? Promise.reject(new Error('save failed')) : Promise.resolve())
+  render(<InteractionAlertsRow {...kit} t={t} useInteractionAlerts={bindSnapshotSelector(state)} setEnabled={setEnabled} />)
+  const toggle = screen.getByRole('switch', { name: 'Interaction alerts' })
+  expect(toggle.getAttribute('aria-checked')).toBe('false')
+  fireEvent.click(toggle)
+  expect(setEnabled).toHaveBeenCalledWith(true)
+  expect((await screen.findByRole('alert')).textContent).toBe('Could not save. Please try again.')
+  expect(toggle.hasAttribute('disabled')).toBe(false)
+  state.set(true)
+  await waitFor(() => { expect(toggle.getAttribute('aria-checked')).toBe('true') })
+  fireEvent.click(toggle)
+  await waitFor(() => { expect(screen.queryByRole('alert')).toBeNull() })
+})
+
+describe('Desktop interaction alerts source', () => {
+  function bridge(initial: DesktopInteractionAlertsState, overrides: Partial<DesktopInteractionAlertsBridge> = {}) {
+    let listener: ((state: DesktopInteractionAlertsState) => void) | undefined
+    const unsubscribe = vi.fn()
+    const api: DesktopInteractionAlertsBridge = {
+      get: async () => initial,
+      set: async enabled => ({ enabled, rows: [] }),
+      publish: () => {},
+      subscribe: (next) => { listener = next; return unsubscribe },
+      onOpenSession: () => () => {},
+      ...overrides,
+    }
+    return { api, unsubscribe, emit: (state: DesktopInteractionAlertsState) => { listener?.(state) } }
+  }
+
+  it('adopts the shell preference, follows later changes, and ignores a stale initial answer', async () => {
+    const early = bridge({ enabled: true, rows: [] })
+    const source = new DesktopInteractionAlertsSource(early.api)
+    await waitFor(() => { expect(source.enabled.getSnapshot()).toBe(true) })
+    early.emit({ enabled: false, rows: [] })
+    expect(source.enabled.getSnapshot()).toBe(false)
+
+    let answer!: (state: DesktopInteractionAlertsState) => void
+    const late = bridge({ enabled: false, rows: [] }, { get: () => new Promise((resolve) => { answer = resolve }) })
+    const second = new DesktopInteractionAlertsSource(late.api)
+    late.emit({ enabled: true, rows: [] })
+    answer({ enabled: false, rows: [] })
+    await Promise.resolve()
+    expect(second.enabled.getSnapshot()).toBe(true)
+  })
+
+  it('saves through the shell, keeps the row off when the initial read fails, and detaches on disposal', async () => {
+    const failing = bridge({ enabled: true, rows: [] }, { get: () => Promise.reject(new Error('unavailable')) })
+    const source = new DesktopInteractionAlertsSource(failing.api)
+    await Promise.resolve()
+    expect(source.enabled.getSnapshot()).toBe(false)
+    await source.setEnabled(true)
+    expect(source.enabled.getSnapshot()).toBe(true)
+    const rejected = bridge({ enabled: false, rows: [] }, { set: () => Promise.reject(new Error('save failed')) })
+    await expect(new DesktopInteractionAlertsSource(rejected.api).setEnabled(true)).rejects.toThrow('save failed')
+    source.dispose()
+    expect(failing.unsubscribe).toHaveBeenCalledOnce()
+    failing.emit({ enabled: false, rows: [] })
+    await source.setEnabled(false)
+    expect(source.enabled.getSnapshot()).toBe(true)
+  })
 })
 
 describe('chrome content', () => {

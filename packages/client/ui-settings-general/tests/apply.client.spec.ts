@@ -17,6 +17,7 @@ import { LOCALE_SETTINGS_NAMESPACE, LocaleSettingsSchema } from '@deepseek-ai/ds
 import { inject } from '../src/client/index.ts'
 import type { AgentSimulationRowInjected } from '../src/client/AgentSimulationRow.tsx'
 import type { DeveloperToolsRowInjected } from '../src/client/DeveloperToolsRow.tsx'
+import type { InteractionAlertsRowInjected } from '../src/client/InteractionAlertsRow.tsx'
 import { HostReleasePrompt, type HostReleasePromptInjected } from '../src/client/HostReleasePrompt.tsx'
 import { CloseLabel, HeaderContent, TriggerContent } from '../src/client/chrome.tsx'
 import type { CurrentVersionRowInjected } from '../src/client/CurrentVersionRow.tsx'
@@ -300,6 +301,32 @@ describe('ui-settings-general apply', () => {
     await c.flush()
     expect(unsubscribe).toHaveBeenCalledOnce()
     expect(c.ctx.slots.entries('shell.overlay').some(entry => entry.options.id === 'desktop-channel-toast')).toBe(false)
+  })
+
+  it('does not offer the interaction reminder outside Windows Desktop', async ({ mock, start }) => {
+    const { c } = await client(mock, start)
+    expect(c.ctx.slots.entries('settings.general.group.interaction.item').map(row => row.options.id)).not.toContain('interaction-alerts')
+  })
+
+  it('offers the interaction reminder where Desktop exposes it and detaches it on unload', async ({ mock, start }) => {
+    const unsubscribe = vi.fn()
+    const set = vi.fn(async (enabled: boolean) => ({ enabled, rows: [] }))
+    vi.stubGlobal('dshDesktop', { protocolVersion: 1, interactionAlerts: {
+      get: async () => ({ enabled: false, rows: [] }), set, publish: () => {}, subscribe: () => unsubscribe, onOpenSession: () => () => {},
+    } })
+    onTestFinished(() => { vi.unstubAllGlobals() })
+    const { c } = await client(mock, start)
+    const rows = () => c.ctx.slots.entries('settings.general.group.interaction.item')
+    const row = rows().find(entry => entry.options.id === 'interaction-alerts')!
+    expect(row.options.order).toBe(40)
+    const injected = row.inject!() as unknown as InteractionAlertsRowInjected
+    await injected.setEnabled(true)
+    expect(set).toHaveBeenCalledWith(true)
+    expect(injected.hooks.interactionAlerts.getSnapshot()).toBe(true)
+    await c.unload(SELF)
+    await c.flush()
+    expect(unsubscribe).toHaveBeenCalledOnce()
+    expect(rows().map(entry => entry.options.id)).not.toContain('interaction-alerts')
   })
 
   it('the nav label thunk follows the active locale without re-registration', async ({ mock, start }) => {

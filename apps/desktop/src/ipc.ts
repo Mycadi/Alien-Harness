@@ -2,7 +2,9 @@ import type { DesktopFileActions } from '@deepseek-ai/dsh-client-ui-file-actions
 /** Typed preload operations exposed only by the Electron shell. */
 
 export type { DesktopChannelState, DesktopChannelChangeResult } from '@deepseek-ai/dsh-client-ui-settings-general/types'
-import type { DesktopChannelBridge, DesktopChannelState } from '@deepseek-ai/dsh-client-ui-settings-general/types'
+import type {
+  DesktopChannelBridge, DesktopChannelState, DesktopInteractionAlertsBridge,
+} from '@deepseek-ai/dsh-client-ui-settings-general/types'
 import type { DesktopKeyboardApi, DesktopShortcutsApi } from '@deepseek-ai/dsh-client-shortcuts/protocol'
 import type { IpcMainInvokeEvent } from 'electron'
 import type { DesktopBrowserBridge } from '@deepseek-ai/dsh-client-ui-sidebar-browser/types'
@@ -41,6 +43,11 @@ export const DESKTOP_IPC = {
   updatesStatus: 'dsh-desktop:updates-status',
   updatesOpen: 'dsh-desktop:updates-open',
   updatesPresentation: 'dsh-desktop:updates-presentation',
+  interactionAlertsGet: 'dsh-desktop:interaction-alerts-get',
+  interactionAlertsSet: 'dsh-desktop:interaction-alerts-set',
+  interactionAlertsChanged: 'dsh-desktop:interaction-alerts-changed',
+  interactionAlertsPublish: 'dsh-desktop:interaction-alerts-publish',
+  interactionAlertsOpenSession: 'dsh-desktop:interaction-alerts-open-session',
   nativeThemeSet: 'dsh-desktop:native-theme-set',
   windowFullscreen: 'dsh-desktop:window-fullscreen',
   windowsAppearance: 'dsh-desktop:windows-appearance',
@@ -117,6 +124,8 @@ export interface DshDesktopProductApi {
     open(): Promise<void>
     subscribe(listener: (state: DesktopUpdatePresentation) => void): () => void
   }
+  /** Windows-only tray reminder; absent where the shell has no tray. */
+  readonly interactionAlerts?: DesktopInteractionAlertsBridge
 }
 
 /** Scheme of Desktop-owned application documents. */

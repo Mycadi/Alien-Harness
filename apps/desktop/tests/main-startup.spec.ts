@@ -219,10 +219,13 @@ const harness = await vi.hoisted(async () => {
     set shouldUseDarkColors(value: boolean) { this.systemDark = value }
   }()
   const trays: FakeTray[] = []
+  const alertsPopups: unknown[] = []
   class FakeTray extends EventEmitter {
     readonly setToolTip = vi.fn()
     readonly setContextMenu = vi.fn()
     readonly destroy = vi.fn()
+    readonly setImage = vi.fn()
+    getBounds() { return { x: 1800, y: 1050, width: 16, height: 16 } }
     constructor(readonly image: unknown) { super(); trays.push(this) }
   }
   const backgroundNotice = { close: vi.fn((hide: () => void) => { hide() }), dispose: vi.fn(), markerPath: undefined as string | undefined }
@@ -230,7 +233,7 @@ const harness = await vi.hoisted(async () => {
   return {
     failWindow(error: Error) { windowFailure = error },
     windows, views, hosts, handlers, app, FakeWindow, FakeView, FakeHost, powerMonitor, nativeTheme,
-    trays, FakeTray, backgroundNotice, shellDialog,
+    trays, alertsPopups, FakeTray, backgroundNotice, shellDialog,
     menu, popup, socketHeaders: vi.fn(), connectWelcome: vi.fn(), removeLegacyHostCookies: vi.fn(async () => {}), hostCookies: {},
     loginShell, readLoginShell, updateCheck, updateDownload, updateInstall,
     platformDispose,
@@ -281,6 +284,7 @@ const harness = await vi.hoisted(async () => {
       windows.length = 0
       views.length = 0; hosts.length = 0; handlers.clear(); app.removeAllListeners()
       trays.length = 0
+      alertsPopups.length = 0
       backgroundNotice.markerPath = undefined
       shellDialog.isOpen = false
       powerMonitor.removeAllListeners()
@@ -333,6 +337,7 @@ vi.mock('electron', () => ({
       harness.handlers.set(channel, handler)
     },
     removeHandler: (channel: string) => { harness.handlers.delete(channel) },
+    removeListener: vi.fn(),
   },
   Menu: { setApplicationMenu: harness.menu.setApplicationMenu, buildFromTemplate: harness.menu },
   session: { defaultSession: {
@@ -342,8 +347,17 @@ vi.mock('electron', () => ({
   protocol: { registerSchemesAsPrivileged: vi.fn(), handle: harness.protocolHandle },
   powerMonitor: harness.powerMonitor,
   Tray: harness.FakeTray,
-  nativeImage: { createFromPath: (path: string) => ({ path }) },
+  nativeImage: { createFromPath: (path: string) => ({ path }), createFromBitmap: (bitmap: Buffer) => ({ bitmap }) },
 }))
+// The popup owns a transparent native window; its behavior is covered by interaction-alerts-popup.spec.ts.
+vi.mock('../src/interaction-alerts-popup.ts', () => ({ DesktopAlertsPopup: class {
+  constructor(readonly options: unknown) { harness.alertsPopups.push(this) }
+  readonly setState = vi.fn()
+  readonly relabel = vi.fn()
+  readonly show = vi.fn()
+  readonly scheduleHide = vi.fn()
+  readonly dispose = vi.fn()
+} }))
 vi.mock('../src/background-notice.ts', () => ({ DesktopBackgroundNotice: class {
   constructor(options: { markerPath: string }) { harness.backgroundNotice.markerPath = options.markerPath }
   readonly close = harness.backgroundNotice.close
@@ -1831,6 +1845,53 @@ describe('desktop main startup', () => {
     const relabels = harness.trays[0]!.setContextMenu.mock.calls.length
     harness.ipcOn.mock.calls.find(call => call[0] === DESKTOP_IPC.localeChanged)![1]({ sender: window.webContents, senderFrame: window.webContents.mainFrame }, 'zh')
     expect(harness.trays[0]!.setContextMenu.mock.calls.length).toBe(relabels + 1)
+  })
+
+  it('drives the tray flash and hover popup from the persisted reminder preference and product rows', async () => {
+    await readyWorkspace()
+    const window = harness.windows[0]!
+    const tray = harness.trays[0]!
+    const popup = harness.alertsPopups[0] as {
+      options: { openSession(id: string): void; dismiss(): void; anchor(): unknown }
+      setState: ReturnType<typeof vi.fn>
+      show: ReturnType<typeof vi.fn>
+      scheduleHide: ReturnType<typeof vi.fn>
+      dispose: ReturnType<typeof vi.fn>
+    }
+    const product = { sender: window.webContents, senderFrame: { url: 'dsh-app://app/index.html' } }
+    window.webContents.mainFrame.url = 'dsh-app://app/index.html'
+    const publish = () => harness.ipcOn.mock.calls.find(call => call[0] === DESKTOP_IPC.interactionAlertsPublish)![1]
+    const rows = [{ id: 's1', title: 'Fix build', state: 'needs-approval' }]
+    expect(await invoke(DESKTOP_IPC.interactionAlertsGet, 'app')).toEqual({ enabled: false, rows: [] })
+    publish()({ ...product, senderFrame: window.webContents.mainFrame }, rows)
+    // Rows without the preference neither flash nor open a popup.
+    expect(tray.setImage).not.toHaveBeenCalled()
+    expect(popup.setState).toHaveBeenLastCalledWith(undefined)
+    await expect(invoke(DESKTOP_IPC.interactionAlertsSet, 'app', 'yes')).rejects.toThrow('invalid interaction alerts preference')
+    expect(await invoke(DESKTOP_IPC.interactionAlertsSet, 'app', true)).toEqual({ enabled: true, rows })
+    expect(popup.setState).toHaveBeenLastCalledWith({ enabled: true, rows })
+    expect(window.webContents.send).toHaveBeenCalledWith(DESKTOP_IPC.interactionAlertsChanged, { enabled: true, rows })
+    publish()({ ...product, senderFrame: { url: 'dsh-app://app/index.html' } }, [{ id: '', title: '', state: 'completed' }])
+    publish()({ sender: window.webContents, senderFrame: window.webContents.mainFrame }, 'not rows')
+    expect(await invoke(DESKTOP_IPC.interactionAlertsGet, 'app')).toEqual({ enabled: true, rows })
+    tray.emit('mouse-enter')
+    tray.emit('mouse-leave')
+    expect(popup.show).toHaveBeenCalledOnce()
+    expect(popup.scheduleHide).toHaveBeenCalledOnce()
+    window.webContents.send.mockClear()
+    // A click on the flashing icon opens the Session that needs the user and stops the flash.
+    tray.emit('click')
+    expect(window.webContents.send).toHaveBeenCalledWith(DESKTOP_IPC.interactionAlertsOpenSession, 's1')
+    window.webContents.send.mockClear()
+    tray.emit('click')
+    expect(window.webContents.send).not.toHaveBeenCalledWith(DESKTOP_IPC.interactionAlertsOpenSession, expect.anything())
+    popup.options.openSession('s1')
+    expect(window.webContents.send).toHaveBeenCalledWith(DESKTOP_IPC.interactionAlertsOpenSession, 's1')
+    expect(popup.setState).toHaveBeenLastCalledWith({ enabled: true, rows })
+    popup.options.dismiss()
+    expect(popup.options.anchor()).toEqual({ x: 1800, y: 1050, width: 16, height: 16 })
+    harness.app.quit()
+    await vi.waitFor(() => { expect(popup.dispose).toHaveBeenCalledOnce() })
   })
 
   it('hides a macOS owner with a mandatory view without quitting or stopping the Host', async () => {

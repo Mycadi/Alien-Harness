@@ -12,21 +12,26 @@ const preferencesSchema = z.object({
   channel: z.enum(['nightly', 'stable']),
   channelUnlocked: z.boolean(),
 })
+/** Tray reminder preference; an invalid `enabled` fails only this field, and sibling fields from other shell versions survive a save. */
+const interactionAlertsEnabledSchema = z.boolean()
 const documentSchema = z.looseObject({
   version: z.literal(DESKTOP_SETTINGS_VERSION).optional(),
   updates: z.looseObject({}).optional(),
+  interactionAlerts: z.looseObject({}).optional(),
 })
 
 /** Known field values before consumers supply defaults for absent fields. */
 export type DesktopUpdatePreferences = z.infer<typeof preferencesSchema>
 /** Unknown root and updates fields survive a read-modify-write operation. */
 export type DesktopSettingsDocument = z.infer<typeof documentSchema>
+/** Validated settings fields, each reported independently. */
+type DesktopSettingsFieldName = keyof DesktopUpdatePreferences | 'interactionAlerts'
 /** Handling-relevant failure details; validation failures never include document contents. */
 export type DesktopSettingsProblem =
   | { kind: 'read' }
   | { kind: 'invalid'; reason: 'json' | 'structure' }
-  | { kind: 'invalid'; reason: 'field'; field: keyof DesktopUpdatePreferences }
-  | { kind: 'write'; operation: 'initialize' | 'save'; effect: 'unchanged' | 'unknown' | 'written' }
+  | { kind: 'invalid'; reason: 'field'; field: DesktopSettingsFieldName }
+  | { kind: 'write'; operation: 'initialize' | 'save' | 'save-interaction-alerts'; effect: 'unchanged' | 'unknown' | 'written' }
 
 /** A storage or validation failure; business consumers decide fallback or suspension. */
 export class DesktopSettingsFileError extends Error {
@@ -58,7 +63,7 @@ export type DesktopSettingsRead =
     fields: DesktopSettingsFields
   }
 
-function field<T>(schema: z.ZodType<T>, value: unknown, name: keyof DesktopUpdatePreferences, path: string): DesktopSettingsField<T> {
+function field<T>(schema: z.ZodType<T>, value: unknown, name: DesktopSettingsFieldName, path: string): DesktopSettingsField<T> {
   if (value === undefined) return { kind: 'absent' }
   const result = schema.safeParse(value)
   return result.success ? { kind: 'valid', value: result.data }
@@ -162,7 +167,32 @@ export class DesktopSettingsFile {
     if (result.kind === 'error') throw result.error
   }
 
-  private async mutate(request: { kind: 'initialize' } | { kind: 'save'; updates: Partial<DesktopUpdatePreferences> }): Promise<DesktopSettingsRead> {
+  /**
+   * Read the tray reminder preference without rewriting the document.
+   * @returns Absent when unset, the stored boolean, or the read/validation failure.
+   */
+  async readInteractionAlerts(): Promise<DesktopSettingsField<boolean>> {
+    const current = await this.read()
+    if (current.kind === 'missing') return { kind: 'absent' }
+    if (current.kind === 'error') return { kind: 'invalid', error: current.error }
+    return field(interactionAlertsEnabledSchema, current.document.interactionAlerts?.enabled,
+      'interactionAlerts', this.path)
+  }
+
+  /**
+   * Persist the tray reminder preference, preserving unknown root and sibling fields.
+   * @param enabled - Explicit user choice.
+   * @returns After atomic replacement and lock release; otherwise throws DesktopSettingsFileError.
+   */
+  async saveInteractionAlerts(enabled: boolean): Promise<void> {
+    const result = await this.mutate({ kind: 'save-interaction-alerts', enabled })
+    if (result.kind === 'error') throw result.error
+  }
+
+  private async mutate(request:
+    | { kind: 'initialize' }
+    | { kind: 'save'; updates: Partial<DesktopUpdatePreferences> }
+    | { kind: 'save-interaction-alerts'; enabled: boolean }): Promise<DesktopSettingsRead> {
     let effect: 'unchanged' | 'unknown' | 'written' = 'unchanged'
     try {
       await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
@@ -187,6 +217,16 @@ export class DesktopSettingsFile {
             effect = 'unchanged'
             return this.read()
           }
+          effect = 'written'
+          return this.inspect(next)
+        }
+        if (request.kind === 'save-interaction-alerts') {
+          const document = current.kind === 'ready' ? current.document : {}
+          const next: DesktopSettingsDocument = { ...document, version: DESKTOP_SETTINGS_VERSION,
+            interactionAlerts: { ...document.interactionAlerts, enabled: request.enabled } }
+          const raw = `${JSON.stringify(next, null, 2)}\n`
+          effect = 'unknown'
+          await writeFileAtomic(this.path, raw, { mode: 0o600 })
           effect = 'written'
           return this.inspect(next)
         }

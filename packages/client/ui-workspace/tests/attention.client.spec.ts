@@ -1,0 +1,116 @@
+import { describe, expect, it, vi } from 'vitest'
+import {
+  ATTENTION_ROW_LIMIT, ATTENTION_TITLE_LIMIT, deriveAttentionRows, publishDesktopAttention,
+  type AttentionBridge, type AttentionRow, type AttentionSessionList, type AttentionStatus,
+} from '../src/client/attention.ts'
+
+const idle: AttentionStatus = { pendingInteraction: undefined, completionUnread: false, completionFailed: false }
+const sessions = (rows: Record<string, { title?: string; parentId?: string; updatedAt?: number }>): AttentionSessionList => ({
+  byId: Object.fromEntries(Object.entries(rows).map(([id, row]) => [id, {
+    displayTitle: row.title ?? id, updatedAt: row.updatedAt ?? 0, ...(row.parentId === undefined ? {} : { parentId: row.parentId }),
+  }])),
+})
+
+describe('deriveAttentionRows', () => {
+  it('names each interaction state and ignores Sessions that need nothing', () => {
+    const rows = deriveAttentionRows(new Map<string, AttentionStatus>([
+      ['approve', { ...idle, pendingInteraction: { kind: 'approval' } }],
+      ['ask', { ...idle, pendingInteraction: { kind: 'question' } }],
+      ['review', { ...idle, pendingInteraction: { kind: 'plan-review' } }],
+      ['failed', { ...idle, completionUnread: true, completionFailed: true }],
+      ['done', { ...idle, completionUnread: true }],
+      ['quiet', idle],
+    ]), sessions({ approve: {}, ask: {}, review: {}, failed: {}, done: {}, quiet: {} }))
+    expect(rows.map(row => [row.id, row.state])).toEqual([
+      ['approve', 'needs-approval'], ['ask', 'waiting-input'], ['review', 'waiting-input'], ['failed', 'failed'], ['done', 'completed'],
+    ])
+  })
+
+  it('orders by urgency then recency and keeps the shell row bound', () => {
+    const ids = Array.from({ length: ATTENTION_ROW_LIMIT + 2 }, (_, index) => `s${index}`)
+    const status = new Map<string, AttentionStatus>(ids.map(id => [id, { ...idle, completionUnread: true }]))
+    status.set('urgent', { ...idle, pendingInteraction: { kind: 'approval' } })
+    const rows = deriveAttentionRows(status, sessions({
+      urgent: { updatedAt: 1 }, ...Object.fromEntries(ids.map((id, index) => [id, { updatedAt: index }])),
+    }))
+    expect(rows).toHaveLength(ATTENTION_ROW_LIMIT)
+    expect(rows.slice(0, 3).map(row => row.id)).toEqual(['urgent', `s${ids.length - 1}`, `s${ids.length - 2}`])
+  })
+
+  it('reports a subagent on its top-level Session at the most urgent state and skips unknown Sessions', () => {
+    const rows = deriveAttentionRows(new Map<string, AttentionStatus>([
+      ['parent', { ...idle, completionUnread: true }],
+      ['child', { ...idle, pendingInteraction: { kind: 'approval' } }],
+      ['grandchild', { ...idle, completionUnread: true }],
+      ['orphan', { ...idle, completionUnread: true }],
+      ['ghost', { ...idle, completionUnread: true }],
+      ['loop-a', { ...idle, completionUnread: true }],
+    ]), sessions({
+      parent: { title: 'Parent' }, child: { parentId: 'parent' }, grandchild: { parentId: 'child' },
+      orphan: { parentId: 'missing', title: 'Orphan' },
+      'loop-a': { parentId: 'loop-b' }, 'loop-b': { parentId: 'loop-a' },
+    }))
+    expect(rows).toEqual([
+      { id: 'parent', title: 'Parent', state: 'needs-approval' },
+      { id: 'orphan', title: 'Orphan', state: 'completed' },
+    ])
+  })
+
+  it('truncates a long title below the shell validation limit', () => {
+    const [row] = deriveAttentionRows(new Map([['a', { ...idle, completionUnread: true }]]), sessions({ a: { title: 'x'.repeat(900) } })) as [AttentionRow]
+    expect(row.title).toHaveLength(ATTENTION_TITLE_LIMIT)
+  })
+})
+
+function subscribeTo(set: Set<() => void>, listener: () => void): () => void {
+  set.add(listener)
+  return () => { set.delete(listener) }
+}
+
+describe('publishDesktopAttention', () => {
+  function setup() {
+    let status = new Map<string, AttentionStatus>()
+    let list = sessions({ a: { title: 'A' } })
+    const listeners = { status: new Set<() => void>(), list: new Set<() => void>() }
+    const stopOpen = vi.fn()
+    let open: ((id: string) => void) | undefined
+    const publish = vi.fn<AttentionBridge['publish']>()
+    const bridge: AttentionBridge = {
+      publish,
+      onOpenSession: (listener) => { open = listener; return stopOpen },
+    }
+    const opened = vi.fn()
+    const stop = publishDesktopAttention({
+      bridge, open: opened,
+      status: { getSnapshot: () => status, subscribe: listener => subscribeTo(listeners.status, listener) },
+      sessions: { getSnapshot: () => list, subscribe: listener => subscribeTo(listeners.list, listener) },
+    })
+    return {
+      publish, stop, stopOpen, opened, listeners,
+      choose: (id: string) => { open?.(id) },
+      setStatus: (next: Map<string, AttentionStatus>) => { status = next; listeners.status.forEach((listener) => { listener() }) },
+      setList: (next: AttentionSessionList) => { list = next; listeners.list.forEach((listener) => { listener() }) },
+    }
+  }
+
+  it('publishes the initial set, then only when the rows change', () => {
+    const f = setup()
+    expect(f.publish).toHaveBeenCalledExactlyOnceWith([])
+    f.setStatus(new Map([['a', { ...idle, completionUnread: true }]]))
+    expect(f.publish).toHaveBeenLastCalledWith([{ id: 'a', title: 'A', state: 'completed' }])
+    f.setStatus(new Map([['a', { ...idle, completionUnread: true }]]))
+    f.setList(sessions({ a: { title: 'A', updatedAt: 9 } }))
+    expect(f.publish).toHaveBeenCalledTimes(2)
+    f.setList(sessions({ a: { title: 'Renamed' } }))
+    expect(f.publish).toHaveBeenLastCalledWith([{ id: 'a', title: 'Renamed', state: 'completed' }])
+  })
+
+  it('opens a chosen Session and detaches every subscription on stop', () => {
+    const f = setup()
+    f.choose('a')
+    expect(f.opened).toHaveBeenCalledWith('a')
+    f.stop()
+    expect(f.stopOpen).toHaveBeenCalledOnce()
+    expect(f.listeners.status.size + f.listeners.list.size).toBe(0)
+  })
+})

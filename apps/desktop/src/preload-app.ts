@@ -1,7 +1,7 @@
 import type { FileSaveResult } from '@deepseek-ai/dsh-client-ui-file-actions/types'
 /** Origin-scoped boot, native directory selection, host paths of picked files, and update presentation with native confirmation actions. */
 
-import type { DesktopChannelState, DesktopChannelChangeResult } from '@deepseek-ai/dsh-client-ui-settings-general/types'
+import type { DesktopChannelState, DesktopChannelChangeResult, DesktopInteractionAlertsState } from '@deepseek-ai/dsh-client-ui-settings-general/types'
 import type { DesktopShortcutInput, ShortcutConfigSnapshot, ShortcutSaveResult } from '@deepseek-ai/dsh-client-shortcuts/protocol'
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { DESKTOP_IPC, SCHEME, type DshDesktopProductApi, type DesktopUpdatePresentation } from './ipc.ts'
@@ -85,6 +85,24 @@ function createProductApi(): DshDesktopProductApi {
         return () => { ipcRenderer.off(DESKTOP_IPC.updatesPresentation, handle) }
       },
     },
+    // Only the Windows shell owns a tray; other platforms expose no reminder surface.
+    ...(process.platform === 'win32' ? {
+      interactionAlerts: {
+        get: () => ipcRenderer.invoke(DESKTOP_IPC.interactionAlertsGet) as Promise<DesktopInteractionAlertsState>,
+        set: (enabled: boolean) => ipcRenderer.invoke(DESKTOP_IPC.interactionAlertsSet, enabled) as Promise<DesktopInteractionAlertsState>,
+        publish: (rows: readonly unknown[]) => { ipcRenderer.send(DESKTOP_IPC.interactionAlertsPublish, rows) },
+        subscribe(listener: (state: DesktopInteractionAlertsState) => void) {
+          const handle = (_event: Electron.IpcRendererEvent, state: DesktopInteractionAlertsState): void => { listener(state) }
+          ipcRenderer.on(DESKTOP_IPC.interactionAlertsChanged, handle)
+          return () => { ipcRenderer.off(DESKTOP_IPC.interactionAlertsChanged, handle) }
+        },
+        onOpenSession(listener: (sessionId: string) => void) {
+          const handle = (_event: Electron.IpcRendererEvent, sessionId: string): void => { listener(sessionId) }
+          ipcRenderer.on(DESKTOP_IPC.interactionAlertsOpenSession, handle)
+          return () => { ipcRenderer.off(DESKTOP_IPC.interactionAlertsOpenSession, handle) }
+        },
+      },
+    } : {}),
   }
 }
 

@@ -4,7 +4,7 @@ import { installFileActions } from './file-actions.ts'
 import { configurationFailure, channelSaveFailure, configurationMessage } from './update-configuration.ts'
 import type { DesktopChannelState, DesktopChannelChangeResult } from '@deepseek-ai/dsh-client-ui-settings-general/types'
 import { DesktopUpdateSettings, type DesktopUpdateConfigVersion } from './update-settings.ts'
-import { isDesktopUpdateChannel } from './settings-file.ts'
+import { DesktopSettingsFile, isDesktopUpdateChannel } from './settings-file.ts'
 import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
 import { access, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -70,6 +70,9 @@ import { installDesktopShortcuts } from './keyboard.ts'
 import { DesktopUpdateOverlays } from './update-overlay.ts'
 import { DesktopQuitConfirmation } from './quit-confirmation.ts'
 import { DesktopTray } from './tray.ts'
+import { DesktopInteractionAlerts } from './interaction-alerts.ts'
+import { DesktopAlertsPopup } from './interaction-alerts-popup.ts'
+import { parseInteractionAlertRows } from './interaction-alert-rows.ts'
 import { DesktopBackgroundNotice } from './background-notice.ts'
 
 let focusPrimaryWindow = (): void => {}
@@ -449,6 +452,8 @@ async function main(): Promise<void> {
   let mandatoryUI: DesktopMandatoryUpdateWindow | undefined
   let policyAuth: DesktopPolicyTestAuth | undefined
   let tray: DesktopTray | undefined
+  let alertsPopup: DesktopAlertsPopup | undefined
+  let interactionAlerts: DesktopInteractionAlerts | undefined
   /**
    * The operating system is ending the session: the quit skips its confirmation. Windows sets it
    * on the definitive session-end message. macOS sets it on the power-off notification, which
@@ -1306,15 +1311,62 @@ async function main(): Promise<void> {
         submenu: [...applicationItems(), devToolsF12Shortcut],
       }, ...platformMenus()]))
     tray?.relabel()
+    alertsPopup?.relabel()
   }
   refreshApplicationMenu()
   const trayIconPath = development ? join(app.getAppPath(), 'resources', 'tray-windows.ico') : join(process.resourcesPath, 'tray.ico')
   if (process.platform === 'win32') {
+    const alerts = new DesktopInteractionAlerts({
+      settings: new DesktopSettingsFile(app.getPath('userData')),
+      report: (error) => { console.warn('desktop alerts: preference unavailable', error) },
+      change: (state) => {
+        tray?.setAttention(alerts.attention)
+        alertsPopup?.setState(alerts.presentable ? state : undefined)
+        const window = mainWindow
+        if (window !== undefined && !window.isDestroyed()) window.webContents.send(DESKTOP_IPC.interactionAlertsChanged, state)
+      },
+    })
+    interactionAlerts = alerts
+    const openAlertSession = (sessionId: string): void => {
+      alerts.dismiss()
+      focusPrimaryWindow()
+      const window = mainWindow
+      if (window !== undefined && !window.isDestroyed()) window.webContents.send(DESKTOP_IPC.interactionAlertsOpenSession, sessionId)
+    }
+    alertsPopup = new DesktopAlertsPopup({
+      preload: fileURLToPath(new URL('./preload-alerts-popup.cjs', import.meta.url)),
+      locale: currentDesktopLocale,
+      anchor: () => tray?.getBounds(),
+      dismiss: () => { alerts.dismiss() },
+      openSession: openAlertSession,
+    })
+    ipcMain.handle(DESKTOP_IPC.interactionAlertsGet, (event) => {
+      assertProductSender(event)
+      return alerts.state
+    })
+    ipcMain.handle(DESKTOP_IPC.interactionAlertsSet, async (event, enabled: unknown) => {
+      assertProductSender(event)
+      if (typeof enabled !== 'boolean') throw new Error('dsh desktop: invalid interaction alerts preference')
+      return await alerts.setEnabled(enabled)
+    })
+    ipcMain.on(DESKTOP_IPC.interactionAlertsPublish, (event, rows: unknown) => {
+      if (!fromProductDocument(event)) return
+      const parsed = parseInteractionAlertRows(rows)
+      if (parsed !== undefined) alerts.publish(parsed)
+    })
     // The tray is the way back to a hidden window; without it, relaunching the application still focuses it.
     try {
       tray = new DesktopTray({ iconPath: trayIconPath, locale: currentDesktopLocale,
-        open: () => { focusPrimaryWindow() }, quit: () => { app.quit() } })
+        open: () => { focusPrimaryWindow() }, quit: () => { app.quit() },
+        // While flashing, a click goes straight to the Session that needs the user.
+        click: () => {
+          const first = alerts.attention ? alerts.state.rows[0] : undefined
+          if (first === undefined) focusPrimaryWindow()
+          else openAlertSession(first.id)
+        },
+        hover: { enter: () => { alertsPopup?.show() }, leave: () => { alertsPopup?.scheduleHide() } } })
     } catch (error) { console.warn('desktop tray: unavailable', error) }
+    void alerts.load()
   }
   const backgroundNotice = process.platform === 'win32'
     ? new DesktopBackgroundNotice({ markerPath: join(app.getPath('userData'), 'background-close-confirmed'),
@@ -1581,6 +1633,8 @@ async function main(): Promise<void> {
     updateJournal?.action('quit-requested')
     quitConfirmation.dispose()
     backgroundNotice?.dispose()
+    alertsPopup?.dispose()
+    interactionAlerts?.dispose()
     tray?.dispose()
     stopAccount?.()
     if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) welcomeWindow.hide()
@@ -1604,6 +1658,8 @@ async function main(): Promise<void> {
       quitConfirmation.dispose()
       backgroundNotice?.dispose()
       updateJournal?.action('quit-requested')
+      alertsPopup?.dispose()
+      interactionAlerts?.dispose()
       tray?.dispose()
       updateDialog.dispose()
       mandatoryUI?.dispose()

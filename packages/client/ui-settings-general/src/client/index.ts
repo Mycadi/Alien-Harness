@@ -35,10 +35,12 @@ import { compareGroupOrder } from './group-order.ts'
 import { createSettingsShellStore } from './shell-store.ts'
 import { SettingsRoot } from './SettingsRoot.tsx'
 import { DesktopUpdateBadge } from './DesktopUpdateIndicator.tsx'
-import type { DesktopUpdateBridge } from '../types.ts'
+import type { DesktopInteractionAlertsBridge, DesktopUpdateBridge } from '../types.ts'
 import { DesktopChannelSource, type DesktopChannelSnapshot } from './desktop-channel-source.ts'
 import { DesktopChannelRow, DesktopChannelToast } from './DesktopChannelRow.tsx'
 import { DesktopUpdateSource } from './desktop-update-source.ts'
+import { DesktopInteractionAlertsSource } from './desktop-interaction-alerts-source.ts'
+import { InteractionAlertsRow, type InteractionAlertsRowInjected } from './InteractionAlertsRow.tsx'
 import { CloseLabel, HeaderContent, TriggerContent } from './chrome.tsx'
 import { GeneralSection, type GeneralSectionInjected } from './GeneralSection.tsx'
 import { SettingsSectionView } from './SettingsSectionView.tsx'
@@ -134,9 +136,23 @@ export function apply(ctx: ClientContext): void {
   }, CurrentVersionRow))
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-settings-general: dictionaries')
   const connection = ctx.get('connection') as ConnectionHandle
-  const carrier = (globalThis as typeof globalThis & { dshDesktop?: { protocolVersion: number; updates?: DesktopUpdateBridge } }).dshDesktop
+  const carrier = (globalThis as typeof globalThis & {
+    dshDesktop?: { protocolVersion: number; updates?: DesktopUpdateBridge; interactionAlerts?: DesktopInteractionAlertsBridge }
+  }).dshDesktop
   const desktopUpdate = new DesktopUpdateSource(carrier?.protocolVersion === 1 ? carrier.updates : undefined)
   ctx.effect(() => () => { desktopUpdate.dispose() }, 'ui-settings-general: desktop update carrier')
+  const alertsBridge = carrier?.protocolVersion === 1 ? carrier.interactionAlerts : undefined
+  if (alertsBridge !== undefined) {
+    const alerts = new DesktopInteractionAlertsSource(alertsBridge)
+    ctx.effect(() => () => { alerts.dispose() }, 'ui-settings-general: desktop interaction alerts')
+    ctx.slots.inject('settings.general.group.interaction.item', () => ctx.slots.register({
+      name: 'settings.general.group.interaction.item', id: 'interaction-alerts', order: 40, locale: NS,
+      inject: (): InteractionAlertsRowInjected => ({
+        hooks: { interactionAlerts: alerts.enabled },
+        setEnabled: enabled => alerts.setEnabled(enabled),
+      }),
+    }, InteractionAlertsRow))
+  }
   const channelBridge = carrier?.protocolVersion === 1 ? carrier.updates?.channels : undefined
   if (channelBridge !== undefined) {
     const desktopChannel = new DesktopChannelSource(channelBridge)

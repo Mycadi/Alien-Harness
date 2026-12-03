@@ -363,6 +363,33 @@ describe('ui-workspace apply', () => {
     }
   })
 
+  it('stays silent without a Desktop bridge', async () => {
+    const b = await bench()
+    onTestFinished(() => b.ctx.fiber.dispose())
+    declare(b.slots, 'sidebar.workspaces', 'shell.overlay')
+    await b.ctx.plugin({ inject: [...inject], apply }, syncedConfig({ recentViewLimit: 10 })).await()
+    b.setSessions(sessionState([summary('cold', 1)]))
+    b.status.setUnread(sid('cold'), true)
+    expect(globalThis).not.toHaveProperty('dshDesktop')
+  })
+
+  it('publishes tray reminder rows through the Windows Desktop bridge and stops on unload', async () => {
+    const publish = vi.fn()
+    const stopOpen = vi.fn()
+    vi.stubGlobal('dshDesktop', { protocolVersion: 1, interactionAlerts: { publish, onOpenSession: () => stopOpen } })
+    onTestFinished(() => { vi.unstubAllGlobals() })
+    const b = await bench()
+    declare(b.slots, 'sidebar.workspaces', 'shell.overlay')
+    b.setSessions(sessionState([summary('cold', 1)]))
+    const fiber = b.ctx.plugin({ inject: [...inject], apply }, syncedConfig({ recentViewLimit: 10 }))
+    await fiber.await()
+    expect(publish).toHaveBeenLastCalledWith([])
+    b.status.setUnread(sid('cold'), true)
+    expect(publish).toHaveBeenLastCalledWith([{ id: 'cold', title: 'cold', state: 'completed' }])
+    await fiber.dispose()
+    expect(stopOpen).toHaveBeenCalledOnce()
+  })
+
   it('marks cold Sessions silently and reports only failed writes', async () => {
     const b = await bench()
     onTestFinished(() => b.ctx.fiber.dispose())

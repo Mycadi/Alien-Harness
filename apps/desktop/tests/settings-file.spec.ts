@@ -265,6 +265,42 @@ it('accepts the new channel and persists a warning after a real write with faile
   await expect(fs.access(`${file.path}.lock`)).resolves.toBeUndefined()
 })
 
+it('reads the tray reminder preference independently and preserves sibling fields on save', async () => {
+  const { file } = await fixture('{"version":"1","interactionAlerts":{"enabled":true,"future":1},"updates":{"channel":"stable"},"other":2}')
+  expect(await file.readInteractionAlerts()).toEqual({ kind: 'valid', value: true })
+  await file.saveInteractionAlerts(false)
+  expect(JSON.parse(await readFile(file.path, 'utf8'))).toEqual({
+    version: '1',
+    interactionAlerts: { enabled: false, future: 1 },
+    updates: { channel: 'stable' },
+    other: 2,
+  })
+  expect(await file.readInteractionAlerts()).toEqual({ kind: 'valid', value: false })
+})
+
+it('reports an absent or invalid tray preference without disturbing update fields', async () => {
+  const absent = await fixture()
+  expect(await absent.file.readInteractionAlerts()).toEqual({ kind: 'absent' })
+  const { file } = await fixture('{"version":"1","updates":{"channel":"stable"},"interactionAlerts":{"enabled":"yes"}}')
+  expect(await file.readInteractionAlerts()).toMatchObject({
+    kind: 'invalid',
+    error: { problem: { kind: 'invalid', reason: 'field', field: 'interactionAlerts' }, path: file.path },
+  })
+  expect(await file.read()).toMatchObject({ kind: 'ready', fields: { channel: { kind: 'valid', value: 'stable' } } })
+  const partial = await fixture('{"version":"1","interactionAlerts":{"future":1}}')
+  expect(await partial.file.readInteractionAlerts()).toEqual({ kind: 'absent' })
+  const unreadable = await fixture('{')
+  expect(await unreadable.file.readInteractionAlerts()).toMatchObject({ kind: 'invalid', error: { problem: { reason: 'json' } } })
+})
+
+it('reports a failed tray preference write under its own operation', async () => {
+  const { file } = await fixture()
+  vi.spyOn(fs, 'mkdir').mockRejectedValue(Object.assign(new Error('denied'), { code: 'EACCES' }))
+  await expect(file.saveInteractionAlerts(true)).rejects.toMatchObject({ problem: {
+    kind: 'write', operation: 'save-interaction-alerts', effect: 'unchanged',
+  } })
+})
+
 it.each([false, true])('leaves an uncertain write for explicit recovery, committed=%s', async (committed) => {
   const { root, file } = await fixture('{"version":"1","updates":{"channel":"nightly","channelUnlocked":true},"keep":true}')
   const settings = new DesktopUpdateSettings(root)

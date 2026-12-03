@@ -57,6 +57,53 @@ export type DesktopChannelChangeResult =
   | { readonly kind: 'applied' | 'unchanged'; readonly state: DesktopChannelState }
   | { readonly kind: 'failed'; readonly state: DesktopChannelState; readonly reason: 'save' | 'format' | 'permission' | 'apply' | 'uncertain' }
 
+/**
+ * Interaction states the tray reminder distinguishes by color.
+ * `waiting-input` needs a free-text answer, `needs-approval` waits for an explicit decision.
+ */
+export type DesktopInteractionAlertState = 'completed' | 'waiting-input' | 'needs-approval' | 'failed'
+
+/** One Session awaiting a jump from the tray popup. */
+export interface DesktopInteractionAlertRow {
+  /** Session identity the shell opens on click. */
+  readonly id: string
+  /** Top-level Session title shown as the row's first line. */
+  readonly title: string
+  readonly state: DesktopInteractionAlertState
+}
+
+/** Shell-owned reminder preference and the rows it applies to. */
+export interface DesktopInteractionAlertsState {
+  readonly enabled: boolean
+  readonly rows: readonly DesktopInteractionAlertRow[]
+}
+
+/** Windows-only tray reminder exposed through the isolated preload. */
+export interface DesktopInteractionAlertsBridge {
+  /** @returns Current preference and the latest rows the product published. */
+  get(): Promise<DesktopInteractionAlertsState>
+  /**
+   * @param enabled - Explicit user choice to persist in the shell configuration.
+   * @returns Resulting preference and the rows it applies to.
+   */
+  set(enabled: boolean): Promise<DesktopInteractionAlertsState>
+  /**
+   * Replace the rows the tray reminder covers; the shell dedupes and bounds them.
+   * @param rows - Product-derived attention rows, most urgent first.
+   */
+  publish(rows: readonly DesktopInteractionAlertRow[]): void
+  /**
+   * @param listener - Receives preference changes made from any Desktop window.
+   * @returns Removes this window's subscription.
+   */
+  subscribe(listener: (state: DesktopInteractionAlertsState) => void): () => void
+  /**
+   * @param listener - Receives a Session id chosen in the tray popup.
+   * @returns Removes this window's subscription.
+   */
+  onOpenSession(listener: (sessionId: string) => void): () => void
+}
+
 /** UI choices persist in the shell configuration, independently of Host settings. */
 export interface DesktopChannelBridge {
   /** @returns Current shell selection and application status, without reading disk again. */

@@ -52,6 +52,7 @@ import {
   type WorkspaceActionRequest, type SessionIdInjected, type WorkspaceBrowserInjected, type WorkspacePickerInjected,
 } from './contract/slots.ts'
 import { createWorkspaceShortcutControls, installWorkspaceShortcuts } from './shortcuts.ts'
+import { publishDesktopAttention, type AttentionBridge } from './attention.ts'
 import { UiWorkspaceService } from './navigation.ts'
 import { createWorkspaceViewStore } from './stores.ts'
 import { WorkspaceBrowser } from './rows/WorkspaceBrowser.tsx'
@@ -178,6 +179,18 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
     },
   })
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-workspace: dictionaries')
+  // Windows Desktop flashes its tray for Sessions that finished or need the user; other carriers expose no bridge.
+  type DesktopCarrier = { dshDesktop?: { protocolVersion: number; interactionAlerts?: AttentionBridge } }
+  const desktop = (globalThis as typeof globalThis & DesktopCarrier).dshDesktop
+  const attentionBridge = desktop?.protocolVersion === 1 ? desktop.interactionAlerts : undefined
+  if (attentionBridge !== undefined) {
+    ctx.effect(() => publishDesktopAttention({
+      bridge: attentionBridge,
+      status: ctx.uiSession.sessionStatus,
+      sessions: sessions.list,
+      open: (sessionId) => { uiWorkspace.openSession(sessionId) },
+    }), 'ui-workspace: desktop interaction alerts')
+  }
   const shortcutControls = createWorkspaceShortcutControls()
 
   const searchSessions: WorkspaceBrowserInjected['searchSessions'] = async (query, signal) => {
