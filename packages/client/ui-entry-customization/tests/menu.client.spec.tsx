@@ -154,7 +154,7 @@ async function bench(
 ) {
   const runtime = await SlotTestRuntime.create()
   runtimes.add(runtime)
-  const openList = vi.fn(), startSession = vi.fn(), track = vi.fn<TrackProductEvent>()
+  const openList = vi.fn(), startSession = vi.fn(), track = vi.fn()
   await runtime.mount({
     inject: ['slots'],
     apply(ctx: Context) {

@@ -1,8 +1,7 @@
 import { getEventListeners } from 'node:events'
 import { Context } from '@deepseek-ai/cordis'
 import { agentEvents, type Agent, type PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
+import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { WorkflowRunId } from '@deepseek-ai/dsh-workflow/types'
@@ -12,7 +11,6 @@ import SubagentRuntime from '@deepseek-ai/dsh-subagent'
 import * as spawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
 import { MockAdapter, textResponse } from '../packages/core/agent-loop/tests/mock-adapter.ts'
 import type {} from '@deepseek-ai/dsh-tool-workflow/types'
-import type {} from '@deepseek-ai/dsh-session-log-deepseek'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 // @ts-expect-error Scenario plugins are runtime JavaScript without declaration artifacts.
 import * as fixtureModule from './fixtures/python-snapshot-workflow-order.mjs'
@@ -20,17 +18,17 @@ import * as fixtureModule from './fixtures/python-snapshot-workflow-order.mjs'
 const config = { parentSessionId: 'advanced-parent', prompt: 'workflow child prompt' }
 const fixture = fixtureModule as unknown as {
   name: string
-  apply(ctx: Context, config: { parentSessionId: string; prompt: string; direct?: { prompt: string; callId: string } }): void
+  apply(ctx: Context, config: { parentSessionId: string; prompt: string }): void
 }
 const cleanups: (() => Promise<unknown>)[] = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
-async function harness(direct = false) {
+async function harness() {
   const ctx = new Context()
   const store = ctx.plugin(SessionStore)
   await store
   cleanups.push(() => store.dispose())
-  const fiber = ctx.plugin(fixture, { ...config, ...direct ? { direct: { prompt: config.prompt, callId: 'direct-child' } } : {} })
+  const fiber = ctx.plugin(fixture, config)
   await fiber
   cleanups.push(() => fiber.dispose())
   const parent = ctx.sessions.create(brandString<SessionId>(config.parentSessionId))
@@ -110,27 +108,6 @@ describe('advanced Python snapshot workflow ordering', () => {
     expect(await pending).toBe(h.decision)
     expect(h.next).toHaveBeenCalledOnce()
     expect(getEventListeners(h.controller.signal, 'abort')).toHaveLength(0)
-  })
-
-  it('waits for the parent to consume the direct start and acknowledge its request log', async () => {
-    const h = await harness(true)
-    const pending = h.step()
-    h.parent.append('turn/start', { turn: 1 })
-    h.parent.append('step/start', { turn: 1, step: 1 })
-    const callId = brandString<ToolCallId>('direct-child')
-    h.parent.append('tool/call', { turn: 1, step: 1, callId, name: 'subagent', arguments: '{}' })
-    const result = h.parent.append('tool/result', {
-      turn: 1, step: 1,
-      message: createToolResultMessage({ callId, content: [{ type: 'text', text: 'started subagent child' }], isError: false }),
-    }, { surfaceOp: 'append' })
-    h.parent.append('step/start', { turn: 1, step: 2 })
-    await Promise.resolve()
-    expect(h.next).not.toHaveBeenCalled()
-    h.parent.append('session-log-deepseek/delivery-accepted', {
-      sessionId: h.parent.id, sessionFormatVersion: h.parent.header.version, throughSeq: result.seq,
-    })
-    expect(await pending).toBe(h.decision)
-    expect(h.next).toHaveBeenCalledOnce()
   })
 
   it('retains a start recorded before the child reaches its first step', async () => {

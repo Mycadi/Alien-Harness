@@ -3,15 +3,12 @@ export const name = 'python-snapshot-workflow-order'
 
 /**
  * @param {import('@deepseek-ai/cordis').Context} ctx - Scenario-local host context.
- * @param {{ parentSessionId: string, prompt: string, direct?: { prompt: string, callId: string } }} config - Exact advanced scenario identities.
+ * @param {{ parentSessionId: string, prompt: string }} config - Exact advanced scenario identities.
  */
 export function apply(ctx, config) {
   const started = new Set()
   const pending = new Map()
   let disposed = false
-  let directResultSeq
-  let directStep = false
-  let directDelivered = false
 
   ctx.effect(() => async () => {
     disposed = true
@@ -26,28 +23,17 @@ export function apply(ctx, config) {
       started.add(event.data.childId)
       pending.get(event.data.childId)?.resolve()
     }
-    if (config.direct === undefined) return
-    if (event.type === 'tool/result' && event.data.message.source.callId === config.direct.callId) directResultSeq = event.seq
-    if (directResultSeq === undefined) return
-    if (event.type === 'step/start') directStep = true
-    if (event.type === 'session-log-deepseek/delivery-accepted' && event.data.throughSeq >= directResultSeq) {
-      directDelivered = true
-    }
-    if (directStep && directDelivered) {
-      for (const wait of pending.values()) if (wait.direct) wait.resolve()
-    }
   })
   ctx.on('agent/pre-step', async ({ agent, messages, turn, step, signal }, next) => {
     const hasPrompt = prompt => messages.some(message => message.content.some(block => block.type === 'text' && block.text === prompt))
-    const direct = config.direct !== undefined && hasPrompt(config.direct.prompt)
     if (agent.session.header.parentSession !== config.parentSessionId || turn !== 1 || step !== 1
-      || !direct && !hasPrompt(config.prompt)) {
+      || !hasPrompt(config.prompt)) {
       return next()
     }
     signal.throwIfAborted()
     if (disposed) throw new Error('workflow snapshot barrier disposed')
-    if (direct ? !directStep || !directDelivered : !started.has(agent.id)) {
-      const wait = { ...Promise.withResolvers(), direct }
+    if (!started.has(agent.id)) {
+      const wait = { ...Promise.withResolvers() }
       const abort = () => { wait.reject(signal.reason) }
       signal.addEventListener('abort', abort, { once: true })
       wait.done = wait.promise.finally(() => {

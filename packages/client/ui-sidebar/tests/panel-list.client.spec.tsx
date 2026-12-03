@@ -35,7 +35,7 @@ afterEach(async () => {
   }
 })
 
-async function bench(collapsed = false, track?: TrackProductEvent) {
+async function bench(collapsed = false, track?: ReturnType<typeof vi.fn>) {
   const runtime = await SlotTestRuntime.create()
   runtimes.add(runtime)
   const locale = new LocaleRuntime(runtime.ctx)
@@ -447,7 +447,7 @@ describe('sidebar entry click analytics', () => {
   const MORE_CLICK = ['sidebar_menu_click', { menu_name: 'more', position: 'sidebar' }]
 
   async function analyticsBench() {
-    const track = vi.fn<TrackProductEvent>()
+    const track = vi.fn()
     const b = await bench(false, track)
     await mountPanels(b.runtime, b.locale)
     await mountPanel(b.runtime, { id: PLUGINS, heading: 'Plugins content', label: 'Plugins', order: 0 })

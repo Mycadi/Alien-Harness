@@ -109,7 +109,7 @@ describe('ui-sidebar apply', () => {
     const injected = (b.slots.entries('sidebar')[0]!.inject as () => SidebarRootInjected)()
     // Ordinary Web mounts no analytics service; reporting is then a no-op.
     expect(() => { injected.trackEntryClick({ menu_name: 'more', position: 'sidebar' }) }).not.toThrow()
-    const track = vi.fn<TrackProductEvent>()
+    const track = vi.fn()
     b.ctx.provide('productAnalytics', { track } as never)
     injected.trackEntryClick({ menu_name: 'new_session', position: 'titlebar' })
     expect(track).toHaveBeenCalledExactlyOnceWith('sidebar_menu_click', { menu_name: 'new_session', position: 'titlebar' })
