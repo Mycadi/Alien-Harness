@@ -479,6 +479,16 @@ async function main(): Promise<void> {
       detail: formatDesktopMessage(locale.messages.aboutVersion, { version: app.getVersion() }),
       buttons: [locale.messages.updateAcknowledge], cancelId: 0 })
   }
+  // Uses the themed in-window dialog like About; relaunch is queued before the quit so the new instance starts after this one exits.
+  const confirmRestart = async (): Promise<void> => {
+    if (quitting) return
+    const { messages } = locale
+    const result = await ordinaryMessageBox({ type: 'warning', title: messages.aboutProduct, message: messages.restartConfirmTitle,
+      detail: messages.restartConfirmDetail, buttons: [messages.restartApplication, messages.cancel], defaultId: 1, cancelId: 1 })
+    if (result.response !== 0 || quitting) return
+    app.relaunch()
+    quitWithoutConfirmation()
+  }
   const commandManager = new DesktopCommandManager({
     resources: process.resourcesPath,
     isPackaged: app.isPackaged,
@@ -1280,6 +1290,7 @@ async function main(): Promise<void> {
     { role: 'toggleDevTools', label: currentDesktopLocale().messages.toggleDevToolsMenu },
     { type: 'separator' },
     ...hideCommands,
+    { label: currentDesktopLocale().messages.restartAppMenu, click: () => { void confirmRestart() } },
     { role: 'quit', ...(darwin ? { label: currentDesktopLocale().messages.quitApplication }
       : process.platform === 'win32' ? { label: currentDesktopLocale().messages.exitApplication } : {}) },
   ]
