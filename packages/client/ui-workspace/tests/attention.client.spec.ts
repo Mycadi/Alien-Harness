@@ -5,9 +5,19 @@ import {
 } from '../src/client/attention.ts'
 
 const idle: AttentionStatus = { pendingInteraction: undefined, completionUnread: false, completionFailed: false }
-const sessions = (rows: Record<string, { title?: string; parentId?: string; updatedAt?: number }>): AttentionSessionList => ({
+interface SessionRowFacts {
+  readonly title?: string
+  readonly parentId?: string
+  readonly updatedAt?: number
+  /** Whether the main view currently shows this Session. */
+  readonly main?: boolean
+}
+
+const sessions = (rows: Record<string, SessionRowFacts>): AttentionSessionList => ({
   byId: Object.fromEntries(Object.entries(rows).map(([id, row]) => [id, {
-    displayTitle: row.title ?? id, updatedAt: row.updatedAt ?? 0, ...(row.parentId === undefined ? {} : { parentId: row.parentId }),
+    displayTitle: row.title ?? id, updatedAt: row.updatedAt ?? 0,
+    ...(row.parentId === undefined ? {} : { parentId: row.parentId }),
+    ...(row.main === true ? { retainedBy: { mainView: 1 } } : {}),
   }])),
 })
 
@@ -56,6 +66,15 @@ describe('deriveAttentionRows', () => {
     ])
   })
 
+  it('skips the Session the main view shows and reports the others regardless of window focus', () => {
+    const rows = deriveAttentionRows(new Map<string, AttentionStatus>([
+      ['open', { ...idle, pendingInteraction: { kind: 'approval' } }],
+      ['open-child', { ...idle, completionUnread: true }],
+      ['closed', { ...idle, completionUnread: true }],
+    ]), sessions({ open: { title: 'Open', main: true }, 'open-child': { parentId: 'open' }, closed: { title: 'Closed' } }))
+    expect(rows).toEqual([{ id: 'closed', title: 'Closed', state: 'completed' }])
+  })
+
   it('truncates a long title below the shell validation limit', () => {
     const [row] = deriveAttentionRows(new Map([['a', { ...idle, completionUnread: true }]]), sessions({ a: { title: 'x'.repeat(900) } })) as [AttentionRow]
     expect(row.title).toHaveLength(ATTENTION_TITLE_LIMIT)
@@ -79,7 +98,7 @@ describe('publishDesktopAttention', () => {
       publish,
       onOpenSession: (listener) => { open = listener; return stopOpen },
     }
-    const opened = vi.fn()
+    const opened = vi.fn((id: string) => { list = sessions({ [id]: { title: 'A', main: true } }) })
     const stop = publishDesktopAttention({
       bridge, open: opened,
       status: { getSnapshot: () => status, subscribe: listener => subscribeTo(listeners.status, listener) },
@@ -105,10 +124,12 @@ describe('publishDesktopAttention', () => {
     expect(f.publish).toHaveBeenLastCalledWith([{ id: 'a', title: 'Renamed', state: 'completed' }])
   })
 
-  it('opens a chosen Session and detaches every subscription on stop', () => {
+  it('drops the row of a chosen Session as soon as it opens, and detaches every subscription on stop', () => {
     const f = setup()
+    f.setStatus(new Map([['a', { ...idle, completionUnread: true }]]))
     f.choose('a')
     expect(f.opened).toHaveBeenCalledWith('a')
+    expect(f.publish).toHaveBeenLastCalledWith([])
     f.stop()
     expect(f.stopOpen).toHaveBeenCalledOnce()
     expect(f.listeners.status.size + f.listeners.list.size).toBe(0)

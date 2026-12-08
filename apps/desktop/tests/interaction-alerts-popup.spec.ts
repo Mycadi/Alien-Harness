@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   ALERTS_POPUP_HIDE_DELAY_MS, ALERTS_POPUP_IPC, ALERTS_POPUP_MAX_WIDTH, ALERTS_POPUP_MIN_WIDTH, ALERTS_POPUP_PAGE, DesktopAlertsPopup,
-  alertsPopupBounds, alertsPopupSize, alertsPopupTitle,
+  alertsPopupBounds, alertsPopupSize,
   type AlertsPopupView,
 } from '../src/interaction-alerts-popup.ts'
 import { resolveDesktopLocale, type DesktopLocale } from '../src/locale.ts'
@@ -50,7 +50,7 @@ vi.mock('electron', () => ({
 
 const anchor = { x: 1800, y: 1050, width: 16, height: 16 }
 const rows = [
-  { id: 's1', title: 'Fix build', state: 'waiting-input' as const },
+  { id: 's1', title: '询问联网查询能力的会话标题', state: 'waiting-input' as const },
   { id: 's2', title: '', state: 'failed' as const },
 ]
 let popup: DesktopAlertsPopup | undefined
@@ -95,13 +95,6 @@ it('sizes the window to its rows and keeps it inside the display, centered above
   expect(alertsPopupBounds({ x: 100, y: 10, width: 16, height: 16 }, size, work).y).toBe(32)
   expect(alertsPopupBounds({ x: 100, y: 1030, width: 16, height: 16 }, alertsPopupSize(30, 200), work).y).toBe(0)
   expect(alertsPopupBounds({ x: 0, y: 1010, width: 16, height: 16 }, { width: 3000, height: 50 }, work).x).toBe(0)
-})
-
-it('shows at most ten characters of a title and ends a longer one with an ellipsis', () => {
-  expect(alertsPopupTitle('1234567890')).toBe('1234567890')
-  expect(alertsPopupTitle('12345678901')).toBe('1234567890...')
-  expect(alertsPopupTitle('询问联网查询能力的会话标题')).toBe('询问联网查询能力的会...')
-  expect(alertsPopupTitle('😀'.repeat(11))).toBe(`${'😀'.repeat(10)}...`)
 })
 
 it('matches the window width to the document content within the allowed range', () => {
@@ -149,7 +142,7 @@ it('publishes shell-localized rows and opens only after the pointer reaches the 
   const view = f.invoke(ALERTS_POPUP_IPC.status) as AlertsPopupView
   expect(view).toMatchObject({ title: 'Alien Harness', dismissLabel: 'Stop flashing', locale: 'en' })
   expect(view.rows).toEqual([
-    { id: 's1', title: 'Fix build', state: 'waiting-input', label: 'Waiting for input' },
+    { id: 's1', title: '询问联网查询能力的会话标题', state: 'waiting-input', label: 'Waiting for input' },
     { id: 's2', title: 'Untitled session', state: 'failed', label: 'Failed' },
   ])
   expect(f.invoke(ALERTS_POPUP_IPC.status)).toBe(view)

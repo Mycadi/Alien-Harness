@@ -17,8 +17,6 @@ export const ALERTS_POPUP_IPC = {
 export const ALERTS_POPUP_MAX_WIDTH = 328
 /** Narrowest popup, also the width before the document reports its own. */
 export const ALERTS_POPUP_MIN_WIDTH = 160
-/** Longest Session title shown, in characters; a longer title ends with an ellipsis. */
-export const ALERTS_POPUP_TITLE_LIMIT = 10
 /** Header height in CSS pixels, matching `alerts-popup.css`. */
 export const ALERTS_POPUP_HEADER_HEIGHT = 44
 /** One Session row's height in CSS pixels, matching `alerts-popup.css`. */
@@ -91,15 +89,6 @@ const page = ALERTS_POPUP_PAGE
  */
 export function alertsPopupSize(rowCount: number, width: number): { width: number; height: number } {
   return { width, height: ALERTS_POPUP_HEADER_HEIGHT + rowCount * ALERTS_POPUP_ROW_HEIGHT + ALERTS_POPUP_PADDING }
-}
-
-/**
- * @param title - Session title.
- * @returns The title, or its first {@link ALERTS_POPUP_TITLE_LIMIT} characters followed by "..." when longer.
- */
-export function alertsPopupTitle(title: string): string {
-  const characters = Array.from(title)
-  return characters.length > ALERTS_POPUP_TITLE_LIMIT ? `${characters.slice(0, ALERTS_POPUP_TITLE_LIMIT).join('')}...` : title
 }
 
 /**
@@ -243,7 +232,7 @@ export class DesktopAlertsPopup {
       dismissLabel: messages.alertsDismiss,
       rows: state.rows.map(row => ({
         id: row.id,
-        title: row.title === '' ? messages.alertsUntitled : alertsPopupTitle(row.title),
+        title: row.title === '' ? messages.alertsUntitled : row.title,
         state: row.state,
         label: messages[STATE_MESSAGES[row.state]],
       })),

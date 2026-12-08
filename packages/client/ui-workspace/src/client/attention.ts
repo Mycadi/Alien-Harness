@@ -27,6 +27,8 @@ export interface AttentionSession<Id extends string = string> {
   readonly displayTitle: string
   readonly parentId?: Id
   readonly updatedAt: number
+  /** Local reference-source counts; `mainView` marks the Session the main view currently shows. */
+  readonly retainedBy?: { readonly mainView?: number }
 }
 
 /** The Session list facts this module reads. */
@@ -70,8 +72,9 @@ function topLevel<Id extends string>(id: Id, byId: Readonly<Record<Id, Attention
 /**
  * Collapse Session status into the tray reminder rows.
  * A subagent's request or completion is reported on its top-level Session, because that is the Session the user opens.
+ * The Session the main view already shows is skipped: the user is looking at it, whether or not the window is in front.
  * @param status - Session status table.
- * @param sessions - Session list rows used for titles and parent links.
+ * @param sessions - Session list rows used for titles, parent links, and main-view retention.
  * @returns At most {@link ATTENTION_ROW_LIMIT} rows, most urgent then most recent first; Sessions absent from the list are skipped.
  */
 export function deriveAttentionRows<Id extends string>(
@@ -83,7 +86,7 @@ export function deriveAttentionRows<Id extends string>(
     const state = stateOf(entry)
     if (state === undefined) continue
     const top = topLevel(id, sessions.byId)
-    if (top === undefined) continue
+    if (top === undefined || (sessions.byId[top].retainedBy?.mainView ?? 0) > 0) continue
     const previous = merged.get(top)
     if (previous === undefined || PRIORITY[state] > PRIORITY[previous]) merged.set(top, state)
   }
@@ -120,7 +123,11 @@ export function publishDesktopAttention<Id extends string>(options: DesktopAtten
   const stops = [
     options.status.subscribe(publish),
     options.sessions.subscribe(publish),
-    options.bridge.onOpenSession((sessionId) => { options.open(sessionId as Id) }),
+    // The jump itself opens the Session, so the row it came from leaves the list without waiting for the next status change.
+    options.bridge.onOpenSession((sessionId) => {
+      options.open(sessionId as Id)
+      publish()
+    }),
   ]
   publish()
   return () => { for (const stop of stops) stop() }

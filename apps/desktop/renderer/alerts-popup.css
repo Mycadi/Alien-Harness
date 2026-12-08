@@ -19,8 +19,7 @@ body[data-ds-dark-theme] { color-scheme: dark; }
   position: fixed;
   top: 0;
   left: 0;
-  width: max-content;
-  max-width: 328px;
+  width: 328px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -94,10 +93,12 @@ button {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  flex: 1;
 }
 .row-title,
 .row-label {
   overflow: hidden;
+  min-width: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
