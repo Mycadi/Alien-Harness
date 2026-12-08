@@ -21,10 +21,9 @@ import { credentialOnboardingStarted, openSettings, ZH_BROWSER_LOCALE, connectFr
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/onboarding-deepseek-config', import.meta.url))
 const WELCOME_EXPECTED = join(SNAPSHOT_DIR, 'welcome.expected.md')
-const SIGN_IN_EXPECTED = join(SNAPSHOT_DIR, 'sign-in.expected.md')
 const MISSING_EXPECTED = join(SNAPSHOT_DIR, 'missing.expected.md')
 const MODELS_EXPECTED = join(SNAPSHOT_DIR, 'models.expected.md')
-const DEFAULT_MODELS_EXPECTED = join(SNAPSHOT_DIR, 'default-models.expected.md')
+const UNSET_MODELS_EXPECTED = join(SNAPSHOT_DIR, 'unset-models.expected.md')
 const MODE = webSnapshotMode()
 
 describe.skipIf(MODE === 'record')('web e2e: first-run DeepSeek credential setup', () => {
@@ -75,11 +74,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run DeepSeek credential setup
     await welcome.getByRole('button', { name: WELCOME_NOTICE_COPY.zh.continueLabel }).click()
     await welcome.waitFor({ state: 'detached', timeout: 15_000 })
 
-    const signIn = page.getByRole('dialog', { name: '开始使用', exact: true })
-    await signIn.waitFor({ timeout: 15_000 })
-    await compareOrRefreshGolden(SIGN_IN_EXPECTED,
-      await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), MODE)
-    await signIn.getByRole('button', { name: '添加 API Key', exact: true }).click()
+    // No contributor registers `settings.models.sign-in`, so the step opens its credential editor directly.
     const credentialStep = page.getByRole('dialog', { name: '添加一个 API Key 开始使用' })
     await credentialStep.waitFor({ timeout: 15_000 })
     const keyInput = credentialStep.getByLabel('API 密钥', { exact: true })
@@ -158,7 +153,6 @@ describe.skipIf(MODE === 'record')('web e2e: first-run DeepSeek credential setup
       setInterval(() => {
         if (document.querySelector(
           '[role="dialog"][aria-label="预览版说明"], '
-          + '[role="dialog"][aria-label="开始使用"], '
           + '[role="dialog"][aria-label="添加一个 API Key 开始使用"]',
         ) !== null) {
           sightings.push('chrome')
@@ -212,41 +206,40 @@ describe.skipIf(MODE === 'record')('web e2e: first-run DeepSeek credential setup
     const deepSeek = settings.getByText('DeepSeek API', { exact: true }).first()
     await deepSeek.waitFor({ timeout: 10_000 })
     await deepSeek.locator('xpath=ancestor::li').getByRole('button', { name: '编辑' }).click()
-    // A folded row names its model as text; its fields exist once it is unfolded.
-    const rows = settings.locator('[data-row-key]')
-    await rows.nth(0).getByText('deepseek-flash', { exact: true }).waitFor({ timeout: 10_000 })
-    await rows.nth(0).getByText('DeepSeek-V4.1-Flash', { exact: true }).waitFor({ timeout: 10_000 })
-    await rows.nth(1).getByText('deepseek-v4-pro', { exact: true }).waitFor({ timeout: 10_000 })
-    expect(await settings.getByRole('textbox', { name: /^(模型 ID|显示名称) / }).count()).toBe(0)
-    expect(await settings.getByRole('button', { name: /删除模型/ }).count()).toBe(2)
-    await settings.getByRole('button', { name: '模型选项 1' }).click()
-    expect(await settings.getByLabel('模型 ID 1').inputValue()).toBe('deepseek-flash')
-    expect(await settings.getByLabel('显示名称 1').inputValue()).toBe('DeepSeek-V4.1-Flash')
-    expect(await settings.getByRole('group', { name: '输入类型 1' }).getByRole('checkbox', { name: '图片' }).isChecked()).toBe(true)
+    // An untouched catalog is empty: the built-in entries are a request-time
+    // fallback, not rows a fresh Settings card pre-populates.
+    await settings.getByText('正在使用内置目录的全部模型；挑选或添加模型后，只提供列表中的模型', { exact: true })
+      .waitFor({ timeout: 10_000 })
+    expect(await settings.locator('[data-row-key]').count()).toBe(0)
+    expect(await settings.getByRole('button', { name: /删除模型/ }).count()).toBe(0)
+    const unsetModels = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)
+    await compareOrRefreshGolden(UNSET_MODELS_EXPECTED, unsetModels, MODE)
+    await settings.getByRole('button', { name: '添加模型', exact: true }).click()
+    const addedRow = settings.locator('[data-row-key]')
+    const addedId = addedRow.getByLabel('模型 ID 1')
+    await addedId.fill('deepseek-flash')
+    await addedRow.getByLabel('显示名称 1').fill('Configured Flash')
+    expect(await settings.getByRole('button', { name: '模型选项 1' }).getAttribute('aria-expanded')).toBe('true')
+    expect(await settings.getByRole('group', { name: '输入类型 1' }).getByRole('checkbox', { name: '图片' }).isChecked()).toBe(false)
     await assertModelInputLayout(page, settings)
-    const defaultModels = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)
-    await compareOrRefreshGolden(DEFAULT_MODELS_EXPECTED, defaultModels, MODE)
-    await settings.getByLabel('显示名称 1').fill('Configured Flash')
-    await settings.getByRole('group', { name: '输入类型 1' }).getByRole('checkbox', { name: '图片' }).uncheck()
     await settings.getByRole('button', { name: '保存', exact: true }).click()
-    await settings.getByLabel('模型 ID 1').waitFor({ state: 'detached', timeout: 15_000 })
+    await addedId.waitFor({ state: 'detached', timeout: 15_000 })
     // The save notice settles the directory refresh before Edit clears it for the next draft.
     await settings.getByText('已保存 DeepSeek API (deepseek-official)。', { exact: true }).waitFor({ timeout: 15_000 })
+    // Only what the user typed is persisted: the row keeps no inherited
+    // capabilities, and the omitted built-in entry no longer resolves as a model.
     const savedDefaults = await readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
-    expect(savedDefaults).toContain('id: deepseek-flash')
-    expect(savedDefaults).toContain('inputModalities:')
-    expect(savedDefaults).toContain('- text')
-    expect(savedDefaults).toContain('systemPromptUpdate: in-history')
+    expect(savedDefaults).toContain('name: Configured Flash')
+    expect(savedDefaults).not.toContain('inputModalities')
+    expect(savedDefaults).not.toContain('systemPromptUpdate')
     await expect(scaffold.ctx.llm.resolveModelInfo('deepseek-official', 'deepseek-flash')).resolves.toMatchObject({
-      name: 'Configured Flash', inputModalities: ['text'], systemPromptUpdate: 'in-history',
+      name: 'Configured Flash', inputModalities: ['text'],
     })
     await expect(scaffold.ctx.llm.resolveModelInfo('deepseek-official', 'deepseek-v4-pro')).resolves.toMatchObject({
-      name: 'DeepSeek-V4-Pro', inputModalities: ['text'],
+      name: 'deepseek-v4-pro', inputModalities: ['text'],
     })
     await deepSeek.locator('xpath=ancestor::li').getByRole('button', { name: '编辑' }).click()
-    for (let index = 0; index < 2; index++) {
-      await settings.getByRole('button', { name: /删除模型/ }).first().click()
-    }
+    await settings.getByRole('button', { name: /删除模型/ }).first().click()
     await settings.getByRole('button', { name: '添加模型', exact: true }).click()
     const model = settings.locator('[data-row-key]')
     const customModelId = model.getByLabel('模型 ID 1')
@@ -315,7 +308,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run DeepSeek credential setup
   it('keeps the fixture inventory closed', async () => {
     await assertFixtureInventory(
       SNAPSHOT_DIR,
-      ['welcome.expected.md', 'sign-in.expected.md', 'missing.expected.md', 'models.expected.md', 'default-models.expected.md', 'empty.expected.md'],
+      ['welcome.expected.md', 'missing.expected.md', 'models.expected.md', 'unset-models.expected.md', 'empty.expected.md'],
     )
   })
 })

@@ -17,8 +17,8 @@ import {
   launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
 import {
-  assertWarningDialogLayout, connectFreshWorkspace, connectFreshWorkspaceZh, dismissSessionPanel, foldControlLayout, newEnglishPage,
-  saveFailureShot, sessionPanelToggle, showSessionPanel, writeComposerDraft,
+  accountLauncher, assertWarningDialogLayout, connectFreshWorkspace, connectFreshWorkspaceZh, dismissSessionPanel, foldControlLayout,
+  newEnglishPage, saveFailureShot, sessionPanelToggle, showSessionPanel, writeComposerDraft,
 } from './support.ts'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./snapshots/agent-team-panel', import.meta.url))
@@ -353,7 +353,7 @@ describe('web e2e: agent teamwork panel', () => {
       await closeModelMenu(page)
       await expect.poll(() => scaffold.ctx.agentTeams.isEnabled(agent)).toBe(enabled)
       await expect.poll(() => input.textContent()).toBe('')
-      await page.getByRole('button', { name: 'Account menu', exact: true }).focus()
+      await accountLauncher(page, 'en').focus()
       await input.click()
       await page.keyboard.insertText('asdas')
       await expect.poll(() => input.textContent()).toBe('asdas')
@@ -668,7 +668,7 @@ describe('web e2e: agent teamwork panel', () => {
       expect(await trigger.evaluate(element => element === document.activeElement)).toBe(true)
       await page.keyboard.press('Enter')
       await panel.waitFor()
-      const outside = page.getByRole('button', { name: 'Account menu', exact: true })
+      const outside = accountLauncher(page, 'en')
       await outside.focus()
       expect(await panel.count()).toBe(1)
       await page.keyboard.press('Escape')

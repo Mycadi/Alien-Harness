@@ -3,8 +3,7 @@ import { cleanup, fireEvent, render, screen, act, within } from '@testing-librar
 import { useMemo, useSyncExternalStore } from 'react'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { AccountDetails, AccountView, SignInAttemptId } from '@deepseek-ai/dsh-deepseek-account/types'
-import type { ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/client'
+import type { AccountDetails, AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { PlatformBridge } from '../src/client/PlatformOverlay.tsx'
 import { createPlatformPages, type PlatformPages } from '../src/client/platform-pages.ts'
 import { AccountPlatformHost } from '../src/client/AccountPlatformHost.tsx'
@@ -20,12 +19,6 @@ import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/cl
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
-/** One resolved theme snapshot per scheme; the slot's theme hook serves these in the application. */
-const themeOf = (colorScheme: 'light' | 'dark'): ThemeSnapshot => ({
-  preference: colorScheme, fontSizes: { text: 14, code: 11, terminal: 13 }, fontFamilies: { text: '', code: '', terminal: '' },
-  active: { id: colorScheme, colorScheme, tokens: {} }, themes: [], revision: 0,
-})
-
 /** The renderer's portal into this test document, as a mounted Slot receives it. */
 const Portal = createDocumentPortal(document)
 
@@ -40,10 +33,9 @@ function operationsOf(state: Omit<AccountView, 'links'>, details?: Partial<Accou
       },
     },
     hasRunningAccountTasks: vi.fn(async () => false),
-    contactUs: vi.fn(), showLogin: vi.fn(), setOnboarding: vi.fn(),
     refreshAccount: vi.fn(() => Promise.resolve()),
     avatarFailed: vi.fn(),
-    start: vi.fn(() => Promise.resolve()), cancel: vi.fn(() => Promise.resolve()), signOut: vi.fn(() => Promise.resolve()),
+    signOut: vi.fn(() => Promise.resolve()),
   }
 }
 
@@ -56,7 +48,6 @@ function mount(state: Omit<AccountView, 'links'>, copy: typeof en | typeof zh = 
   render(<>
     <AccountSection {...globals} {...operations}
       useAccount={selector => selector(operations.hooks.account.getSnapshot())}
-      useTheme={selector => selector(themeOf('light'))}
       close={() => {}} t={key => key in copy ? copy[key as AccountKey] : key} />
     {/* The application renders this from `shell.overlay`; the settings page only requests a page. */}
     {platform !== undefined && pages !== undefined
@@ -100,7 +91,6 @@ async function accountMenu(operations: AccountSectionInjected, snapshot: () => A
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
   return <AccountMenu {...({} as GlobalStandardProps)} {...operations}
     settingsOpen={settingsOpen} useAccount={selector => selector(snapshot())} wide
-    useTheme={selector => selector(themeOf('light'))}
     openOnboarding={() => {}} openSettings={() => {}} t={key => en[key as AccountKey]} />
 }
 
@@ -115,16 +105,6 @@ it.each([en, zh])('renders account cards without inventing profile or balance da
   await expect(`${screen.getByRole('region').textContent}\n`).toMatchFileSnapshot(`./expected/account-${copy === en ? 'en' : 'zh'}.txt`)
 })
 
-it('starts sign-in and disables cancellation during persistence', async () => {
-  const operations = mount({ status: 'signed-out', attempt: null })
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.signIn })) })
-  expect(operations.start).toHaveBeenCalledOnce()
-  cleanup()
-  mount({ status: 'signed-out', attempt: { id: 'attempt' as SignInAttemptId, phase: 'committing' } })
-  expect(screen.getByRole('button', { name: en.cancel }).hasAttribute('disabled')).toBe(true)
-  expect(screen.queryByRole('button', { name: en.signIn })).toBeNull()
-})
-
 it.each([en, zh].flatMap(copy => ([false, true, 'unknown'] as const).map(running => ({ copy, running }))))('confirms sidebar sign-out with task impact $running', async ({ copy, running }) => {
   const signOut = vi.fn(() => Promise.resolve())
   const openSettings = vi.fn()
@@ -134,17 +114,13 @@ it.each([en, zh].flatMap(copy => ([false, true, 'unknown'] as const).map(running
   render(<AccountMenu {...({} as GlobalStandardProps)} {...operations} settingsOpen={false} signOut={signOut}
     hasRunningAccountTasks={async () => { if (running === 'unknown') throw new Error('offline'); return running }}
     useAccount={selector => selector(operations.hooks.account.getSnapshot())}
-    useTheme={selector => selector(themeOf('light'))} wide openOnboarding={() => {}} openSettings={openSettings}
+    wide openOnboarding={() => {}} openSettings={openSettings}
     t={key => key in copy ? copy[key as AccountKey] : key} />)
   fireEvent.click(screen.getByRole('button', { name: copy.menu }))
-  expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual([copy.settings, copy.contactUs, copy.signOut])
+  expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual([copy.settings, copy.signOut])
   await expect(`${screen.getByRole('menu').textContent}\n`).toMatchFileSnapshot(`./expected/menu-${copy === en ? 'en' : 'zh'}.txt`)
   fireEvent.click(screen.getByRole('menuitem', { name: copy.settings }))
   expect(openSettings).toHaveBeenCalledOnce()
-  fireEvent.click(screen.getByRole('button', { name: copy.menu }))
-  fireEvent.click(screen.getByRole('menuitem', { name: copy.contactUs }))
-  expect(operations.contactUs).toHaveBeenCalledOnce()
-  expect(screen.queryByRole('menu')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: copy.menu }))
   await act(async () => { fireEvent.click(screen.getByRole('menuitem', { name: copy.signOut })) })
   expect(signOut).not.toHaveBeenCalled()
@@ -155,13 +131,12 @@ it.each([en, zh].flatMap(copy => ([false, true, 'unknown'] as const).map(running
 })
 
 it.each([en, zh])('updates the Settings menu keycaps and accessible combination from its owner', async (copy) => {
-  const operations = mount({ status: 'signed-out', attempt: null }, copy)
+  const operations = mount({ status: 'credential-stored', attempt: null }, copy)
   cleanup()
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
   const props: AccountMenuProps = {
     ...({} as GlobalStandardProps), ...operations, wide: true, settingsOpen: false,
     useAccount: selector => selector(operations.hooks.account.getSnapshot()),
-    useTheme: selector => selector(themeOf('light')),
     openSettings: vi.fn(() => { expect(document.activeElement).toBe(screen.getByRole('button', { name: copy.menu })) }),
     openOnboarding: vi.fn(),
     t: key => key in copy ? copy[key as AccountKey] : key,
@@ -183,81 +158,44 @@ it.each([en, zh])('updates the Settings menu keycaps and accessible combination 
   expect(props.openSettings).toHaveBeenCalledOnce()
 })
 
-it.each([en, zh])('offers settings, contact and sign-in from the signed-out account menu', async (copy) => {
+it.each([en, zh])('opens Settings directly from the signed-out launcher row', async (copy) => {
   const openSettings = vi.fn()
   const operations = operationsOf({ status: 'signed-out', attempt: null })
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
   render(<AccountMenu {...({} as GlobalStandardProps)} {...operations} settingsOpen={false}
     useAccount={selector => selector(operations.hooks.account.getSnapshot())}
-    useTheme={selector => selector(themeOf('light'))} wide openOnboarding={() => {}} openSettings={openSettings}
+    wide openOnboarding={() => {}} openSettings={openSettings}
     t={key => key in copy ? copy[key as AccountKey] : key} />)
-  const trigger = screen.getByRole('button', { name: copy.menu })
-  expect(trigger.textContent).toBe(copy.more)
+  // Without an account credential the row offers only Settings, so it opens Settings itself.
+  const trigger = screen.getByRole('button', { name: copy.settings })
   expect(trigger.querySelector('svg')).not.toBeNull()
+  expect(screen.queryByRole('menu')).toBeNull()
   fireEvent.click(trigger)
-  expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual([copy.settings, copy.contactUs, copy.signIn])
-  await expect(`${screen.getByRole('menu').textContent}\n`).toMatchFileSnapshot(`./expected/menu-signed-out-${copy === en ? 'en' : 'zh'}.txt`)
-  fireEvent.click(screen.getByRole('menuitem', { name: copy.settings }))
   expect(openSettings).toHaveBeenCalledOnce()
-  fireEvent.click(screen.getByRole('button', { name: copy.menu }))
-  fireEvent.click(screen.getByRole('menuitem', { name: copy.contactUs }))
-  expect(operations.contactUs).toHaveBeenCalledOnce()
+  expect(screen.queryByRole('menu')).toBeNull()
 })
 
 it.each([true, false])('keeps the account inset local through sign-in changes with wide=%s', async (wide) => {
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
-  let operations = operationsOf({ status: 'signed-out', attempt: null })
+  let operations = operationsOf({ status: 'credential-stored', attempt: null })
   const props: AccountMenuProps = {
     ...({} as GlobalStandardProps), ...operations, wide, settingsOpen: false,
     useAccount: selector => selector(operations.hooks.account.getSnapshot()),
-    useTheme: selector => selector(themeOf('light')),
     openSettings: vi.fn(), openOnboarding: vi.fn(), t: key => en[key as AccountKey],
   }
   const view = render(<AccountMenu {...props} />)
   const root = view.container.firstElementChild
   const trigger = screen.getByRole('button', { name: en.menu })
   trigger.focus()
-  expect(root?.getAttribute('data-inset')).toBe('false')
-  operations = operationsOf({ status: 'credential-stored', attempt: null })
-  view.rerender(<AccountMenu {...props} />)
   expect(root?.getAttribute('data-inset')).toBe(String(wide))
-  expect(screen.getByRole('button', { name: en.menu })).toBe(trigger)
-  expect(document.activeElement).toBe(trigger)
   operations = operationsOf({ status: 'signed-out', attempt: null })
   view.rerender(<AccountMenu {...props} />)
   expect(root?.getAttribute('data-inset')).toBe('false')
-})
-
-it('reports a failed start in the login dialog, not as a sidebar alert', async () => {
-  const operations = mount({ status: 'signed-out', attempt: null })
-  cleanup()
-  const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
-  const links = { usageUrl: 'http://localhost:8081/usage', topUpUrl: 'http://localhost:8081/top_up' }
-  let snapshot: AccountSnapshot = { view: { status: 'signed-out', attempt: null, links }, details: undefined, avatar: undefined, failed: false }
-  // The plugin's start publishes the failure through the account snapshot, then rejects.
-  const start = vi.fn((): Promise<void> => {
-    snapshot = { ...snapshot, loginVisible: true, loginFailed: true }
-    return Promise.reject(new Error('account start failed'))
-  })
-  const view = render(<AccountMenu {...({} as GlobalStandardProps)} {...operations} settingsOpen={false}
-    start={start}
-    useAccount={selector => selector(snapshot)} useTheme={selector => selector(themeOf('light'))}
-    wide openOnboarding={() => {}} openSettings={() => {}}
-    t={key => key in en ? en[key as AccountKey] : key} />)
-  fireEvent.click(screen.getByRole('button', { name: en.menu }))
-  await act(async () => { fireEvent.click(screen.getByRole('menuitem', { name: en.signIn })) })
-  expect(start).toHaveBeenCalledOnce()
-  expect(screen.queryByRole('alert')).toBeNull()
-  view.rerender(<AccountMenu {...({} as GlobalStandardProps)} {...operations} settingsOpen={false}
-    start={start}
-    useAccount={selector => selector(snapshot)} useTheme={selector => selector(themeOf('light'))}
-    wide openOnboarding={() => {}} openSettings={() => {}}
-    t={key => key in en ? en[key as AccountKey] : key} />)
-  expect(screen.getByRole('dialog').textContent).toContain(en.failed)
-  expect(screen.queryByRole('alert')).toBeNull()
-  // The dialog is the only place that reports the failure, so its copy appears once.
-  expect(document.body.textContent.split(en.failed)).toHaveLength(2)
-  await expect(`${document.body.textContent}\n`).toMatchFileSnapshot('./expected/login-failed-en.txt')
+  expect(screen.getByRole('button', { name: en.settings })).not.toBe(trigger)
+  operations = operationsOf({ status: 'credential-stored', attempt: null })
+  view.rerender(<AccountMenu {...props} />)
+  expect(root?.getAttribute('data-inset')).toBe(String(wide))
+  expect(screen.getByRole('button', { name: en.menu })).not.toBe(trigger)
 })
 
 it('keeps the confirmation dialog open after a failed sign-out', async () => {
@@ -268,8 +206,7 @@ it('keeps the confirmation dialog open after a failed sign-out', async () => {
   render(<AccountMenu {...({} as GlobalStandardProps)} {...operations} settingsOpen={false}
     signOut={signOut}
     useAccount={selector => selector(operations.hooks.account.getSnapshot())}
-    useTheme={selector => selector(themeOf('light'))} wide
-    openOnboarding={() => {}} openSettings={() => {}} t={key => key in en ? en[key as AccountKey] : key} />)
+    wide openOnboarding={() => {}} openSettings={() => {}} t={key => key in en ? en[key as AccountKey] : key} />)
   fireEvent.click(screen.getByRole('button', { name: en.menu }))
   await act(async () => { fireEvent.click(screen.getByRole('menuitem', { name: en.signOut })) })
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.signOut })) })
@@ -289,17 +226,6 @@ it.each([en, zh])('renders Platform profile and recharge wallet balances', async
   expect(screen.getByText('<$0.01')).toBeTruthy()
   await expect(`${screen.getByRole('region').textContent}\n`).toMatchFileSnapshot(`./expected/details-${copy === en ? 'en' : 'zh'}.txt`)
 })
-
-it.each([en, zh])('shows the signed-out settings prompt without balance or Platform links', async (copy) => {
-  mount({ status: 'signed-out', attempt: null }, copy)
-  expect(screen.getByText(copy.settingsSignedOutTitle)).toBeTruthy()
-  expect(screen.getByText(copy.settingsSignedOutDescription)).toBeTruthy()
-  expect(screen.queryByText(copy.balance)).toBeNull()
-  expect(screen.queryByRole('link')).toBeNull()
-  await expect(`${screen.getByRole('region').textContent}\n`)
-    .toMatchFileSnapshot(`./expected/account-signed-out-${copy === en ? 'en' : 'zh'}.txt`)
-})
-
 
 it('opens usage inside Desktop and returns to the same Account settings', async () => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
@@ -430,8 +356,7 @@ it.each([
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
   render(<AccountMenu {...({} as GlobalStandardProps)} {...operations} settingsOpen={false}
     useAccount={selector => selector(operations.hooks.account.getSnapshot())}
-    useTheme={selector => selector(themeOf('light'))}
-    wide openSettings={() => {}} openOnboarding={() => {}} t={key => en[key as AccountKey]} />)
+    wide openOnboarding={() => {}} openSettings={() => {}} t={key => en[key as AccountKey]} />)
   expect(screen.getByRole('button', { name: en.menu }).textContent).toBe(expected)
 })
 
@@ -443,8 +368,7 @@ it('shows the same shared picture outcome in settings and the sidebar', async ()
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
   render(<AccountMenu {...({} as GlobalStandardProps)} {...operations} settingsOpen={false}
     useAccount={selector => selector(operations.hooks.account.getSnapshot())}
-    useTheme={selector => selector(themeOf('light'))}
-    wide openSettings={() => {}} openOnboarding={() => {}} t={key => en[key as AccountKey]} />)
+    wide openOnboarding={() => {}} openSettings={() => {}} t={key => en[key as AccountKey]} />)
   const images = document.querySelectorAll('img')
   expect(images).toHaveLength(2)
   for (const image of images) expect(image.getAttribute('src')).toBe('https://example.test/avatar.png')
@@ -515,7 +439,7 @@ it.each([en, zh])('shows a localized toast when the account credential expires',
   const element = <AccountMenu {...({} as GlobalStandardProps)} {...operations}
     settingsOpen={false} subscribeSessionExpired={(listener) => { expire = listener; return unsubscribe }}
     useAccount={selector => selector(operations.hooks.account.getSnapshot())}
-    useTheme={selector => selector(themeOf('light'))} wide openOnboarding={() => {}} openSettings={() => {}}
+    wide openOnboarding={() => {}} openSettings={() => {}}
     t={key => key in copy ? copy[key as AccountKey] : key} />
   const view = render(element)
   expect(screen.queryByRole('alert')).toBeNull()
@@ -528,33 +452,6 @@ it.each([en, zh])('shows a localized toast when the account credential expires',
   expect(unsubscribe).toHaveBeenCalledOnce()
   render(element)
   expect(screen.queryByRole('alert')).toBeNull()
-})
-
-it.each(['initializing', 'waiting-browser', 'exchanging'] as const)('shows %s and lets the user cancel the active attempt', async (phase) => {
-  const operations = mount({ status: 'signed-out', attempt: { id: 'attempt' as SignInAttemptId, phase, authorizeUrl: 'https://example.test/authorize' } })
-  expect(screen.getByRole('link', { name: en.open }).getAttribute('href')).toBe('https://example.test/authorize?theme=light')
-  expect(screen.getByRole('status').textContent).toBe(phase === 'initializing' ? en.initializing : phase === 'waiting-browser' ? en.waiting : en.completing)
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.cancel })) })
-  expect(operations.cancel).toHaveBeenCalledExactlyOnceWith('attempt')
-})
-
-it('opens the authorization link with the active application palette and follows later switches', () => {
-  const authorizeUrl = 'https://platform.deepseek.com/dsh/authorize?state=example'
-  const operations = operationsOf({ status: 'signed-out', attempt: { id: 'attempt' as SignInAttemptId, phase: 'waiting-browser', authorizeUrl } })
-  const element = (theme: ThemeSnapshot) => <AccountSection {...({} as GlobalStandardProps)} {...operations}
-    useAccount={selector => selector(operations.hooks.account.getSnapshot())}
-    useTheme={selector => selector(theme)} close={() => {}} t={key => key in en ? en[key as AccountKey] : key} />
-  const view = render(element(themeOf('dark')))
-  expect(screen.getByRole('link', { name: en.open }).getAttribute('href'))
-    .toBe('https://platform.deepseek.com/dsh/authorize?state=example&theme=dark')
-  view.rerender(element(themeOf('light')))
-  expect(screen.getByRole('link', { name: en.open }).getAttribute('href'))
-    .toBe('https://platform.deepseek.com/dsh/authorize?state=example&theme=light')
-})
-
-it.each(['failed', 'expired'] as const)('allows a new sign-in after the attempt is %s', (phase) => {
-  mount({ status: 'signed-out', attempt: { id: 'attempt' as SignInAttemptId, phase } })
-  expect(screen.getByRole('button', { name: en.signIn }).hasAttribute('disabled')).toBe(false)
 })
 
 it('shows unavailable details and keeps external Platform links usable in a browser', () => {
@@ -586,50 +483,18 @@ it('opens the embedded Platform page from a failed balance row on Desktop', asyn
   expect(screen.queryByRole('button', { name: en.backToHarness })).toBeNull()
 })
 
-it('reports a rejected settings login and disables login while initial state is unavailable', async () => {
-  const operations = mount({ status: 'signed-out', attempt: null })
-  cleanup()
-  let snapshot: AccountSnapshot = { view: undefined, details: undefined, avatar: undefined, failed: true }
-  const props = { ...({} as GlobalStandardProps), ...operations,
-    start: vi.fn(async () => { throw new Error('unavailable') }),
-    useAccount: <T,>(select: (value: AccountSnapshot) => T) => select(snapshot),
-    useTheme: <T,>(select: (value: ThemeSnapshot) => T) => select(themeOf('light')), close: () => {},
-    t: (key: string) => en[key as AccountKey],
-  }
-  const view = render(<AccountSection {...props} />)
-  expect(screen.getByRole('button', { name: en.signIn }).hasAttribute('disabled')).toBe(true)
-  expect(screen.getByRole('status').textContent).toBe(en.failed)
-  snapshot = operations.hooks.account.getSnapshot()
-  view.rerender(<AccountSection {...props} />)
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.signIn })) })
-  expect(screen.getByRole('status').textContent).toBe(en.failed)
-})
-
-it('dismisses a collapsed menu and hands its login dialog to the API-key onboarding step', async () => {
+it('dismisses a collapsed menu with Escape', async () => {
   const operations = mount({ status: 'credential-stored', attempt: null }, en, { profile: { status: 'failed' } })
   cleanup()
   const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
-  const openOnboarding = vi.fn()
-  let snapshot = operations.hooks.account.getSnapshot()
-  const props = { ...({} as GlobalStandardProps), ...operations, wide: false, settingsOpen: false,
-    openSettings: vi.fn(), openOnboarding,
-    useAccount: <T,>(select: (value: AccountSnapshot) => T) => select(snapshot),
-    useTheme: <T,>(select: (value: ThemeSnapshot) => T) => select(themeOf('light')),
-    t: (key: string) => en[key as AccountKey] }
-  const view = render(<AccountMenu {...props} />)
+  render(<AccountMenu {...({} as GlobalStandardProps)} {...operations} wide={false} settingsOpen={false}
+    openSettings={vi.fn()} openOnboarding={() => {}}
+    useAccount={selector => selector(operations.hooks.account.getSnapshot())}
+    t={key => en[key as AccountKey]} />)
   expect(screen.getByRole('button', { name: en.menu }).textContent).toBe('')
   fireEvent.click(screen.getByRole('button', { name: en.menu }))
   fireEvent.keyDown(document, { key: 'Escape' })
   expect(screen.queryByRole('menu')).toBeNull()
-  snapshot = { ...snapshot, view: { ...snapshot.view!, status: 'signed-out' }, loginVisible: true }
-  view.rerender(<AccountMenu {...props} />)
-  fireEvent.click(screen.getByRole('button', { name: en.close }))
-  expect(operations.showLogin).toHaveBeenLastCalledWith(false)
-  fireEvent.click(screen.getByRole('button', { name: en.addApiKey }))
-  expect(openOnboarding).toHaveBeenCalledExactlyOnceWith('deepseek-official')
-  snapshot = { ...snapshot, onboarding: true }
-  view.rerender(<AccountMenu {...props} />)
-  expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 it('reads once per Settings entry, whatever section the entry opens', async () => {
@@ -703,7 +568,7 @@ it.each([en, zh])('shows live model sign-in guidance without replaying it after 
   const element = <AccountMenu {...({} as GlobalStandardProps)} {...operations}
     settingsOpen={false}
     useAccount={selector => selector(operations.hooks.account.getSnapshot())}
-    useTheme={selector => selector(themeOf('light'))} wide openOnboarding={() => {}} openSettings={() => {}}
+    wide openOnboarding={() => {}} openSettings={() => {}}
     t={key => key in copy ? copy[key as AccountKey] : key} />
   const view = render(element)
   expect(screen.queryByRole('alert')).toBeNull()
@@ -721,10 +586,10 @@ it.each([en, zh])('shows live model sign-in guidance without replaying it after 
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
-it.each(['desktopOnboardingVisible', 'onboarding'] as const)('hides the notification slot until %s ends', async (field) => {
+it('hides the notification slot until desktop onboarding ends', async () => {
   const { AccountNotices } = await import('../src/client/AccountNotices.tsx')
   const operations = operationsOf({ status: 'credential-stored', attempt: null })
-  let snapshot: AccountSnapshot = { ...operations.hooks.account.getSnapshot(), [field]: true }
+  let snapshot: AccountSnapshot = { ...operations.hooks.account.getSnapshot(), desktopOnboardingVisible: true }
   let active: boolean | undefined
   let openAccount: (() => void) | undefined
   const openSettings = vi.fn()
@@ -737,11 +602,10 @@ it.each(['desktopOnboardingVisible', 'onboarding'] as const)('hides the notifica
     return null
   }
   const notices = () => <AccountNotices renderSlot={renderSlot} {...({} as GlobalStandardProps)} {...operations}
-    useAccount={selector => selector(snapshot)}
-    useTheme={selector => selector(themeOf('light'))} openSettings={openSettings} />
+    useAccount={selector => selector(snapshot)} openSettings={openSettings} />
   const view = render(notices())
   expect(active).toBe(false)
-  snapshot = { ...snapshot, [field]: false }
+  snapshot = { ...snapshot, desktopOnboardingVisible: false }
   view.rerender(notices())
   expect(active).toBe(true)
   openAccount?.()
@@ -758,7 +622,6 @@ it('keeps the notification slot inactive while signed out', async () => {
     return null
   }
   render(<AccountNotices renderSlot={renderSlot} {...({} as GlobalStandardProps)} {...operations}
-    useAccount={selector => selector(operations.hooks.account.getSnapshot())}
-    useTheme={selector => selector(themeOf('light'))} openSettings={() => {}} />)
+    useAccount={selector => selector(operations.hooks.account.getSnapshot())} openSettings={() => {}} />)
   expect(owners.at(-1)?.active).toBe(false)
 })

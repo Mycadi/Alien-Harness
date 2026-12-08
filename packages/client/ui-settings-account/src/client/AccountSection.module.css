@@ -78,8 +78,7 @@
   border-top: 0.5px solid var(--dsw-alias-border-l2);
 }
 
-.links,
-.actions {
+.links {
   display: flex;
   justify-content: flex-end;
   align-items: center;
@@ -151,53 +150,6 @@
   .primary:hover {
     background: var(--dsw-alias-button-primary-hover);
   }
-}
-
-.signedOut {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: calc(100% + 16px);
-  margin-bottom: -16px;
-  padding-bottom: 8px;
-  box-sizing: border-box;
-  color: var(--dsw-alias-label-primary);
-}
-
-.signedOutContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 60px;
-  padding: 12px 0;
-  gap: 20px;
-}
-
-.signedOutCopy {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-  text-align: center;
-}
-
-.signedOutTitle {
-  font-size: 14px;
-  line-height: 22px;
-}
-
-.signedOutDescription {
-  color: var(--dsw-alias-label-tertiary);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.signInButton {
-  min-width: 72px;
-  font-weight: 500;
 }
 
 .amount {

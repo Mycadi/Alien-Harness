@@ -4,7 +4,11 @@ import type { DeepSeekCatalogModel } from './types.ts'
 /** Context window of both official models, as the official `/models` listing declares it. */
 const OFFICIAL_CONTEXT_WINDOW = 1_048_576
 
-/** Advisory official model entries; deployments may replace the catalog. */
+/**
+ * Advisory official model entries used when `models` is unset: deployments may
+ * replace the catalog, Settings starts empty, and an unset setting resolves to
+ * this catalog at request time.
+ */
 export const DEFAULT_MODELS: DeepSeekCatalogModel[] = [
   {
     id: 'deepseek-flash',

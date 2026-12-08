@@ -10,21 +10,7 @@
 .avatar { display: flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
   corner-shape: round; background: var(--dsw-alias-bg-skeleton); color: var(--dsw-alias-label-tertiary); }
 .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Signed-out launcher: a 32px More row carrying the 14px ellipsis. */
+/* Signed-out launcher keycaps trail the label, as they do in the sidebar's own rows. */
+.shortcut { display: flex; flex: none; align-items: center; margin-inline-start: auto; }
+/* Signed-out launcher: a 32px Settings row carrying the 14px gear. */
 .trigger[data-signed-out='true']:not([data-collapsed='true']) { height: 32px; padding: 6px calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset)); line-height: 20px; }
-
-/* Signed-out menu card and rows; listClassName reaches the portaled card. */
-.signedOutMenu[role='menu'] {
-  min-width: 124px;
-  max-width: 280px;
-  padding: 4px;
-}
-
-.signedOutMenu [role='menuitem'] {
-  min-height: 40px;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: var(--dsw-radius-md);
-  font-size: 14px;
-  line-height: 22px;
-}

@@ -62,10 +62,8 @@ function sectionOperations(account: AccountSnapshot, pages: PlatformPages): Acco
     openPlatformPage: pages.open,
     refreshAccount: async () => {},
     avatarFailed: () => {},
-
     hasRunningAccountTasks: async () => false,
-    contactUs: () => {}, showLogin: () => {}, setOnboarding: () => {},
-    start: async () => {}, cancel: async () => {}, signOut: async () => {},
+    signOut: async () => {},
   }
 }
 

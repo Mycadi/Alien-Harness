@@ -3,7 +3,7 @@
  * billed, which languages are read, and where the service is documented.
  */
 import { useEffect, useId, useState } from 'react'
-import { Button, IconWarningOutlineRegular, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconWarningOutlineRegular, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ReadAloudStatus } from '@deepseek-ai/dsh-read-aloud/types'
@@ -17,11 +17,7 @@ export interface ReadAloudSettingsInjected {
   hooks: {
     readAloudStatus: HostObservable<ReadAloudStatus>
     reader: HostObservable<ReaderState>
-    /** Whether the account sign-in service is present; the sign-in action is offered only while it is. */
-    accountSignIn: HostObservable<boolean>
   }
-  /** Open the DeepSeek account sign-in. */
-  signIn: () => void
   /**
    * Save the voice that later readings use.
    * @param voice - one of the voices the status lists.
@@ -59,12 +55,11 @@ const HOLD_MS = 6000
  * the billing and language notes with the guide link.
  */
 export function ReadAloudSettings(props: ReadAloudSettingsProps) {
-  const { useReadAloudStatus, useReader, useAccountSignIn, signIn, configure, toggleSample, stopSample, dismissSampleNotice, t } = props
+  const { useReadAloudStatus, useReader, configure, toggleSample, stopSample, dismissSampleNotice, t } = props
   const state = useReadAloudStatus(status => status.state)
   const synthesis = useReadAloudStatus(status => status.synthesis)
   const phase = useReader(reader => reader.sample?.phase)
   const notice = useReader(reader => reader.sampleNotice)
-  const canSignIn = useAccountSignIn(present => present)
   const [saving, setSaving] = useState(false)
   const [unsaved, setUnsaved] = useState(false)
   const field = useId()
@@ -85,10 +80,7 @@ export function ReadAloudSettings(props: ReadAloudSettingsProps) {
   return (
     <div className={css.settings}>
       {state === 'sign-in-required' && (
-        <p className={css.status} role="status">
-          <span>{t('settings.signInRequired')}</span>
-          {canSignIn && <Button size="sm" onClick={signIn}>{t('settings.signIn')}</Button>}
-        </p>
+        <p className={css.status} role="status">{t('settings.signInRequired')}</p>
       )}
       {state === 'unavailable' && <p className={css.status} role="status">{t('settings.unavailable')}</p>}
       {synthesis !== undefined && (

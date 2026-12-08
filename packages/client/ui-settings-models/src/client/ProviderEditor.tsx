@@ -417,6 +417,10 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     const pinned = schema.getPath(namespace.base, [...settingsPath, 'models'])
     return pinned ?? schema.nodeAtPath(root, [...settingsPath, 'models'])?.meta.default
   }
+  // Nothing pinned beneath the user layer leaves an unset DeepSeek catalog
+  // resolving to the adapter's built-in entries rather than to none.
+  const modelsUnsetBuiltIn = schema.getPath(namespace.base, [...settingsPath, 'models']) === undefined
+    && schema.nodeAtPath(root, [...settingsPath, 'models'])?.meta.default === undefined
 
   /**
    * The curated fields of one known adapter family. The family arrives
@@ -542,6 +546,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                 ? (
                   <DeepSeekModelsEditor
                     {...catalogProps}
+                    unsetBuiltIn={!modelsOverridden && modelsUnsetBuiltIn}
                     defaultContextWindow={typeof defaultContextWindow === 'number'
                       ? defaultContextWindow
                       : undefined}

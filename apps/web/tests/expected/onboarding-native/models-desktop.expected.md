@@ -18,12 +18,7 @@
       - paragraph: 未检测到环境变量。请填写 API 密钥，或设置环境变量 DEEPSEEK_API_KEY。
       - region "模型":
         - button "模型" [expanded]
-        - text: deepseek-flash DeepSeek-V4.1-Flash
-        - button "模型选项 1"
-        - button "删除模型 1"
-        - text: deepseek-v4-pro DeepSeek-V4-Pro
-        - button "模型选项 2"
-        - button "删除模型 2"
+        - paragraph: 正在使用内置目录的全部模型；挑选或添加模型后，只提供列表中的模型
         - button "添加模型"
       - region "高级设置":
         - button "高级设置"

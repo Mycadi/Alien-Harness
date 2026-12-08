@@ -30,8 +30,6 @@ export interface VoiceInputActions {
   prepare: (providerId: SpeechProviderId, options?: SpeechPreparationOptions) => Promise<void>
   cancelPreparation: (providerId: SpeechProviderId) => Promise<void>
   configure: (patch: SpeechSelectionPatch) => Promise<void>
-  /** Open account sign-in from the current click; does nothing while the account UI offers no entry. */
-  signIn: () => void
 }
 
 /** Entry-injected Host readiness and microphone operations. */
@@ -41,8 +39,6 @@ export interface VoiceInputInjected extends VoiceInputActions {
     microphoneDevice: HostObservable<MicrophoneDevice>
     /** Whether the Plugins page navigation service is present; the setup dialog offers the details only while it is. */
     pluginNavigation: HostObservable<boolean>
-    /** Whether the account UI offers sign-in; sign-in actions appear only while it does. */
-    accountSignIn: HostObservable<boolean>
   }
 }
 
@@ -52,7 +48,7 @@ export type VoiceInputProps = Pick<PropsRuntime<'conversation.input.activity'>, 
 
 type Phase = 'idle' | 'requesting' | 'recording' | 'transcribing' | 'feedback'
 /** Recovery offered beside a classified failure; switching to local recognition names its target. */
-type FeedbackAction = { readonly kind: 'sign-in' } | { readonly kind: 'use-local'; readonly provider: SpeechProviderView }
+type FeedbackAction = { readonly kind: 'use-local'; readonly provider: SpeechProviderView }
 interface ActiveRecording {
   readonly capture: Recording
   readonly abort: AbortController
@@ -74,10 +70,9 @@ async function disposeRecording(capture: Recording): Promise<void> {
 
 /** Render a compact microphone or an expanded capture, transcription, or retry row. */
 export function VoiceInput({ sessionId, inputActions, locked, onActiveChange, createRecording, transcribe, openSettings,
-  configure, signIn, useSpeechReadiness, usePluginNavigation, useAccountSignIn, t }: VoiceInputProps) {
+  configure, useSpeechReadiness, usePluginNavigation, t }: VoiceInputProps) {
   const readiness = useSpeechReadiness(value => value), catalog = readiness.catalog
   const navigable = usePluginNavigation(present => present)
-  const signInPresent = useAccountSignIn(present => present)
   const provider = selectedProvider(catalog), local = localProvider(catalog)
   // A provider switch blocks recording until the catalog shows the new selection, so no recording reaches the old one.
   const [switching, setSwitching] = useState<SpeechProviderId>()
@@ -139,9 +134,8 @@ export function VoiceInput({ sessionId, inputActions, locked, onActiveChange, cr
       if (!result.ok) {
         const code = result.error.code === 'speech/transcription-failed' ? result.error.details.code : undefined
         if (code === undefined) { feedback(t('failed', { message: result.error.message })); return }
-        feedback(t(`failure.${code}`), code === 'sign-in-required' && signInPresent ? { kind: 'sign-in' }
-          : (code === 'service-unavailable' || code === 'quota-exceeded') && local !== undefined
-            ? { kind: 'use-local', provider: local } : undefined)
+        feedback(t(`failure.${code}`), (code === 'service-unavailable' || code === 'quota-exceeded') && local !== undefined
+          ? { kind: 'use-local', provider: local } : undefined)
         return
       }
       if (result.value.text === '') { feedback(t('empty')); return }
@@ -183,7 +177,6 @@ export function VoiceInput({ sessionId, inputActions, locked, onActiveChange, cr
       if (target.preparation.phase === 'unprepared' && navigable) openSettings()
     }, (failure: unknown) => { setSwitching(undefined); feedback(failureText(failure, t)) })
   }
-  const requestSignIn = (): void => { setSetupOpen(false); setAction(undefined); setPhase('idle'); signIn() }
   if (!expanded) return <>
     <Tooltip label={t(cloud ? 'dictateCloud' : 'dictate')} disabled={!usable} side="top" portal>
       <span className={css.triggerAnchor}><Button className={css.trigger} size="sm" disabled={locked}
@@ -194,7 +187,7 @@ export function VoiceInput({ sessionId, inputActions, locked, onActiveChange, cr
     <VoiceSetupDialog open={setupOpen && guidance !== null} kind={guidance ?? 'unavailable'}
       onDismiss={() => { setSetupOpen(false) }}
       onOpenDetails={navigable ? () => { setSetupOpen(false); openSettings() } : undefined}
-      onSignIn={signInPresent ? requestSignIn : undefined} onUseLocal={local === undefined ? undefined : () => { useLocal(local) }} t={t} />
+      onUseLocal={local === undefined ? undefined : () => { useLocal(local) }} t={t} />
   </>
   return <div className={css.captureRow} data-voice-activity={phase}>
     <Button type="button" className={css.roundButton} size="sm" aria-label={t(pending ? 'discard' : 'cancel')}
@@ -207,8 +200,8 @@ export function VoiceInput({ sessionId, inputActions, locked, onActiveChange, cr
     {phase === 'recording' && <Button type="button" className={css.roundButton} size="sm" aria-label={t('stop')}
       onClick={() => { void finish() }}><IconStopFillRegular size={14} /></Button>}
     {phase === 'feedback' && action !== undefined && <Button className={css.inlineAction} size="sm" type="button"
-      onClick={action.kind === 'sign-in' ? requestSignIn : () => { useLocal(action.provider) }}>
-      {t(action.kind === 'sign-in' ? 'signIn' : 'useLocal')}</Button>}
+      onClick={() => { useLocal(action.provider) }}>
+      {t('useLocal')}</Button>}
     {phase === 'feedback' && (pending
       ? <Button className={css.inlineAction} size="sm" type="button" onClick={() => {
         if (inputActions.insertText(pending, inputActions.captureInsertion())) { setPending(''); setPhase('idle') }

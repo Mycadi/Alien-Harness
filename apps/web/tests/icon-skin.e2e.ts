@@ -47,14 +47,10 @@ it.each(['light', 'dark'] as const)('renders a 16px permission trigger and 14px 
   expect(horizontalCoverage / 2).toBeCloseTo(1, 2)
 
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Account menu', exact: true }).click()
-  const accountMenu = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Settings', exact: true }) })
-  const accountIcons = accountMenu.getByRole('menuitem').locator('svg')
-  await expect.poll(() => accountIcons.count()).toBe(3)
-  for (const accountIcon of await accountIcons.all()) {
-    const accountBox = await accountIcon.boundingBox()
-    expect(accountBox && [accountBox.width, accountBox.height]).toEqual([14, 14])
-  }
+  // Without a stored account credential the launcher is itself a 14px Settings button with no menu.
+  const launcher = page.getByRole('button', { name: 'Settings', exact: true })
+  const launcherGlyph = await launcher.locator('svg').first().boundingBox()
+  expect(launcherGlyph && [launcherGlyph.width, launcherGlyph.height]).toEqual([14, 14])
 })
 
 it('renders product icons from the sprite and swaps in a theme plugin replacement', async () => {

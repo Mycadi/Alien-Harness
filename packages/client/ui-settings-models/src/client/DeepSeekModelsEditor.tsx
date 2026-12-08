@@ -138,6 +138,8 @@ export interface DeepSeekModelsEditorProps {
   models: readonly DeepSeekModelDraft[]
   /** Whether the user layer currently owns the whole array. */
   overridden: boolean
+  /** Whether an unset catalog resolves to the adapter's built-in entries. */
+  unsetBuiltIn: boolean
   /** Fallback context capacity used when a row omits its exact value. */
   defaultContextWindow: number | undefined
   /** Fallback output cap used when a row omits its exact value. */
@@ -234,7 +236,9 @@ export function DeepSeekModelsEditor(props: DeepSeekModelsEditorProps): ReactNod
         : undefined}
     >
       <AnimatedRows className={styles['modelList'] as string} rowKeys={rowState.rows.map(row => String(row.key))} ready resetKey="">
-        {props.models.length === 0 ? <p className={styles['modelEmpty']}>{props.t('modelsEmpty')}</p> : null}
+        {props.models.length === 0
+          ? <p className={styles['modelEmpty']}>{props.t(props.unsetBuiltIn ? 'modelsInherited' : 'modelsEmpty')}</p>
+          : null}
         {rowState.rows.map(({ model, key, expanded, order, marked }, index) => (
           <ModelRow
             key={key}

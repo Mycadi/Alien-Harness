@@ -789,14 +789,6 @@ export interface Config extends ContactConfig {
   developerTools: Volatile<boolean>
 }
 
-/** Questionnaire destination shared by Host and Client. */
-export interface ContactConfig {
-  /** HTTPS questionnaire URL; override for a test form. */
-  contactFormUrl: string
-  /** Questionnaire source option; empty until Harness is supported by the form. */
-  contactSource: string
-}
-
 /** Persisted steps; a native top-up page leaves the durable step at credit. */
 export type OnboardingStep = 'welcome' | 'credit' | 'purpose' | 'process' | 'done'
 

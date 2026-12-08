@@ -55,7 +55,7 @@ describe('guidance', () => {
   })
 })
 
-function composer(initial: SpeechCatalog, options: { signIn?: boolean; navigable?: boolean } = {}) {
+function composer(initial: SpeechCatalog, options: { navigable?: boolean } = {}) {
   const capture = Object.assign(new Recording(() => {}), { start: vi.fn<Recording['start']>(async () => {}), stop: vi.fn(async () => new Uint8Array(48)),
     amplitude: () => 0, dispose: vi.fn(async () => {}) })
   const inputActions = { notify: vi.fn(), insertQuote: () => false, captureInsertion: vi.fn(() => ({ start: 0, end: 0, draftRev: 1 })),
@@ -68,8 +68,7 @@ function composer(initial: SpeechCatalog, options: { signIn?: boolean; navigable
     openSettings: vi.fn(), prepare: vi.fn(async () => {}), cancelPreparation: vi.fn(async () => {}), configure: vi.fn(async () => {}),
     selectMicrophone: vi.fn(), useMicrophoneDevice: bindSnapshotSelector(createSnapshotStore({ id: '', label: '' })),
     useSpeechReadiness: bindSnapshotSelector(readiness), createRecording: () => capture,
-    usePluginNavigation: bindSnapshotSelector(createSnapshotStore(options.navigable ?? true)),
-    useAccountSignIn: bindSnapshotSelector(createSnapshotStore(options.signIn ?? true)), signIn: vi.fn(), t }
+    usePluginNavigation: bindSnapshotSelector(createSnapshotStore(options.navigable ?? true)), t }
   render(<VoiceInput {...props} />)
   return { props, settle, transcribe, inputActions, readiness }
 }
@@ -107,20 +106,11 @@ describe('composer', () => {
       code === undefined ? { reason: 'HTTP 503' } : { reason: 'HTTP 503', code }) }) })
   }
 
-  it('localizes classified failures and offers sign-in after an expired account', async () => {
+  it('localizes an expired account failure without a recovery action and keeps unclassified messages', async () => {
     const b = composer(catalog({ cloud: { phase: 'ready' } }))
     await fail(b, 'sign-in-required')
     expect(await screen.findByText(zh['failure.sign-in-required'])).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: zh.signIn }))
-    expect(b.props.signIn).toHaveBeenCalledOnce()
-    expect(screen.queryByText(zh['failure.sign-in-required'])).toBeNull()
-  })
-
-  it('omits sign-in recovery while the account UI offers no entry and keeps unclassified messages', async () => {
-    const b = composer(catalog({ cloud: { phase: 'ready' } }), { signIn: false })
-    await fail(b, 'sign-in-required')
-    expect(await screen.findByText(zh['failure.sign-in-required'])).toBeTruthy()
-    expect(screen.queryByRole('button', { name: zh.signIn })).toBeNull()
+    expect(screen.queryByRole('button', { name: zh.useLocal })).toBeNull()
     cleanup()
     const plain = composer(catalog({ cloud: { phase: 'ready' } }))
     await fail(plain, undefined)
@@ -131,7 +121,6 @@ describe('composer', () => {
     const b = composer(catalog({ cloud: { phase: 'ready' }, local: { phase: 'ready' } }))
     await fail(b, 'api-key-invalid')
     expect(await screen.findByText(zh['failure.api-key-invalid'])).toBeTruthy()
-    expect(screen.queryByRole('button', { name: zh.signIn })).toBeNull()
     expect(screen.queryByRole('button', { name: zh.useLocal })).toBeNull()
   })
 
@@ -188,40 +177,29 @@ describe('composer', () => {
     expect(b.props.openSettings).not.toHaveBeenCalled()
   })
 
-  it('asks a signed-out user of explicit cloud recognition to sign in before recording', () => {
+  it('names the credential an explicit cloud selection needs and offers local recognition instead', () => {
     const b = composer(catalog({ cloud: signedOut, local: { phase: 'ready' }, mode: 'explicit' }))
     fireEvent.click(screen.getByRole('button', { name: zh['setupPrompt.trigger'] }))
     const dialog = screen.getByRole('dialog', { name: zh['signInPrompt.title'] })
     expect(within(dialog).getByText(zh['signInPrompt.body'])).toBeTruthy()
     expect(within(dialog).getByRole('button', { name: zh.useLocal })).toBeTruthy()
-    fireEvent.click(within(dialog).getByRole('button', { name: zh.signIn }))
-    expect(b.props.signIn).toHaveBeenCalledOnce()
-    expect(screen.queryByRole('dialog')).toBeNull()
     expect(b.transcribe).not.toHaveBeenCalled()
   })
 
-  it('omits the sign-in button without a sign-in entry and offers both paths for automatic selection', () => {
-    composer(catalog({ cloud: signedOut, mode: 'explicit' }), { signIn: false })
-    fireEvent.click(screen.getByRole('button', { name: zh['setupPrompt.trigger'] }))
-    let dialog = screen.getByRole('dialog', { name: zh['signInPrompt.title'] })
-    expect(within(dialog).getByText(zh['signInPrompt.body'])).toBeTruthy()
-    expect(within(dialog).queryByRole('button', { name: zh.signIn })).toBeNull()
-    fireEvent.click(within(dialog).getByRole('button', { name: zh['setupPrompt.later'] }))
-    cleanup()
+  it('offers the local download for automatic selection that fell back to an unprepared model', () => {
     const b = composer(catalog({ cloud: signedOut, local: { phase: 'unprepared' }, selected: LOCAL }))
     fireEvent.click(screen.getByRole('button', { name: zh['setupPrompt.trigger'] }))
-    dialog = screen.getByRole('dialog', { name: zh['choicePrompt.title'] })
+    const dialog = screen.getByRole('dialog', { name: zh['choicePrompt.title'] })
     fireEvent.click(within(dialog).getByRole('button', { name: zh['choicePrompt.download'] }))
     expect(b.props.openSettings).toHaveBeenCalledOnce()
   })
 })
 
-function preferences(initial: SpeechCatalog, signIn = true) {
+function preferences(initial: SpeechCatalog) {
   const store = createSnapshotStore<SpeechReadiness>({ connected: true, error: null, catalog: initial })
   const props = { useSpeechReadiness: bindSnapshotSelector(store), configure: vi.fn(async () => {}), t,
     useMicrophoneDevice: bindSnapshotSelector(createSnapshotStore({ id: '', label: '' })), selectMicrophone: vi.fn(),
-    createRecording: () => new Recording(() => {}), prepare: vi.fn(async () => {}), cancelPreparation: vi.fn(async () => {}),
-    useAccountSignIn: bindSnapshotSelector(createSnapshotStore(signIn)), signIn: vi.fn() }
+    createRecording: () => new Recording(() => {}), prepare: vi.fn(async () => {}), cancelPreparation: vi.fn(async () => {}) }
   render(<VoicePreparation {...props} />)
   return { props, store }
 }
@@ -243,8 +221,6 @@ describe('preferences', () => {
     // Automatic lists cloud before local regardless of which one is in use.
     expect(cardIds()).toEqual([CLOUD, LOCAL])
     expect(screen.getByText(zh['unavailable.sign-in-required'])).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: zh.signIn }))
-    expect(b.props.signIn).toHaveBeenCalledOnce()
     fireEvent.change(service, { target: { value: CLOUD } })
     await waitFor(() => { expect(b.props.configure).toHaveBeenCalledWith({ providerId: CLOUD }) })
     fireEvent.change(service, { target: { value: 'auto' } })
@@ -274,21 +250,16 @@ describe('preferences', () => {
     expect(screen.getByText(zh.cloudBilling)).toBeTruthy()
     expect(cardIds()).toEqual([CLOUD])
   })
-
-  it('hides sign-in without an account entry', () => {
-    preferences(catalog({ cloud: signedOut, mode: 'explicit' }), false)
-    expect(screen.queryByRole('button', { name: zh.signIn })).toBeNull()
-  })
 })
 
 describe('activation prompt', () => {
   function prompt(initial: SpeechCatalog) {
-    const onDismiss = vi.fn(), onOpenDetails = vi.fn(), signIn = vi.fn()
-    const props = { packageName: 'voice-bundle', t, onDismiss, onOpenDetails, signIn,
-      useSpeechReadiness: bindSnapshotSelector(createSnapshotStore<SpeechReadiness>({ connected: true, error: null, catalog: initial })),
-      useAccountSignIn: bindSnapshotSelector(createSnapshotStore(true)) } as VoiceSetupPromptProps
+    const onDismiss = vi.fn(), onOpenDetails = vi.fn()
+    const readiness = createSnapshotStore<SpeechReadiness>({ connected: true, error: null, catalog: initial })
+    const props = { packageName: 'voice-bundle', t, onDismiss, onOpenDetails,
+      useSpeechReadiness: bindSnapshotSelector(readiness) } as VoiceSetupPromptProps
     render(<VoiceSetupPrompt {...props} />)
-    return { onDismiss, onOpenDetails, signIn }
+    return { onDismiss, onOpenDetails }
   }
 
   it('enables a signed-in cloud selection without a prompt', () => {
@@ -297,13 +268,12 @@ describe('activation prompt', () => {
     expect(b.onDismiss).toHaveBeenCalled()
   })
 
-  it('makes signing in the primary choice when automatic selection falls back to an unprepared model', () => {
+  it('makes the local download the primary choice when automatic selection falls back to an unprepared model', () => {
     const b = prompt(catalog({ cloud: signedOut, local: { phase: 'unprepared' }, selected: LOCAL }))
     const dialog = screen.getByRole('dialog', { name: zh['choicePrompt.title'] })
-    const primary = within(dialog).getByRole('button', { name: zh.signIn })
+    const primary = within(dialog).getByRole('button', { name: zh['choicePrompt.download'] })
     expect(primary.hasAttribute('data-modal-autofocus')).toBe(true)
     fireEvent.click(primary)
-    expect(b.onDismiss).toHaveBeenCalled()
-    expect(b.signIn).toHaveBeenCalledOnce()
+    expect(b.onOpenDetails).toHaveBeenCalledOnce()
   })
 })

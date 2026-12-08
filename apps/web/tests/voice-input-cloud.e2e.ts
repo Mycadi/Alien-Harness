@@ -1,9 +1,9 @@
 // Real-composition acceptance for cloud dictation. The scaffold boots the shipped Web Loader tree with the voice
-// bundle; one loopback double plays the DeepSeek Platform for sign-in and the account deployment's `/v1/tools/asr`,
-// so the real account service, DeepSeek authentication, speech service, cloud recognizer, Remote and browser UI run
-// end to end.
+// bundle; one loopback double plays the DeepSeek Platform and the account deployment's `/v1/tools/asr`, so the real
+// account service, DeepSeek authentication, speech service, cloud recognizer, Remote and browser UI run end to end.
+// This fork offers no account sign-in entry, so the scenario seeds the stored grant instead of driving one.
 import { createServer, type Server } from 'node:http'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,11 +14,9 @@ import { connectFreshWorkspace, saveFailureShot } from './support.ts'
 
 const OVERLAY_TEMPLATE = fileURLToPath(new URL('./fixtures/voice-input-cloud/cordis.patch.yml', import.meta.url))
 const BUNDLE = fileURLToPath(new URL('../../../packages/experimental/voice-input-bundle', import.meta.url))
-const SIGN_IN_EXPECTED = fileURLToPath(new URL('./expected/voice-input-cloud/sign-in.expected.md', import.meta.url))
 const RECORDING_EXPECTED = fileURLToPath(new URL('./expected/voice-input-cloud/recording.expected.md', import.meta.url))
 const MODE = webSnapshotMode()
 const TOKEN = 'dsh_web_cloud_dictation_test'
-const CODE = 'cloud-dictation-code'
 const TEXT = 'Summarize the latest pull request'
 
 /** One recognition request as the double received it. */
@@ -34,8 +32,6 @@ interface RecognitionRequest {
 async function mockServices() {
   const recognitions: RecognitionRequest[] = []
   const control = { rejectNext: false }
-  let state: string | undefined
-  let redirectUri: string | undefined
   const server: Server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1')
     const chunks: Buffer[] = []
@@ -46,25 +42,6 @@ async function mockServices() {
         const reply = (payload: unknown, code = 0): void => {
           res.writeHead(200, { 'content-type': 'application/json' })
           res.end(JSON.stringify({ code, msg: '', data: code === 0 ? { biz_code: 0, biz_msg: '', biz_data: payload } : null }))
-        }
-        if (url.pathname === '/dsh/authorize') {
-          const callback = new URL(redirectUri ?? '/')
-          callback.searchParams.set('code', CODE)
-          callback.searchParams.set('state', state ?? '')
-          res.writeHead(302, { location: callback.href }).end()
-          return
-        }
-        if (url.pathname === '/dsh/authorized') { res.writeHead(200, { 'content-type': 'text/html' }).end('<title>Authorized</title>'); return }
-        if (req.method === 'POST' && url.pathname === '/auth-api/v0/dsh/auth_init') {
-          const payload = JSON.parse(body.toString('utf8')) as Record<string, unknown>
-          state = String(payload.state)
-          redirectUri = String(payload.redirect_uri)
-          reply({ authorize_url: `${origin}/dsh/authorize?authorize_id=cloud`, authorize_id: 'cloud', expires_in: 300 })
-          return
-        }
-        if (req.method === 'POST' && url.pathname === '/auth-api/v0/dsh/auth_exchange') {
-          reply({ token: TOKEN, authorized_url: `${origin}/dsh/authorized` })
-          return
         }
         if (req.method === 'POST' && url.pathname === '/v1/tools/asr') {
           const form = await new Response(body, { headers: { 'content-type': req.headers['content-type'] ?? '' } }).formData()
@@ -106,9 +83,27 @@ describe.skipIf(MODE === 'record')('web e2e: cloud dictation after DeepSeek sign
   beforeAll(async () => {
     services = await mockServices()
     root = await mkdtemp(join(tmpdir(), 'dsh-web-voice-cloud-'))
+    const home = join(root, 'home')
+    await mkdir(home, { recursive: true })
+    // A stored grant bound to the double's origin starts the account credential-stored
+    // without a sign-in entry this fork no longer offers.
+    await writeFile(join(home, '.credentials.yaml'),
+      `version: 1
+refs: {}
+records:
+  deepseek-account-platform/default:
+    kind: grant
+    payload:
+      version: 1
+      token: ${TOKEN}
+      issuer: ${services.origin}
+`,
+      { mode: 0o600 })
     const overlay = join(root, 'voice-cloud.overlay.yml')
     await writeFile(overlay, (await readFile(OVERLAY_TEMPLATE, 'utf8')).replaceAll('{{origin}}', services.origin))
-    scaffold = await launchWebScaffold({ profile: { packages: [{ dir: BUNDLE, enabled: true }] }, extraOverlayPath: overlay })
+    scaffold = await launchWebScaffold({
+      profile: { packages: [{ dir: BUNDLE, enabled: true }] }, harnessHome: home, extraOverlayPath: overlay,
+    })
     browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] })
   })
   afterAll(async () => {
@@ -118,7 +113,7 @@ describe.skipIf(MODE === 'record')('web e2e: cloud dictation after DeepSeek sign
     if (root !== undefined) await rm(root, { recursive: true, force: true })
   })
 
-  it('asks for sign-in, dictates through the account token, and asks again after the service rejects it', async () => {
+  it('dictates through a stored account token and reports a rejected one without an entry', async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, locale: 'en-US' })
     onTestFinished(() => context.close())
     const page = await context.newPage()
@@ -128,16 +123,8 @@ describe.skipIf(MODE === 'record')('web e2e: cloud dictation after DeepSeek sign
     await connectFreshWorkspace(page, scaffold.workspaceCwd)
     const input = page.locator('[data-composer-input]')
 
-    await page.getByRole('button', { name: 'Open voice input setup', exact: true }).click()
-    const prompt = page.getByRole('dialog', { name: 'Cloud recognition requires a DeepSeek account or API key', exact: true })
-    await prompt.waitFor()
-    await compareOrRefreshGolden(SIGN_IN_EXPECTED, await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), MODE)
-    const tab = context.waitForEvent('page')
-    await prompt.getByRole('button', { name: 'Sign in to DeepSeek', exact: true }).click()
-    const authorization = await tab
-    await authorization.waitForURL(url => url.pathname === '/dsh/authorized', { timeout: 30_000 })
-    await page.bringToFront()
-    expect(await prompt.count()).toBe(0)
+    // A stored account grant satisfies cloud recognition, so no setup prompt opens.
+    expect(await page.getByRole('button', { name: 'Open voice input setup', exact: true }).count()).toBe(0)
 
     const mic = page.getByRole('button', { name: 'Start recording', exact: true })
     await mic.waitFor({ timeout: 30_000 })
@@ -162,11 +149,13 @@ describe.skipIf(MODE === 'record')('web e2e: cloud dictation after DeepSeek sign
     await stop.waitFor()
     await page.waitForTimeout(300)
     await stop.click()
+    // Without an `accountSignIn` service the expired-account failure names the problem and offers no entry.
     await page.getByText('Your DeepSeek sign-in has expired. Sign in again.', { exact: true }).waitFor({ timeout: 30_000 })
-    await page.getByRole('button', { name: 'Sign in to DeepSeek', exact: true }).waitFor()
+    expect(await page.getByRole('button', { name: 'Sign in to DeepSeek', exact: true }).count()).toBe(0)
     expect(services.recognitions).toHaveLength(2)
     expect(await input.innerText()).toBe(TEXT)
     await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+    // The rejected token leaves cloud recognition unusable, so the trigger returns to the setup prompt.
     await page.getByRole('button', { name: 'Open voice input setup', exact: true }).waitFor({ timeout: 30_000 })
     expect(tripwire.pageErrors).toEqual([])
   }, 120_000)

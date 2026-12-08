@@ -130,6 +130,24 @@ const DEFAULT_DEEPSEEK_MODELS = [
   { id: 'deepseek-v4-pro', name: 'DeepSeek-V4-Pro', contextWindow: 1_000_000 },
 ]
 
+/**
+ * The same card fields with no catalog default, as the adapter declares them:
+ * an untouched `models` resolves to the built-in catalog at request time and
+ * renders no rows here.
+ */
+const DeepSeekConfigUnset = Schema.object({
+  apiKeyEnv: Schema.string().role('credential-ref'),
+  baseURL: Schema.string().pattern(/^https:\/\//),
+  reasoningEffort: Schema.union(['off', 'low', 'high', 'max']),
+  defaultContextWindow: Schema.number().step(1).min(1),
+  models: Schema.array(Schema.object({
+    id: Schema.string().required(),
+    name: Schema.string(),
+    description: Schema.string(),
+    contextWindow: Schema.number().step(1).min(1),
+  })).extra('default', undefined),
+})
+
 function wireNamespaces(): SettingsNamespaceView[] {
   return [
     {
@@ -398,6 +416,24 @@ async function mountFirstRun(overrides: Parameters<typeof scriptedFace>[0] = {})
  */
 async function mountDeepSeekCard(overrides: Parameters<typeof scriptedFace>[0] = {}) {
   const mounted = await mountSection(overrides)
+  fireEvent.click(screen.getByRole('button', { name: deepSeekCopy(en.editProvider) }))
+  return mounted
+}
+
+/** Mount and open the DeepSeek editor whose adapter declares no catalog default. */
+async function mountUnsetDeepSeekCard() {
+  const scripted = scriptedFace()
+  const namespaces = wireNamespaces().map(view => view.ns !== 'llm-deepseek'
+    ? view
+    : {
+      ...view,
+      schema: JSON.parse(JSON.stringify(DeepSeekConfigUnset.toJSON())) as JsonValue,
+      value: { apiKeyEnv: 'DEEPSEEK_API_KEY', baseURL: 'https://base' },
+      base: {},
+      user: { baseURL: 'https://base' },
+    })
+  scripted.face.settings.describe.mockResolvedValue(remoteOk({ writable: true, hasDocument: false, namespaces }))
+  const mounted = await mountFace(scripted)
   fireEvent.click(screen.getByRole('button', { name: deepSeekCopy(en.editProvider) }))
   return mounted
 }
@@ -1157,6 +1193,26 @@ describe('ModelsSection', () => {
     ])
   })
 
+  it('starts an unconfigured DeepSeek catalog empty and writes the first user entry', async () => {
+    const { mutate } = await mountUnsetDeepSeekCard()
+    expect(screen.getByText(en.modelsInherited)).toBeTruthy()
+    expect(screen.queryByText(en.modelsEmpty)).toBeNull()
+    expect(screen.queryByText(en.modelsCustomized)).toBeNull()
+
+    fireEvent.click(screen.getByText(en.addModel))
+    expect(rowToggle(1).getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByText(en.modelsCustomized)).toBeTruthy()
+    fireEvent.change(screen.getByLabelText(`${en.modelId} 1`), { target: { value: 'private-preview' } })
+    fireEvent.click(screen.getByText(en.apply))
+
+    await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
+    expect(mutate.mock.calls[0]).toEqual([
+      'llm-deepseek',
+      [{ op: 'set', path: ['models'], value: [{ id: 'private-preview' }] }],
+      0,
+    ])
+  })
+
   it('edits the DeepSeek endpoint and credential without a protocol selection', async () => {
     const namespace: SettingsNamespaceView = {
       ...wireNamespaces()[0]!,
@@ -1598,6 +1654,7 @@ describe('ModelsSection', () => {
     render(<DeepSeekModelsEditor
       models={[{}]}
       overridden={false}
+      unsetBuiltIn={false}
       defaultContextWindow={undefined}
       defaultMaxTokens={undefined}
       t={t}
@@ -1617,6 +1674,39 @@ describe('ModelsSection', () => {
       .toBe(en.contextWindowPlaceholder)
     expect(screen.getByLabelText<HTMLInputElement>(`${en.maxTokens} 1`).placeholder)
       .toBe(en.maxTokensPlaceholder)
+  })
+
+  it('reads an unowned empty catalog as the built-in one, and an owned empty one as none', () => {
+    const { unmount } = render(<DeepSeekModelsEditor
+      models={[]}
+      overridden={false}
+      unsetBuiltIn
+      defaultContextWindow={undefined}
+      defaultMaxTokens={undefined}
+      t={t}
+      disabled={false}
+      attempt={0}
+      onChange={vi.fn()}
+      onReset={vi.fn()}
+    />)
+    expect(screen.getByText(en.modelsInherited)).toBeTruthy()
+    expect(screen.queryByText(en.modelsEmpty)).toBeNull()
+    unmount()
+
+    render(<DeepSeekModelsEditor
+      models={[]}
+      overridden={false}
+      unsetBuiltIn={false}
+      defaultContextWindow={undefined}
+      defaultMaxTokens={undefined}
+      t={t}
+      disabled={false}
+      attempt={0}
+      onChange={vi.fn()}
+      onReset={vi.fn()}
+    />)
+    expect(screen.getByText(en.modelsEmpty)).toBeTruthy()
+    expect(screen.queryByText(en.modelsInherited)).toBeNull()
   })
 
   it('can empty and reset the model override, then clear optional fields without dropping hidden data', async () => {

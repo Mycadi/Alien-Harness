@@ -27,8 +27,11 @@ export interface Config {
   maxTokens: Volatile<number>
   /** Positive context capacity used when the selected model has no exact value (default 1,000,000). */
   defaultContextWindow: Volatile<number>
-  /** Advisory models shown by discovery consumers; defaults to V4.1 Flash and V4 Pro. */
-  models: Volatile<DeepSeekCatalogModel[]>
+  /**
+   * Advisory models shown by discovery consumers; unset means the built-in
+   * V4.1 Flash and V4 Pro catalog at request time, while Settings starts empty.
+   */
+  models: Volatile<DeepSeekCatalogModel[] | undefined>
   /** Maximum provider idle time while one stream read is outstanding (default five minutes). */
   streamIdleTimeoutMs: Volatile<number>
   /** Maximum accumulated file-referenced image bytes per chat request (default 128 MiB). */
@@ -101,7 +104,9 @@ export const deepSeekConfigFields = {
   reasoningEffort: z.union(['off', 'low', 'high', 'max']).volatile(),
   maxTokens: z.number().step(1).min(1).max(Number.MAX_SAFE_INTEGER).default(DEFAULT_MAX_TOKENS).volatile(),
   defaultContextWindow: z.number().step(1).min(1).default(DEFAULT_CONTEXT_WINDOW).volatile(),
-  models: z.array(catalogModel).default(DEFAULT_MODELS).volatile(),
+  // Schemastery arrays default to `[]`, but an empty catalog is a real override
+  // that offers no models, so an untouched `models` must stay absent.
+  models: z.array(catalogModel).extra('default', undefined).volatile(),
   streamIdleTimeoutMs: z.number().min(Number.MIN_VALUE).max(MAX_TIMER_DELAY_MS).default(DEFAULT_STREAM_IDLE_TIMEOUT_MS).volatile(),
   maxRequestFilesBytes: z.number().step(1).min(1).default(DEFAULT_MAX_REQUEST_FILES_BYTES).volatile(),
   maxInlineRequestImageBytes: z.number().step(1).min(1).default(DEFAULT_MAX_INLINE_REQUEST_IMAGE_BYTES).volatile(),

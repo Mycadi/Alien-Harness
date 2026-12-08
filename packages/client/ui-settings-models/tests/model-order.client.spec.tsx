@@ -24,7 +24,7 @@ function Editor(props: {
     onReset: (): void => { setModels(props.initial) },
   }
   return props.family === 'deepseek'
-    ? <DeepSeekModelsEditor {...shared} defaultContextWindow={undefined} defaultMaxTokens={undefined} />
+    ? <DeepSeekModelsEditor {...shared} unsetBuiltIn={false} defaultContextWindow={undefined} defaultMaxTokens={undefined} />
     : <ModelListEditor
       {...shared} probe={{ settingsNs: 'llm-pi-ai' }} onBusyChange={() => {}}
       operations={{ discoverModels: vi.fn(), storeCredential: vi.fn(), removeCredential: vi.fn(), writeSettings: vi.fn() }}

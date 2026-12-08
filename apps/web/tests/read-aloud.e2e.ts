@@ -209,8 +209,8 @@ describe.skipIf(MODE === 'record')('web e2e: paced read-aloud of a settled reply
     const billing = 'Reading aloud uses DeepSeek cloud speech synthesis, billed per submitted character to your DeepSeek account or API '
       + 'key. A reply is submitted one segment at a time, and stopping a reading submits no further segments.'
     expect(await page.getByText(billing, { exact: true }).count()).toBe(1)
-    // A credential is configured, so the details carry no sign-in prompt.
-    expect(await page.getByRole('button', { name: 'Sign in to DeepSeek', exact: true }).count()).toBe(0)
+    // A credential is configured, so the details offer the audition control.
+    expect(await page.getByRole('button', { name: 'Listen', exact: true }).count()).toBe(1)
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
 

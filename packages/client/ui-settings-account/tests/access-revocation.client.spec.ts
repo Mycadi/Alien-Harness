@@ -98,22 +98,22 @@ it('withdraws every account surface and the account stream on revocation, and re
     },
   }
   const surfaces = (): Record<string, number | undefined> => Object.fromEntries(
-    ['settings.launcher', 'settings.notice', 'shell.quota-notice', 'settings.models.sign-in', 'settings.section', 'accountSignIn'].map(name => [name, registered.get(name)]),
+    ['settings.launcher', 'settings.notice', 'shell.quota-notice', 'settings.section'].map(name => [name, registered.get(name)]),
   )
   try {
     apply(ctx as never)
     expect(new Set(guards.map(guard => guard.action))).toEqual(new Set(['account/watch']))
     grant(guards)
     await streams[0]!.accepted
-    expect(surfaces()).toEqual({ 'settings.launcher': 1, 'settings.notice': 1, 'shell.quota-notice': 1, 'settings.models.sign-in': 1, 'settings.section': 1, accountSignIn: 1 })
+    expect(surfaces()).toEqual({ 'settings.launcher': 1, 'settings.notice': 1, 'shell.quota-notice': 1, 'settings.section': 1 })
 
     revoke(guards)
     expect(streams[0]!.signal.aborted).toBe(true)
-    expect(surfaces()).toEqual({ 'settings.launcher': 0, 'settings.notice': 0, 'shell.quota-notice': 0, 'settings.models.sign-in': 0, 'settings.section': 0, accountSignIn: 0 })
+    expect(surfaces()).toEqual({ 'settings.launcher': 0, 'settings.notice': 0, 'shell.quota-notice': 0, 'settings.section': 0 })
 
     grant(guards)
     await streams[1]!.accepted
-    expect(surfaces()).toEqual({ 'settings.launcher': 1, 'settings.notice': 1, 'shell.quota-notice': 1, 'settings.models.sign-in': 1, 'settings.section': 1, accountSignIn: 1 })
+    expect(surfaces()).toEqual({ 'settings.launcher': 1, 'settings.notice': 1, 'shell.quota-notice': 1, 'settings.section': 1 })
   } finally {
     revoke(guards)
     for (const dispose of lifetime.reverse()) dispose()
@@ -228,7 +228,6 @@ function revocationHarness(scripts: StreamScript[]) {
   let operations: AccountSectionInjected | undefined
   const getProfile = vi.fn(async () => ({ ok: true, value: null }))
   const getNotifications = vi.fn(async () => ({ ok: true, value: null }))
-  const startSignIn = vi.fn<() => Promise<{ ok: false }>>()
   const ctx = {
     on: () => () => {}, provide: () => {}, emit: () => {}, parallel: async () => [],
     effect: (install: () => (() => void) | undefined) => { const dispose = install(); if (dispose) lifetime.push(dispose) },
@@ -237,7 +236,6 @@ function revocationHarness(scripts: StreamScript[]) {
       get: () => ({ subscribe: () => () => {}, getSnapshot: () => ({ status: 'loading', value: undefined }) }),
       describe: () => ({ subscribe: () => () => {}, getSnapshot: () => ({ error: null }) }),
     },
-    theme: { getTheme: () => ({ active: { colorScheme: 'light' } }) },
     slots: {
       inject: (_name: string, install: () => (() => void) | undefined) => {
         const dispose = install()
@@ -265,7 +263,7 @@ function revocationHarness(scripts: StreamScript[]) {
       $on: () => () => {},
       session: { initializeDefaultModel: async () => ({ ok: true, value: undefined }) },
       account: {
-        getProfile, getBalance: async () => ({ ok: true, value: null }), getNotifications, startSignIn,
+        getProfile, getBalance: async () => ({ ok: true, value: null }), getNotifications,
       },
       $stream: () => {
         const abort = new AbortController()
@@ -287,7 +285,7 @@ function revocationHarness(scripts: StreamScript[]) {
   }
   apply(ctx as never)
   return {
-    guards, registered, accepted, getProfile, getNotifications, startSignIn,
+    guards, registered, accepted, getProfile, getNotifications,
     operations: () => operations!,
     dispose: () => { revoke(guards); for (const dispose of lifetime.reverse()) dispose() },
   }
@@ -309,31 +307,21 @@ it('ignores a frame the stream delivered just before the revocation', async () =
   }
 })
 
-it('closes the sign-in dialog, its failure, and the pending authorization tab on revocation', async () => {
+it('clears the account state a revoked grant published and restores it on the next grant', async () => {
   vi.stubEnv('DSH_CLIENT_VERSION', '0.0.0-test')
-  const popup = { opener: null, closed: false, close: vi.fn(), location: { replace: vi.fn() } }
-  const open = vi.spyOn(window, 'open').mockReturnValue(popup as never)
   const b = revocationHarness([() => {}, () => {}])
   try {
     grant(b.guards)
     await b.accepted[0]
-    b.startSignIn.mockResolvedValueOnce({ ok: false })
-    await expect(b.operations().start()).rejects.toThrow('account start failed')
-    expect(b.operations().hooks.account.getSnapshot()).toMatchObject({ loginVisible: true, loginFailed: true })
+    expect(b.operations().hooks.account.getSnapshot().view?.status).toBe('credential-stored')
     revoke(b.guards)
-    expect(b.operations().hooks.account.getSnapshot().loginVisible).toBe(false)
-    expect(b.operations().hooks.account.getSnapshot().loginFailed).toBeUndefined()
+    expect(b.operations().hooks.account.getSnapshot())
+      .toMatchObject({ view: undefined, details: undefined, avatar: undefined, failed: false })
 
     grant(b.guards)
     await b.accepted[1]
-    popup.close.mockClear()
-    b.startSignIn.mockReturnValueOnce(new Promise(() => {}))
-    void b.operations().start()
-    expect(open).toHaveBeenCalledTimes(2)
-    revoke(b.guards)
-    expect(popup.close).toHaveBeenCalledOnce()
+    expect(b.operations().hooks.account.getSnapshot().view?.status).toBe('credential-stored')
   } finally {
     b.dispose()
-    open.mockRestore()
   }
 })

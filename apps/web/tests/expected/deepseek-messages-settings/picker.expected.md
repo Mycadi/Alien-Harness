@@ -3,4 +3,3 @@
     - group "DeepSeek API":
       - text: DeepSeek API
       - menuitemradio "Messages Flash" [checked]
-      - menuitemradio "DeepSeek-V4-Pro"
