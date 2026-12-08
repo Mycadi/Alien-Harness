@@ -11,6 +11,7 @@ import {
   CORDIS_CATALOG_POLICY,
   EVENT_SCOPE_PAGE,
   localizePageRegion,
+  normalizeLineEndings,
   REGION_BEGIN,
   REGION_END,
   SERVICE_PAGE,
@@ -82,7 +83,7 @@ describe('Typert-backed Cordis catalog', () => {
         const end = committed.indexOf(REGION_END)
         expect(begin, `${rel} carries the region`).toBeGreaterThanOrEqual(0)
         expect(committed.slice(begin, end + REGION_END.length)).toBe(
-          localizePageRegion(region, rel, workspaceRoot),
+          normalizeLineEndings(localizePageRegion(region, rel, workspaceRoot)),
         )
       }
     }

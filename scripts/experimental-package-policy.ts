@@ -43,6 +43,9 @@ export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, strin
   'packages/experimental/read-aloud': '@deepseek-ai/dsh-read-aloud',
   'packages/experimental/client-ui-read-aloud': '@deepseek-ai/dsh-client-ui-read-aloud',
   'packages/experimental/read-aloud-bundle': '@deepseek-ai/dsh-read-aloud-bundle',
+  'packages/experimental/agent-simulation': '@deepseek-ai/dsh-agent-simulation',
+  'packages/experimental/client-ui-agent-simulation': '@deepseek-ai/dsh-client-ui-agent-simulation',
+  'packages/experimental/agent-simulation-bundle': '@deepseek-ai/dsh-agent-simulation-bundle',
   'packages/experimental/client-ui-sidechat': '@deepseek-ai/dsh-client-ui-sidechat',
   'packages/experimental/llm-mock': '@deepseek-ai/dsh-llm-mock',
 } satisfies Record<`packages/experimental/${string}`, `@deepseek-ai/dsh-${string}`>

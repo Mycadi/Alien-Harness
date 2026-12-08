@@ -1825,7 +1825,9 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     hookContext: '',
     slotInject: '',
     declaredBy: 'an entry in \'conversation.composer.bar\' (client-ui-conversation), so it exists while that entry is mounted',
-    occupants: [],
+    occupants: [
+      'client-ui-agent-simulation AgentSimulationSelect id \'agent-simulation\'',
+    ],
     replaceRisk: 'none',
     example: 'return {\n  inject: [\'slots\'],\n  apply(ctx) {\n    ctx.slots.inject(\'conversation.input.left\', () => ctx.slots.register(\n      { name: \'conversation.input.left\', id: \'my-entry\', order: 100, label: \'My entry\' },\n      () => React.createElement(\'div\', null, \'hello\'),\n    ))\n  },\n}',
     source: 'packages/client/ui-conversation/src/client/contract/slots.ts:320',
@@ -4002,6 +4004,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     declaredBy: 'an entry in \'main\' (client-ui-plugin-manager), so it exists while that entry is mounted',
     occupants: [
       'client-ui-connector-account ConnectorAccountSectionEntry',
+      'client-ui-agent-simulation AgentSimulationSettings',
       'experimental-client-ui-cot-translation TranslationSettings key \'@deepseek-ai/dsh-experimental-cot-translation-bundle\'',
       'client-ui-read-aloud ReadAloudSettings',
       'experimental-client-ui-voice-input VoicePreparation key \'@deepseek-ai/dsh-experimental-voice-input-bundle\'',
@@ -4824,7 +4827,6 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     occupants: [
       'client-ui-chat LinkOpeningRow id \'link-opening\'',
       'client-ui-conversation EnterBehaviorRow id \'composer-enter\'',
-      'client-ui-settings-general AgentSimulationRow id \'agent-simulation\'',
       'client-ui-settings-general InteractionAlertsRow id \'interaction-alerts\'',
       'client-ui-shortcuts ShortcutsRow id \'shortcuts\'',
     ],

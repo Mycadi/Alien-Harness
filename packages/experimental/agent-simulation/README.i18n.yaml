@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/agent-simulation/README.md
+/:
+  en: 8d6451b7228cd2c0
+  zh: 65c25b5e1e123b80
+/deepseek-ai-dsh-agent-simulation:
+  en: 2ac843c1086e3a1a
+  zh: 20973914c1a610d5
+/deepseek-ai-dsh-agent-simulation/summary:
+  en: cea65d21377e529d
+  zh: c655b72a40aeccf7
+/deepseek-ai-dsh-agent-simulation/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 364c80ee00a374ff
+/deepseek-ai-dsh-agent-simulation/use-this-package:
+  en: e7b493e72c25517f
+  zh: 6fce637683e7b3b1
+/deepseek-ai-dsh-agent-simulation/understand-the-implementation:
+  en: 4e6914e5e0835f35
+  zh: 8775b72f9d506bac
+/deepseek-ai-dsh-agent-simulation/further-exploration:
+  en: 4958f75aea50cff2
+  zh: a329fa573d8bef54
+/deepseek-ai-dsh-agent-simulation/model-experience:
+  en: f1855a9da9c68fa0
+  zh: 76de4d81997f528b
+/deepseek-ai-dsh-agent-simulation/model-experience/kv-cache-effect:
+  en: 1261bc0710a16afb
+  zh: d1bde08f4c5ec3ae
+/deepseek-ai-dsh-agent-simulation/known-limitations-and-deferred-work:
+  en: 7ec0e9ec50e7bbb1
+  zh: 5def76c14f9849f3
+/deepseek-ai-dsh-agent-simulation/known-limitations-and-deferred-work/dev-note:
+  en: 12dead66fc4d79dd
+  zh: 3b31e6fba3dee480

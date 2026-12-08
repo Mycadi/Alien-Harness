@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Seletor de simulação de agente",
+    "description": "Adiciona o seletor de identidade de agente da sessão atual à linha de ferramentas do compositor e a definição de identidade predefinida à página do plugin."
+  }
+}

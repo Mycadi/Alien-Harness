@@ -259,7 +259,7 @@ export abstract class SessionPersistence extends Service {
    * extending this class, so a provider that predates this method cannot be
    * mistaken for one that deleted the Session.
    * @param id - the stored Session to remove.
-   * @param options - optional cancellation and durability choices.
+   * @param _options - optional cancellation and durability choices.
    * @returns `true` when a stored Session was removed, `false` when none existed.
    * @throws {SessionAlreadyOwnedError} while an active write handle owns the Session.
    * @throws {SessionDeleteUnsupportedError} from a backend that implements no removal.

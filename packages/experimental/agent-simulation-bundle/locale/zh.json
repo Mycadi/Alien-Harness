@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Agent 模拟",
+    "description": "为每个会话选择 Agent 身份，会话内的模型请求以该身份发送。"
+  }
+}

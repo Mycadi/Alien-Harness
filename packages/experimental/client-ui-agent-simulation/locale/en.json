@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Agent simulation selector",
+    "description": "Add the current Session's agent identity selector to the composer tool row and the default-identity setting to the plugin page."
+  }
+}

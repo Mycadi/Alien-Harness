@@ -9,13 +9,11 @@ import { describe, expect, onTestFinished, vi } from 'vitest'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { ok, type RemoteMock } from '@deepseek-ai/dsh-remote-mock'
 import type { SettingsNamespaceView } from '@deepseek-ai/dsh-settings/types'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
 import { createClientTest, type TestClient, webApp } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
 import { graphFromRoster } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/roster.ts'
 import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { LOCALE_SETTINGS_NAMESPACE, LocaleSettingsSchema } from '@deepseek-ai/dsh-client-locale/src/locale-settings.ts'
 import { inject } from '../src/client/index.ts'
-import type { AgentSimulationRowInjected } from '../src/client/AgentSimulationRow.tsx'
 import type { DeveloperToolsRowInjected } from '../src/client/DeveloperToolsRow.tsx'
 import type { InteractionAlertsRowInjected } from '../src/client/InteractionAlertsRow.tsx'
 import { HostReleasePrompt, type HostReleasePromptInjected } from '../src/client/HostReleasePrompt.tsx'
@@ -135,43 +133,6 @@ describe('ui-settings-general apply', () => {
       expect(c.ctx.slots.entries(name).find(row => row.component === component)!.locale).toBe(NS)
     }
   }, COLD_BOOT_TIMEOUT_MS)
-
-  it('offers the agent simulation row only while the Host serves the llm entry, and saves through it', async ({ mock, start }) => {
-    const rowOf = (c: TestClient) => c.ctx.slots.entries('settings.general.group.interaction.item').find(row => row.options.id === 'agent-simulation')
-    const llmView = (agentSimulation: string, revision = 0): SettingsNamespaceView => ({
-      ns: 'llm',
-      schema: { uid: 3, refs: {
-        1: { type: 'const', meta: { required: true }, value: 'none' },
-        2: { type: 'const', meta: { required: true }, value: 'codex' },
-        3: { type: 'object', meta: { default: {} }, dict: { agentSimulation: 4 } },
-        4: { type: 'union', meta: { default: 'none' }, list: [1, 2] },
-      } },
-      value: { agentSimulation }, autoGenerate: false, applies: 'live', secrets: [], revision,
-    })
-    const { c, settings } = await client(mock, start)
-    expect(rowOf(c)).toBeUndefined()
-
-    const publish = async (...namespaces: SettingsNamespaceView[]) => {
-      settings.describe.mockResolvedValue(ok({ writable: true, hasDocument: false, namespaces: [localeView('zh'), ...namespaces] }))
-      c.mock.streams.push('$events', { type: 'emit', event: 'settings/document-updated', args: ['llm', 1] })
-    }
-    await c.mock.streams.opened('$events', 1)
-    await publish(llmView('none'))
-    await vi.waitFor(() => { expect(rowOf(c)).toBeDefined() })
-
-    const face = rowOf(c)!.inject!() as unknown as AgentSimulationRowInjected
-    expect(face.hooks.agentSimulation.getSnapshot()).toBe('none')
-    settings.mutate.mockResolvedValueOnce(ok(llmView('codex', 1)))
-    await face.setAgentSimulation('codex')
-    expect(settings.mutate).toHaveBeenCalledWith('llm', [{ op: 'set', path: ['agentSimulation'], value: 'codex' }], 0)
-    expect(face.hooks.agentSimulation.getSnapshot()).toBe('codex')
-
-    settings.mutate.mockResolvedValueOnce({ ok: false, error: new RemoteError('gateway/internal', 'refused', {}) })
-    await expect(face.setAgentSimulation('none')).rejects.toThrow('agent simulation was not saved')
-
-    await publish()
-    await vi.waitFor(() => { expect(rowOf(c)).toBeUndefined() })
-  })
 
   it('reports a Coding Tools toggle only when a known value changes to the requested one', async ({ mock, start }) => {
     const { c } = await client(mock, start)

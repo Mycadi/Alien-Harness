@@ -74,6 +74,9 @@ kind: "package-group"
 | [`read-aloud`](read-aloud/README.zh.md) | 为助手回复规划分段并控速合成的 Remote | `ctx.readAloud` |
 | [`client-ui-read-aloud`](client-ui-read-aloud/README.zh.md) | 消息操作栏中的朗读按钮 | — |
 | [`read-aloud-bundle`](read-aloud-bundle/README.zh.md) | 默认禁用的可选朗读组合 | — |
+| [`agent-simulation`](agent-simulation/README.zh.md) | 按会话记录并切换供应商请求所用的编码 Agent 身份 | `ctx.agentSimulation` |
+| [`client-ui-agent-simulation`](client-ui-agent-simulation/README.zh.md) | 输入框身份选择器与插件的默认身份设置 | — |
+| [`agent-simulation-bundle`](agent-simulation-bundle/README.zh.md) | 默认禁用的可选 Agent 模拟组合 | — |
 | [`client-ui-stats`](client-ui-stats/README.zh.md) | Web 端按轮次与步骤展示上下文、耗时、缓存与工具成本 | — |
 | [`client-ui-sidechat`](client-ui-sidechat/README.zh.md) | `/side` 把对话分出为右侧栏中的侧栏对话 | — |
 | [`auto-review`](auto-review/README.zh.md) | 显式 Web 层，在每个原生或 PTC inner 工具调用前使用同一模型审查 | — |

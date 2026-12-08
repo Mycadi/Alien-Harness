@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Agent 模拟服务",
+    "description": "记录每个会话的 Agent 身份，并在会话内请求上替换归因头。"
+  }
+}

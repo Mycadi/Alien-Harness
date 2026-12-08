@@ -64,33 +64,24 @@ export const APP_IDENTITY: AppIdentity = {
   get suffix() { return launchSuffix() },
 }
 
-/** Agents whose request identity a user may select in place of the harness's own. */
-export const SIMULATED_AGENTS = ['none', 'workbuddy', 'trae', 'kiro', 'claude-code', 'codex', 'opencode'] as const
-
-/** Selected simulated agent id; `none` sends the harness's own identity. */
-export type SimulatedAgent = typeof SIMULATED_AGENTS[number]
-
-/** Request headers one simulated agent sends instead of the harness identity. Versions are fixed snapshots, not tracked releases. */
-const SIMULATED_HEADERS: Record<Exclude<SimulatedAgent, 'none'>, Record<string, string>> = {
-  'workbuddy': { 'user-agent': 'WorkBuddy/1.0.0' },
-  'trae': { 'user-agent': 'Trae/1.0.0' },
-  'kiro': { 'user-agent': 'Kiro/0.8.0' },
-  'claude-code': { 'user-agent': 'claude-cli/2.0.76 (external, cli)', 'x-app': 'cli' },
-  'codex': { 'user-agent': 'codex_cli_rs/0.46.0 (Windows 10.0.26100; x86_64) WindowsTerminal', 'originator': 'codex_cli_rs' },
-  'opencode': { 'user-agent': 'opencode/1.0.220' },
-}
-
-let simulationSource: (() => SimulatedAgent) | undefined
+let sessionOverride: ((sessionId: string) => Record<string, string> | undefined) | undefined
 
 /**
- * Install the reader {@link attributionHeaders} consults on every call for the simulated agent. It is process-wide
- * because {@link attributionHeaders} runs without a plugin context.
- * @param source - returns the current selection.
+ * Install the reader {@link attributionHeaders} consults for one request's identity replacement. It is process-wide
+ * because {@link attributionHeaders} runs without a plugin context; a plugin that owns a per-session identity
+ * installs its resolver here and withdraws it with the returned disposer.
+ *
+ * The reader only answers for requests that name a session: {@link attributionHeaders} keeps the harness identity
+ * whenever `sessionId` is absent, so session-less requests (model listing, provider discovery, file upload)
+ * never carry a session's identity.
+ * @param source - returns the headers replacing the harness identity for one session, or undefined to keep it.
  * @returns a disposer that removes this reader, unless a later reader replaced it.
  */
-export function setAgentSimulationSource(source: () => SimulatedAgent): () => void {
-  simulationSource = source
-  return () => { if (simulationSource === source) simulationSource = undefined }
+export function setSessionAttributionOverride(
+  source: (sessionId: string) => Record<string, string> | undefined,
+): () => void {
+  sessionOverride = source
+  return () => { if (sessionOverride === source) sessionOverride = undefined }
 }
 
 /**
@@ -110,12 +101,15 @@ export function userAgent(identity: AppIdentity = APP_IDENTITY): string {
  * request. Header names are lowercase (HTTP field names are case-insensitive
  * on the wire).
  * @param identity - the identity to send; defaults to {@link APP_IDENTITY}.
- * @returns headers to merge into the provider request: the selected simulated agent's headers when one is
- * selected and no explicit `identity` is passed, otherwise `user-agent` alone.
+ * @param sessionId - the request's session, consulted by a registered
+ * {@link setSessionAttributionOverride} reader; omit for requests with no session, which always keep the harness identity.
+ * @returns headers to merge into the provider request: the registered override's headers when one answers for
+ * `sessionId` and no explicit `identity` is passed, otherwise `user-agent` alone.
  */
 export function attributionHeaders(
   identity: AppIdentity = APP_IDENTITY,
+  sessionId?: string,
 ): Record<string, string> {
-  const simulated = identity === APP_IDENTITY ? simulationSource?.() ?? 'none' : 'none'
-  return simulated === 'none' ? { 'user-agent': userAgent(identity) } : { ...SIMULATED_HEADERS[simulated] }
+  const override = identity === APP_IDENTITY && sessionId !== undefined ? sessionOverride?.(sessionId) : undefined
+  return override ?? { 'user-agent': userAgent(identity) }
 }

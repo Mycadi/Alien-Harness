@@ -313,9 +313,11 @@ interface LlmImageRequestPricing {
 
 重试配置会在路由注册前解析为不可变的可辨识联合。normal mode 携带 `mode: 'normal'`、有限的 `maxRetries`、`retryableCodes`，以及必填的 `initialDelayMs`、`maxDelayMs` 与 `jitterRatio`；always mode 携带 `mode: 'always'` 和相同的必填退避字段，但没有有限上限。省略提供方策略时使用重试五次的 normal 默认值。分层 settings 在切换到 always 模式后可能保留仅属于 normal 的 `maxRetries` 或 `retryableCodes`；解析器会忽略这些未启用字段，并捕获纯 always 策略。`LlmRuntime.providerRetryPolicy(provider)` 返回注册值；调用选定实际提供服务的注册后，`llmRetryPolicyOf(stream)` 返回从中捕获的值，因此之后释放或替换路由都无法改变进行中失败的恢复策略。可选配置输入字段由[生成的配置目录](../config-catalog.zh.md)列出。
 
+<a id="appidentity--app-attribution"></a>
+
 ## `AppIdentity`：应用归属
 
-每个适配器都会向提供方发送的静态公开应用标识（[`packages/llm/llm/src/attribution.ts`](../../packages/llm/llm/src/attribution.ts)）。`attributionHeaders(identity?)` 只把它映射到标准 `User-Agent` header；该约定有意不支持 OpenRouter 特有的应用归属 header。默认 `APP_IDENTITY` 从包 manifest（元数据清单）获取版本；每个字段都是公开产品事实——不含 secret、路径、会话 id 或逐用户标识，且任何逐请求信息都不得影响这些值。`APP_IDENTITY.suffix` 在每次使用时读取 `DSH_USER_AGENT_SUFFIX`，`userAgent()` 将其追加在注释之后；不是 RFC 9110 product token 的值使请求失败。`dsh` 启动器在任何插件加载前将其设为 `dsh-profile/<profile>`，并对 profile 名中 `tchar` 以外的字节及 `%` 本身做百分号编码，因此 Desktop 发送 `deepseek-harness/<version> (+<url>) dsh-profile/desktop`，名为 `my web` 的 profile 发送 `dsh-profile/my%20web`。dsh 子代理子进程报告自己的 profile，因为子进程不继承 `DSH_*` 变量。
+每个适配器都会向提供方发送的静态公开应用标识（[`packages/llm/llm/src/attribution.ts`](../../packages/llm/llm/src/attribution.ts)）。`attributionHeaders(identity?, sessionId?)` 只把它映射到标准 `User-Agent` header；该约定有意不支持 OpenRouter 特有的应用归属 header。默认 `APP_IDENTITY` 从包 manifest（元数据清单）获取版本；每个字段都是公开产品事实——不含 secret、路径、会话 id 或逐用户标识，且任何逐请求信息都不得影响这些值。`APP_IDENTITY.suffix` 在每次使用时读取 `DSH_USER_AGENT_SUFFIX`，`userAgent()` 将其追加在注释之后；不是 RFC 9110 product token 的值使请求失败。`dsh` 启动器在任何插件加载前将其设为 `dsh-profile/<profile>`，并对 profile 名中 `tchar` 以外的字节及 `%` 本身做百分号编码，因此 Desktop 发送 `deepseek-harness/<version> (+<url>) dsh-profile/desktop`，名为 `my web` 的 profile 发送 `dsh-profile/my%20web`。dsh 子代理子进程报告自己的 profile，因为子进程不继承 `DSH_*` 变量。`setSessionAttributionOverride(source)` 是插件为指名某个 Session 的请求替换 harness 身份的唯一接缝：它注册一个读取该 Session id 的读取器，并返回释放函数。`attributionHeaders(identity, sessionId)` 只在请求指名 Session 且要求默认身份时才咨询该读取器，因此显式传入身份的调用，以及所有不指名 Session 的调用——模型列举、提供方发现、文件上传——都保持 harness 身份不变。读取器要么返回 header，要么什么都不返回；什么都不返回意味着保持 harness 身份。`deepseekLlmApiExtensions.registerHeader` 只接受 `x-deepseek-harness-` 前缀的名字，这正是 `user-agent` 需要这条接缝的原因。实验性的 [`agent-simulation` 插件](../../packages/experimental/agent-simulation/README.zh.md) 是它的消费者：它把所选身份记录进 Session 日志，并以该 agent 固定的 `User-Agent` 作答。
 
 ```ts type-equiv
 /**
@@ -1004,6 +1006,47 @@ declare abstract class LlmAdapter {
 ## Cordis API
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.zh.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
+
+<a id="ctxagentsimulation--agentsimulationservice"></a>
+
+### `ctx.agentSimulation` — `AgentSimulationService`
+
+Owns the selectable agent identities, the default for later sessions, and their write path. Requires `ctx.sessions` and `ctx.sessionProjections`.
+
+```ts cordis-catalog
+/**
+ * Read the complete process-level catalog exposed to current-session UI.
+ * @returns every selectable agent in declaration order, and the current default.
+ */
+@Remote('catalog') catalog(): AgentSimulationCatalog
+
+/**
+ * Switch one live Session to another agent identity, opened as a Remote call
+ * so a caller's Session access is decided before any identity is written.
+ * The call's `session` resource is the Session named by `request.sessionId`,
+ * per {@link AgentSimulationSetRequest}; the session controller's resolver
+ * names it.
+ *
+ * The switch appends `agent-simulation/selected` to the Session log, so
+ * persisted-only Sessions are refused: they have no live log to append to.
+ * @param request - live target Session and the agent id to switch to.
+ * @returns the Session's current selection after the switch.
+ * @throws {RemoteError} `gateway/bad-request` for an unknown agent id or a
+ * Session this process does not hold live; neither call writes.
+ */
+@Remote({ name: 'set' }) setAgent(request: AgentSimulationSetRequest): AgentSimulationSelection
+
+/**
+ * The agent identity one Session's provider requests currently present.
+ * @param session - the session whose recorded selection is read.
+ * @returns the recorded agent, or the configured default before any selection.
+ */
+current(session: Session): SimulatedAgent
+```
+
+Types: [Session](session.zh.md)
+
+Source: [`packages/experimental/agent-simulation/src/index.ts`](../../packages/experimental/agent-simulation/src/index.ts)
 
 <a id="ctxdeepseekllmapiextensions--deepseekllmapiextensionregistry"></a>
 

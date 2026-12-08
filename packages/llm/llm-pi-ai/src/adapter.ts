@@ -265,7 +265,8 @@ function requestHeaders(
       ...options.purpose === undefined ? {} : { purpose: options.purpose },
     })
     const headers = prepare === undefined ? initial : prepare(request, initial)
-    for (const [name, value] of Object.entries(attributionHeaders())) headers.set(name, value)
+    const sessionId = options.sessionId === undefined ? undefined : String(options.sessionId)
+    for (const [name, value] of Object.entries(attributionHeaders(undefined, sessionId))) headers.set(name, value)
     return Object.fromEntries(headers)
   } catch (error) {
     throw new LlmError(

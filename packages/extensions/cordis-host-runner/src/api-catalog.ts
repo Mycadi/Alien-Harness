@@ -357,6 +357,32 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'agentSimulation',
+    summary: 'Owns the selectable agent identities, the default for later sessions, and their write path.',
+    description: 'Owns the selectable agent identities, the default for later sessions, and their write path. Requires `ctx.sessions` and `ctx.sessionProjections`.',
+    methods: [
+      {
+        signature: '@Remote(\'catalog\') catalog(): AgentSimulationCatalog',
+        description: 'Read the complete process-level catalog exposed to current-session UI.',
+        parameters: [],
+        returns: 'every selectable agent in declaration order, and the current default.',
+      },
+      {
+        signature: '@Remote({ name: \'set\' }) setAgent(request: AgentSimulationSetRequest): AgentSimulationSelection',
+        description: 'Switch one live Session to another agent identity, opened as a Remote call so a caller\'s Session access is decided before any identity is written. The call\'s `session` resource is the Session named by `request.sessionId`, per AgentSimulationSetRequest; the session controller\'s resolver names it.\n\nThe switch appends `agent-simulation/selected` to the Session log, so persisted-only Sessions are refused: they have no live log to append to.',
+        parameters: [{ name: 'request', description: 'live target Session and the agent id to switch to.' }],
+        returns: 'the Session\'s current selection after the switch.',
+        throws: ['{RemoteError} `gateway/bad-request` for an unknown agent id or a Session this process does not hold live; neither call writes.'],
+      },
+      {
+        signature: 'current(session: Session): SimulatedAgent',
+        description: 'The agent identity one Session\'s provider requests currently present.',
+        parameters: [{ name: 'session', description: 'the session whose recorded selection is read.' }],
+        returns: 'the recorded agent, or the configured default before any selection.',
+      },
+    ],
+  },
+  {
     key: 'agentTeams',
     summary: 'Agent Teams service backed by the exact live Lead Session log.',
     description: 'Agent Teams service backed by the exact live Lead Session log.',
@@ -3920,6 +3946,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'the accepted title and durable event sequence.',
       },
       {
+        signature: '@Remote(\'delete\') delete(request: SessionDeleteRequest): Promise<SessionDeleteValue>',
+        description: 'Permanently delete one Session this Host stores. Irreversible: the stored log and its backend artifacts are removed, so the id no longer resolves in any list, read, or resume. Any work still running stops first — this Host releases the Session\'s Agent, which cancels its turn — the Workspace projection forgets the id, and connected Clients drop the row through the ordinary removal broadcast. The scope is this Host\'s storage only.',
+        parameters: [{ name: 'request', description: 'Session identity to delete.' }],
+        returns: 'whether a stored Session was removed; an absent identity resolves `false`.',
+      },
+      {
         signature: '@Remote(\'fork\') fork(request: SessionForkRequest): Promise<SessionForkValue>',
         description: 'Fork one cold-readable exact event prefix into a new Session. An omitted boundary selects the latest completed-turn prefix; an open cut receives synthetic fork closers.',
         parameters: [{ name: 'request', description: 'source Session, optional exact inclusive event boundary, migration preflight choice, and child origin.' }],
@@ -4094,6 +4126,13 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'List every stored session visible to this process, in no promised order.',
         parameters: [{ name: 'options', description: 'optional cancellation.' }],
         returns: 'one snapshot per stored session.',
+      },
+      {
+        signature: 'delete(id: SessionId, _options?: SessionPersistenceDeleteOptions): Promise<boolean>',
+        description: 'Permanently remove one stored Session and every artifact this backend keeps for it: its durable log, its write-ownership lease, and any backend-owned auxiliary data (cold archives, indexes). Removal is irreversible — no generation, prefix, or tombstone survives that a later read could recover.\n\nA Session shared through a fork prefix removes only storage no other stored Session still references; siblings keep their inherited events readable.\n\nAn identity with no durable log resolves `false` without writing, so a repeated or racing request is idempotent. An active write handle refuses the removal as SessionAlreadyOwnedError instead of deleting under a live writer; a caller that holds the Session\'s Agent must release it first.\n\nThe default implementation refuses as SessionDeleteUnsupportedError: a backend stores Sessions by extending this class, so a provider that predates this method cannot be mistaken for one that deleted the Session.',
+        parameters: [{ name: 'id', description: 'the stored Session to remove.' }, { name: '_options', description: 'optional cancellation and durability choices.' }],
+        returns: '`true` when a stored Session was removed, `false` when none existed.',
+        throws: ['{SessionAlreadyOwnedError} while an active write handle owns the Session.', '{SessionDeleteUnsupportedError} from a backend that implements no removal.'],
       },
     ],
   },
@@ -5977,6 +6016,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'resolution after durability.',
       },
       {
+        signature: 'forgetSession(sessionId: SessionId): Promise<void>',
+        description: 'Forget one Session that no longer exists because its storage was deleted: drop it from the registry-global archive and pin sets, detach it from every workspace account, and release the header and path entries that named it. Removing an id cannot introduce an unknown one, so an id this registry never saw resolves without writing. The caller deletes the Session\'s storage separately; this method only repairs the navigation projection.',
+        parameters: [{ name: 'sessionId', description: 'the removed Session.' }],
+        returns: 'resolution after every registry write the cleanup needed.',
+      },
+      {
         signature: 'pinSession(sessionId: SessionId): Promise<void>',
         description: 'Pin one session durably, prepending it to the registry-global pin set. The session must exist (live or in session persistence) and must not be archived. An already pinned id resolves without writing or reordering.',
         parameters: [{ name: 'sessionId', description: 'The session to pin.' }],
@@ -7152,6 +7197,18 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'AgentSetupCommit',
     declaration: 'export interface AgentSetupCommit {\n    commit(): void;\n}',
+  },
+  {
+    name: 'AgentSimulationCatalog',
+    declaration: 'export interface AgentSimulationCatalog {\n    options: SimulatedAgentOption[];\n    defaultAgent: SimulatedAgent;\n}',
+  },
+  {
+    name: 'AgentSimulationSelection',
+    declaration: 'export interface AgentSimulationSelection {\n    currentValue: SimulatedAgent;\n    recorded: boolean;\n}',
+  },
+  {
+    name: 'AgentSimulationSetRequest',
+    declaration: 'export interface AgentSimulationSetRequest {\n    readonly sessionId: SessionId;\n    readonly agent: string;\n}',
   },
   {
     name: 'AgentStatus',
@@ -11074,6 +11131,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface SessionCreateValue {\n    readonly sessionId: SessionId;\n    readonly agentPreset?: string;\n}',
   },
   {
+    name: 'SessionDeleteRequest',
+    declaration: 'export interface SessionDeleteRequest {\n    readonly sessionId: SessionId;\n}',
+  },
+  {
+    name: 'SessionDeleteValue',
+    declaration: 'export interface SessionDeleteValue {\n    readonly deleted: boolean;\n}',
+  },
+  {
     name: 'SessionEndInput',
     declaration: 'export interface SessionEndInput {\n    reason: \'clear\' | \'logout\' | \'prompt_input_exit\' | \'resume\' | \'other\';\n    sessionId: string;\n}',
   },
@@ -11320,6 +11385,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'SessionPersistenceCreateOptions',
     declaration: 'export interface SessionPersistenceCreateOptions {\n    readonly signal?: AbortSignal;\n    readonly inheritedEventCount?: SessionLogOffset;\n    readonly parentSource?: {\n        readonly sessionId: SessionId;\n        readonly endSeq: SessionLogOffset;\n        readonly events: readonly SessionEvent[];\n    };\n}',
+  },
+  {
+    name: 'SessionPersistenceDeleteOptions',
+    declaration: 'export interface SessionPersistenceDeleteOptions {\n    readonly signal?: AbortSignal;\n}',
   },
   {
     name: 'SessionPersistenceListOptions',
@@ -11764,6 +11833,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'SignInErrorCode',
     declaration: 'export type SignInErrorCode = \'no-response\' | \'network\' | \'protocol\' | \'expired\' | \'storage\';',
+  },
+  {
+    name: 'SimulatedAgent',
+    declaration: 'export type SimulatedAgent = typeof SIMULATED_AGENTS[number];',
+  },
+  {
+    name: 'SimulatedAgentOption',
+    declaration: 'export interface SimulatedAgentOption {\n    value: SimulatedAgent;\n    name: string;\n}',
   },
   {
     name: 'SkillCandidate',

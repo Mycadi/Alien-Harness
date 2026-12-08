@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Sélecteur de simulation d'agent",
+    "description": "Ajoute le sélecteur d'identité d'agent de la session actuelle à la rangée d'outils du composeur et le réglage d'identité par défaut à la page du plugin."
+  }
+}

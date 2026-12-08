@@ -150,7 +150,7 @@ export class DeepSeekAdapter<C extends Connection = Connection> extends LlmAdapt
         const response = await fetch(`${messagesApiRoot(connection.baseURL)}/messages`, {
           method: 'POST', signal: live, body: extensions.payload, redirect: 'error',
           headers: {
-            ...attributionHeaders(),
+            ...attributionHeaders(undefined, options.sessionId === undefined ? undefined : String(options.sessionId)),
             'content-type': 'application/json', 'accept': 'text/event-stream',
             'anthropic-version': '2023-06-01',
             ...betas.length === 0 ? {} : { 'anthropic-beta': betas.join(',') },

@@ -1,0 +1,22 @@
+{
+  "formatVersion": 2,
+  "roots": [
+    {"key":"event:agent-simulation/selected","kind":"event","event":"agent-simulation/selected","surface":false,"digest":"9dfceb37ca1db2443016581dbfebbe8ba0eab432a91a832a5c3e949f9f6f3104"}
+  ],
+  "types": [],
+  "nodes": {
+    "0657d3ca5ac4e7bf": {"kind":"primitive","type":"number"},
+    "15495614ccfa9cbd": {"kind":"literal","value":"codex"},
+    "265877d90b42ba97": {"kind":"literal","value":"opencode"},
+    "355f06cb642b6a25": {"kind":"literal","value":"agent-simulation/selected"},
+    "43b35834945c4ae3": {"kind":"literal","value":"workbuddy"},
+    "4badc7806e3ac94d": {"kind":"literal","value":"kiro"},
+    "701f721e9edd0eaa": {"kind":"object","properties":[{"name":"agent","type":"b16db51ff24c619d","optional":false}],"indices":[]},
+    "9dfceb37ca1db244": {"kind":"object","properties":[{"name":"data","type":"701f721e9edd0eaa","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"355f06cb642b6a25","optional":false}],"indices":[]},
+    "aff60ef947c18b01": {"kind":"literal","value":"claude-code"},
+    "b16db51ff24c619d": {"kind":"union","types":["15495614ccfa9cbd","265877d90b42ba97","43b35834945c4ae3","4badc7806e3ac94d","aff60ef947c18b01","da2d19e1ee4eb30c","ed79e1b1956edaad"]},
+    "da2d19e1ee4eb30c": {"kind":"literal","value":"none"},
+    "dacf3d5f3e4ff619": {"kind":"literal","value":true},
+    "ed79e1b1956edaad": {"kind":"literal","value":"trae"}
+  }
+}

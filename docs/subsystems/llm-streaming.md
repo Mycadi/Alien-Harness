@@ -315,7 +315,7 @@ Retry configuration resolves before route registration into an immutable discrim
 
 ## `AppIdentity` — app attribution
 
-The static public application identity every adapter sends to providers ([`packages/llm/llm/src/attribution.ts`](../../packages/llm/llm/src/attribution.ts)). `attributionHeaders(identity?)` maps it to the standard `User-Agent` header only; OpenRouter-specific app attribution headers are intentionally not supported by this contract. The default `APP_IDENTITY` sources its version from the package manifest; every field is a public product fact - no secrets, paths, session ids, or per-user identifiers, and nothing per-request may influence the values. `APP_IDENTITY.suffix` reads `DSH_USER_AGENT_SUFFIX` on each use, and `userAgent()` appends it after the comment; a value that is not an RFC 9110 product token fails the request. The `dsh` launcher sets it to `dsh-profile/<profile>` before any plugin loads, percent-encoding profile-name bytes outside `tchar` and `%` itself, so Desktop sends `deepseek-harness/<version> (+<url>) dsh-profile/desktop` and a profile named `my web` sends `dsh-profile/my%20web`. A dsh subagent child reports its own profile, because child processes do not inherit `DSH_*` variables. The `llm` plugin's volatile `agentSimulation` Config field (`none` by default) lets a user select `workbuddy`, `trae`, `kiro`, `claude-code`, `codex`, or `opencode`; while one is selected, `attributionHeaders()` called without an explicit identity returns that agent's fixed `User-Agent` (and its extra identifying headers) instead of the harness identity, and the selection is read on every call. Settings, General, Interaction and shortcuts edits it.
+The static public application identity every adapter sends to providers ([`packages/llm/llm/src/attribution.ts`](../../packages/llm/llm/src/attribution.ts)). `attributionHeaders(identity?, sessionId?)` maps it to the standard `User-Agent` header only; OpenRouter-specific app attribution headers are intentionally not supported by this contract. The default `APP_IDENTITY` sources its version from the package manifest; every field is a public product fact - no secrets, paths, session ids, or per-user identifiers, and nothing per-request may influence the values. `APP_IDENTITY.suffix` reads `DSH_USER_AGENT_SUFFIX` on each use, and `userAgent()` appends it after the comment; a value that is not an RFC 9110 product token fails the request. The `dsh` launcher sets it to `dsh-profile/<profile>` before any plugin loads, percent-encoding profile-name bytes outside `tchar` and `%` itself, so Desktop sends `deepseek-harness/<version> (+<url>) dsh-profile/desktop` and a profile named `my web` sends `dsh-profile/my%20web`. A dsh subagent child reports its own profile, because child processes do not inherit `DSH_*` variables. `setSessionAttributionOverride(source)` is the one seam through which a plugin replaces the harness identity for requests that name a Session: it registers a reader of that Session's id and returns a disposer. `attributionHeaders(identity, sessionId)` consults the reader only for a request that names a Session and asks for the default identity, so a call passing an explicit identity, and every session-less call — model listing, provider discovery, file upload — keeps the harness identity unchanged. The reader answers with headers or with nothing; nothing means the harness identity stays. `deepseekLlmApiExtensions.registerHeader` accepts only `x-deepseek-harness-` names, which is why `user-agent` needs this seam. The experimental [`agent-simulation` plugin](../../packages/experimental/agent-simulation/README.md) is its consumer: it records the selected identity in the Session log and answers with that agent's fixed `User-Agent`.
 
 ```ts type-equiv
 /**
@@ -1004,6 +1004,47 @@ declare abstract class LlmAdapter {
 ## Cordis API
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
+
+<a id="ctxagentsimulation--agentsimulationservice"></a>
+
+### `ctx.agentSimulation` — `AgentSimulationService`
+
+Owns the selectable agent identities, the default for later sessions, and their write path. Requires `ctx.sessions` and `ctx.sessionProjections`.
+
+```ts cordis-catalog
+/**
+ * Read the complete process-level catalog exposed to current-session UI.
+ * @returns every selectable agent in declaration order, and the current default.
+ */
+@Remote('catalog') catalog(): AgentSimulationCatalog
+
+/**
+ * Switch one live Session to another agent identity, opened as a Remote call
+ * so a caller's Session access is decided before any identity is written.
+ * The call's `session` resource is the Session named by `request.sessionId`,
+ * per {@link AgentSimulationSetRequest}; the session controller's resolver
+ * names it.
+ *
+ * The switch appends `agent-simulation/selected` to the Session log, so
+ * persisted-only Sessions are refused: they have no live log to append to.
+ * @param request - live target Session and the agent id to switch to.
+ * @returns the Session's current selection after the switch.
+ * @throws {RemoteError} `gateway/bad-request` for an unknown agent id or a
+ * Session this process does not hold live; neither call writes.
+ */
+@Remote({ name: 'set' }) setAgent(request: AgentSimulationSetRequest): AgentSimulationSelection
+
+/**
+ * The agent identity one Session's provider requests currently present.
+ * @param session - the session whose recorded selection is read.
+ * @returns the recorded agent, or the configured default before any selection.
+ */
+current(session: Session): SimulatedAgent
+```
+
+Types: [Session](session.md)
+
+Source: [`packages/experimental/agent-simulation/src/index.ts`](../../packages/experimental/agent-simulation/src/index.ts)
 
 <a id="ctxdeepseekllmapiextensions--deepseekllmapiextensionregistry"></a>
 

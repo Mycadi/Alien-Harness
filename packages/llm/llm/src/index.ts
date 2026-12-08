@@ -7,9 +7,6 @@
  */
 
 import { Context } from '@deepseek-ai/cordis'
-import type { Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-settings'
 import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import { deepFreeze } from '@deepseek-ai/dsh-util-values'
 import type {
@@ -35,8 +32,6 @@ import { resolveRetryPolicy } from './retry-policy.ts'
 import type { ResolvedRetryPolicy } from './retry-policy.ts'
 import type { ProviderRequestId } from './brand.ts'
 import { callConfigEquals } from './call-config.ts'
-import { SIMULATED_AGENTS, setAgentSimulationSource } from './attribution.ts'
-import type { SimulatedAgent } from './attribution.ts'
 import type { ConfigureCall, LlmCallConfig, LlmCallConfigAdapterDefaults } from './call-config.ts'
 import { HarnessError } from './error.ts'
 import type { BuiltinLlmFailureCode } from './error.ts'
@@ -176,12 +171,6 @@ export interface PreparedLlmCall {
    * @returns the chunk stream, including the `llm/stream` waterfall.
    */
   stream(options: GenerateOptions): AsyncIterable<StreamChunk>
-}
-
-/** Live LLM runtime preferences. */
-export interface LlmRuntimeConfig {
-  /** Agent whose request identity provider calls send; `none` keeps the harness identity. */
-  agentSimulation: Volatile<SimulatedAgent>
 }
 
 /** One adapter-owned model-resolution generation bound to its eventual stream call. */
@@ -345,11 +334,6 @@ export interface DirectoryRegistrationHandle {
  * API, interceptable via the `llm/stream` waterfall.
  */
 export class LlmRuntime extends TypertRemoteService {
-  /** Live preferences; the browser reads them through the settings form projection. */
-  static Config = z.object({
-    agentSimulation: z.union([...SIMULATED_AGENTS]).default('none').volatile(),
-  })
-
   private adapters = new Map<string, AdapterRegistration>()
   private directory = new Map<string, LlmConfigurableProvider>()
   private discoveries = new Map<
@@ -357,15 +341,8 @@ export class LlmRuntime extends TypertRemoteService {
     (request: LlmModelDiscoveryRequest, signal?: AbortSignal) => Promise<readonly LlmDiscoveredModel[]>
   >()
 
-  /**
-   * @param ctx - owning Cordis Context.
-   * @param config - live preferences; absent when constructed outside the Loader.
-   */
-  constructor(ctx: Context, config?: LlmRuntimeConfig) {
+  constructor(ctx: Context) {
     super(ctx, 'llm')
-    if (config === undefined) return
-    ctx.effect(() => setAgentSimulationSource(() => config.agentSimulation.get()), 'llm: agent simulation')
-    ctx.inject(['settings'], (child) => { child.effect(() => child.settings.configure({ auto: false }, ctx.fiber)) })
   }
 
   /** Notify topology observers without letting one broken listener veto the commit. */

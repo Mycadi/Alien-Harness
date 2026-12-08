@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Simulação de agente",
+    "description": "Escolha uma identidade de agente por sessão; as solicitações de modelo dessa sessão são enviadas como essa identidade."
+  }
+}

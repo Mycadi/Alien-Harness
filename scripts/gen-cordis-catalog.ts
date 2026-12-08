@@ -121,6 +121,7 @@ export const SERVICE_PAGE: Record<string, string> = {
   webApp: 'web-server.md',
   llm: 'llm-streaming.md',
   piAiProviders: 'llm-streaming.md',
+  agentSimulation: 'llm-streaming.md',
   lsp: 'lsp.md',
   messageFeedback: 'feedback.md',
   sessionFeedback: 'feedback.md',
@@ -1257,6 +1258,13 @@ export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
   InsertReferenceRequest: 'event-local request contract is owned by packages/client/ui-input-trigger/src/types.ts',
   ConsumeTokenRequest: 'event-local request contract is owned by packages/client/ui-input-trigger/src/types.ts',
   InsertTextRequest: 'event-local request contract is owned by packages/client/ui-input-trigger/src/types.ts',
+  SimulatedAgent: 'simulated coding-agent identities are owned by packages/experimental/agent-simulation/src/types.ts',
+  AgentSimulationCatalog: 'selectable identity directory is owned by packages/experimental/agent-simulation/src/types.ts',
+  AgentSimulationSelection: 'session identity projection is owned by packages/experimental/agent-simulation/src/types.ts',
+  AgentSimulationSetRequest: 'identity write request is owned by packages/experimental/agent-simulation/src/types.ts',
+  SessionDeleteRequest: 'deletion request contract is owned by packages/api/session-controller/src/types.ts',
+  SessionDeleteValue: 'deletion response contract is owned by packages/api/session-controller/src/types.ts',
+  SessionPersistenceDeleteOptions: 'deletion options contract is owned by packages/session/session-persistence/src/index.ts',
   AgentHandle: 'agent ownership handle is owned by packages/core/agent/README.md',
   McpManagedServerStatus: 'managed-server status union is owned by packages/mcp/mcp-manager/README.md',
   McpManagedServerEntry: 'managed server entry fields are owned by packages/mcp/mcp-manager/README.md',
@@ -1576,6 +1584,17 @@ export function walkPartitionProblems(input: WalkPartitionInput, maps: WalkParti
 }
 
 /**
+ * Collapse CRLF to LF: source JSDoc is embedded verbatim, so a checkout with
+ * CRLF line endings (`core.autocrlf`) would otherwise make every generated
+ * region platform-dependent.
+ * @param content - one generated artifact's content.
+ * @returns the same content with LF-only line endings.
+ */
+export function normalizeLineEndings(content: string): string {
+  return content.replaceAll('\r\n', '\n')
+}
+
+/**
  * Compute every generated artifact: the inherited-tier page, the model-facing
  * runtime API module, plus, per mapped subsystems page, the pair's two updated
  * documents with the injected region. Fail-loud partition checks live here: an
@@ -1646,7 +1665,7 @@ export function computeOutputs(): [string, string][] {
     }
   }
   if (problems.length > 0) throw new Error(`gen-cordis-catalog: ${problems.length} page violation(s):\n${problems.map(p => `  ${p}`).join('\n')}`)
-  return outputs
+  return outputs.map(([out, content]) => [out, normalizeLineEndings(content)])
 }
 
 /** CLI entry: default regenerates every artifact, `--check` fails if any is
@@ -1657,7 +1676,7 @@ export function computeOutputs(): [string, string][] {
 export function main(): void {
   const outputs: [string, string][] = [
     ...computeOutputs(),
-    ...renderCordisCoreApiPages(),
+    ...[...renderCordisCoreApiPages()].map(([out, content]) => [out, normalizeLineEndings(content)] as [string, string]),
   ]
   if (process.argv.includes('--check')) {
     const stale: string[] = []

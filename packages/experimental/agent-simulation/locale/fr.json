@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Service de simulation d'agent",
+    "description": "Enregistre l'identité d'agent de chaque session et remplacez les en-têtes d'attribution de ses requêtes."
+  }
+}

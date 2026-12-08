@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.3/agent-simulation-plugin/guide.md
+/:
+  en: 5bec30143c51b187
+  zh: 25b8d88a80c31499
+/agent-simulation-moves-into-an-experimental-plugin:
+  en: c60787dc3882f97f
+  zh: 677695675b2e4063
+/agent-simulation-moves-into-an-experimental-plugin/change:
+  en: cdcb426a227a1167
+  zh: 11631f348b087968
+/agent-simulation-moves-into-an-experimental-plugin/migration:
+  en: db0893752864b2b3
+  zh: 24b09dda90e22298

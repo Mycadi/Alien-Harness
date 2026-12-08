@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Agent-Simulationsdienst",
+    "description": "Zeichnet die Agentenidentität jeder Session auf und ersetzt die Zuordnungs-Header ihrer Anfragen."
+  }
+}

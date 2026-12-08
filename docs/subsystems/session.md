@@ -957,6 +957,18 @@ workspaceDesktop(): { name: string; available: boolean; fileManager: 'finder' | 
 @Remote('rename') rename(request: SessionRenameRequest): Promise<SessionRenameValue>
 
 /**
+ * Permanently delete one Session this Host stores. Irreversible: the stored
+ * log and its backend artifacts are removed, so the id no longer resolves in
+ * any list, read, or resume. Any work still running stops first — this Host
+ * releases the Session's Agent, which cancels its turn — the Workspace
+ * projection forgets the id, and connected Clients drop the row through the
+ * ordinary removal broadcast. The scope is this Host's storage only.
+ * @param request - Session identity to delete.
+ * @returns whether a stored Session was removed; an absent identity resolves `false`.
+ */
+@Remote('delete') delete(request: SessionDeleteRequest): Promise<SessionDeleteValue>
+
+/**
  * Fork one cold-readable exact event prefix into a new Session. An omitted
  * boundary selects the latest completed-turn prefix; an open cut receives
  * synthetic fork closers.

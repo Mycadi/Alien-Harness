@@ -636,6 +636,18 @@ archiveSession(sessionId: SessionId, options: ArchiveSessionOptions = {}): Promi
 unarchiveSession(sessionId: SessionId): Promise<void>
 
 /**
+ * Forget one Session that no longer exists because its storage was deleted:
+ * drop it from the registry-global archive and pin sets, detach it from every
+ * workspace account, and release the header and path entries that named it.
+ * Removing an id cannot introduce an unknown one, so an id this registry never
+ * saw resolves without writing. The caller deletes the Session's storage
+ * separately; this method only repairs the navigation projection.
+ * @param sessionId - the removed Session.
+ * @returns resolution after every registry write the cleanup needed.
+ */
+forgetSession(sessionId: SessionId): Promise<void>
+
+/**
  * Pin one session durably, prepending it to the registry-global pin set.
  * The session must exist (live or in session persistence) and must not be
  * archived. An already pinned id resolves without writing or reordering.

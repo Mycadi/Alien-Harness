@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import type { ComponentProps } from 'react'
 import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
 import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -620,24 +619,4 @@ it('labels uncertain settings saves without claiming they were not written', () 
 it('does not describe a saved selection that failed to apply as unsaved', () => {
   expect(zh['desktop.channel.result.apply']).toBe('设置保存异常')
   expect(en['desktop.channel.result.apply']).toBe('Settings save error')
-})
-
-describe('AgentSimulationRow', () => {
-  it('lists every agent, selects one, and reports a refused save', async () => {
-    const { AgentSimulationRow } = await import('../src/client/AgentSimulationRow.tsx')
-    const calls: string[] = []
-    const props: ComponentProps<typeof AgentSimulationRow> = {
-      useAgentSimulation: bindSnapshotSelector(createSnapshotStore('none')),
-      setAgentSimulation: (id: string) => { calls.push(id); return Promise.reject(new Error('refused')) },
-      t: (key: keyof typeof en) => en[key],
-    } as unknown as ComponentProps<typeof AgentSimulationRow>
-    render(<AgentSimulationRow {...props} />)
-    fireEvent.click(screen.getByRole('button', { name: /None/ }))
-    for (const label of ['WorkBuddy', 'Trae', 'Kiro', 'Claude Code', 'Codex', 'OpenCode']) {
-      expect(screen.getByText(label)).toBeTruthy()
-    }
-    fireEvent.click(screen.getByText('Codex'))
-    expect(calls).toEqual(['codex'])
-    expect(await screen.findByRole('alert')).toBeTruthy()
-  })
 })

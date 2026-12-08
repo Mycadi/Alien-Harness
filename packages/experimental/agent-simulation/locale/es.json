@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Servicio de simulación de agente",
+    "description": "Registra la identidad de agente de cada sesión y reemplaza las cabeceras de atribución de sus solicitudes."
+  }
+}

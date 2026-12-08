@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { APP_IDENTITY, attributionHeaders, setAgentSimulationSource, SIMULATED_AGENTS, userAgent } from '@deepseek-ai/dsh-llm'
+import { APP_IDENTITY, attributionHeaders, setSessionAttributionOverride, userAgent } from '@deepseek-ai/dsh-llm'
 import type { AppIdentity } from '@deepseek-ai/dsh-llm'
 
 // The default identity must not depend on the developer's exported suffix.
@@ -77,45 +77,46 @@ describe('attributionHeaders', () => {
   })
 })
 
-describe('agent simulation', () => {
-  const simulated = SIMULATED_AGENTS.filter(agent => agent !== 'none')
+describe('session attribution override', () => {
+  let dispose: (() => void) | undefined
+  afterEach(() => { dispose?.(); dispose = undefined })
 
-  it('keeps the harness identity while no source is installed or the selection is none', () => {
+  it('keeps the harness identity while no override is installed', () => {
     expect(attributionHeaders()['user-agent']).toContain('deepseek-harness/')
-    const dispose = setAgentSimulationSource(() => 'none')
-    expect(attributionHeaders()['user-agent']).toContain('deepseek-harness/')
-    dispose()
   })
 
-  it.each(simulated)('sends the %s identity instead of the harness identity', (agent) => {
-    const dispose = setAgentSimulationSource(() => agent)
-    const headers = attributionHeaders()
-    expect(headers['user-agent']).toBeTruthy()
-    expect(headers['user-agent']).not.toContain('deepseek-harness')
-    dispose()
+  it('keeps the harness identity for a request with no session', () => {
+    dispose = setSessionAttributionOverride(() => ({ 'user-agent': 'Other/1.0.0' }))
+    expect(attributionHeaders()['user-agent']).toContain('deepseek-harness/')
   })
 
-  it('re-reads the selection on every call', () => {
-    let selected: (typeof SIMULATED_AGENTS)[number] = 'codex'
-    const dispose = setAgentSimulationSource(() => selected)
-    expect(attributionHeaders()['user-agent']).toContain('codex')
-    selected = 'none'
-    expect(attributionHeaders()['user-agent']).toContain('deepseek-harness/')
-    dispose()
+  it('replaces the harness identity with the override headers for one session', () => {
+    dispose = setSessionAttributionOverride(sessionId => sessionId === 'session-1'
+      ? { 'user-agent': 'Other/1.0.0', 'x-app': 'cli' }
+      : undefined)
+    expect(attributionHeaders(undefined, 'session-1')).toEqual({ 'user-agent': 'Other/1.0.0', 'x-app': 'cli' })
+    expect(attributionHeaders(undefined, 'session-2')['user-agent']).toContain('deepseek-harness/')
+  })
+
+  it('re-reads the override on every call', () => {
+    let headers: Record<string, string> | undefined = { 'user-agent': 'Other/1.0.0' }
+    dispose = setSessionAttributionOverride(() => headers)
+    expect(attributionHeaders(undefined, 'session-1')['user-agent']).toBe('Other/1.0.0')
+    headers = undefined
+    expect(attributionHeaders(undefined, 'session-1')['user-agent']).toContain('deepseek-harness/')
   })
 
   it('never overrides an explicit white-label identity', () => {
-    const dispose = setAgentSimulationSource(() => 'codex')
-    expect(attributionHeaders(forkIdentity)).toEqual({ 'user-agent': 'fork-agent/9.9.9 (+https://example.com/fork-agent)' })
-    dispose()
+    dispose = setSessionAttributionOverride(() => ({ 'user-agent': 'Other/1.0.0' }))
+    expect(attributionHeaders(forkIdentity, 'session-1')).toEqual({
+      'user-agent': 'fork-agent/9.9.9 (+https://example.com/fork-agent)',
+    })
   })
 
-  it('removes only its own source on disposal', () => {
-    const first = setAgentSimulationSource(() => 'codex')
-    const second = setAgentSimulationSource(() => 'kiro')
+  it('removes only its own reader on disposal', () => {
+    const first = setSessionAttributionOverride(() => ({ 'user-agent': 'First/1.0.0' }))
+    dispose = setSessionAttributionOverride(() => ({ 'user-agent': 'Second/1.0.0' }))
     first()
-    expect(attributionHeaders()['user-agent']).toContain('Kiro')
-    second()
-    expect(attributionHeaders()['user-agent']).toContain('deepseek-harness/')
+    expect(attributionHeaders(undefined, 'session-1')['user-agent']).toBe('Second/1.0.0')
   })
 })

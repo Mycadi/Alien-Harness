@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Agent-Simulationsauswahl",
+    "description": "Fügt der Werkzeugzeile des Eingabefelds die Agentenidentitätsauswahl der aktuellen Session und der Plugin-Seite die Einstellung der Standardidentität hinzu."
+  }
+}

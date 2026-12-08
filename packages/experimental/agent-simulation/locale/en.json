@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Agent simulation service",
+    "description": "Record each Session's agent identity and replace the attribution headers on its requests."
+  }
+}

@@ -1,0 +1,5 @@
+- insert:
+    - id: agent-simulation
+      name: '@deepseek-ai/dsh-agent-simulation'
+    - id: ui-agent-simulation
+      name: '@deepseek-ai/dsh-client-ui-agent-simulation'
