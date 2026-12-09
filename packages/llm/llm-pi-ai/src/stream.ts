@@ -48,6 +48,9 @@ const LEADING_HTTP_STATUS = /^[45]\d\d\b/
 // us capture the cause ourselves), classify on `code`/`cause` instead of text.
 function classifyPiAiError(message: string): BuiltinLlmFailureCode {
   const statusSource = LEADING_HTTP_STATUS.exec(message)?.[0] ?? message
+  // Anthropic's abuse classifier rejects the whole request with this wording (relayed unchanged by
+  // gateways). The same context is refused again, so it is a content refusal, not an unknown error.
+  if (/automated systems flagged that it may violate/i.test(message)) return 'CONTENT_REFUSED'
   if (/\b(?:401|403)\b/.test(statusSource)) return 'AUTH'
   if (isQuotaExceededError(message)) return QUOTA_EXCEEDED_CODE
   if (/\b429\b/.test(statusSource) || /rate.?limit/i.test(message)) return 'RATE_LIMIT'

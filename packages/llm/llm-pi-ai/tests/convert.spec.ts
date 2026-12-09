@@ -899,6 +899,13 @@ describe('mapStopReason / mapUsage', () => {
       .toEqual({ kind: 'error', failure: { message: 'pi-ai stream error', code: 'PI_AI_ERROR' } })
   })
 
+  it('maps an upstream policy block to CONTENT_REFUSED, which is not retried', () => {
+    expect(mapStopReason(assistant({
+      stopReason: 'error',
+      errorMessage: "This request was blocked as our automated systems flagged that it may violate Anthropic's Terms of Service restrictions on developing competing model products.",
+    }))).toMatchObject({ kind: 'error', failure: { code: 'CONTENT_REFUSED' } })
+  })
+
   it('maps routable HTTP-ish error messages to stable codes', () => {
     expect(mapStopReason(assistant({ stopReason: 'error', errorMessage: 'HTTP 401: bad key' })))
       .toMatchObject({ kind: 'error', failure: { code: 'AUTH' } })
