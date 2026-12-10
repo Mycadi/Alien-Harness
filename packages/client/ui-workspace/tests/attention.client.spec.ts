@@ -8,6 +8,7 @@ const idle: AttentionStatus = { pendingInteraction: undefined, completionUnread:
 interface SessionRowFacts {
   readonly title?: string
   readonly parentId?: string
+  readonly origin?: 'side' | 'subagent'
   readonly updatedAt?: number
   /** Whether the main view currently shows this Session. */
   readonly main?: boolean
@@ -17,6 +18,7 @@ const sessions = (rows: Record<string, SessionRowFacts>): AttentionSessionList =
   byId: Object.fromEntries(Object.entries(rows).map(([id, row]) => [id, {
     displayTitle: row.title ?? id, updatedAt: row.updatedAt ?? 0,
     ...(row.parentId === undefined ? {} : { parentId: row.parentId }),
+    ...(row.origin === undefined ? {} : { origin: row.origin }),
     ...(row.main === true ? { retainedBy: { mainView: 1 } } : {}),
   }])),
 })
@@ -47,16 +49,18 @@ describe('deriveAttentionRows', () => {
     expect(rows.slice(0, 3).map(row => row.id)).toEqual(['urgent', `s${ids.length - 1}`, `s${ids.length - 2}`])
   })
 
-  it('reports a subagent on its top-level Session at the most urgent state and skips unknown Sessions', () => {
+  it('reports top-level Sessions own states and skips subagent rows and unknown Sessions', () => {
     const rows = deriveAttentionRows(new Map<string, AttentionStatus>([
-      ['parent', { ...idle, completionUnread: true }],
-      ['child', { ...idle, pendingInteraction: { kind: 'approval' } }],
+      ['parent', { ...idle, pendingInteraction: { kind: 'approval' } }],
+      ['child', { ...idle, completionUnread: true }],
       ['grandchild', { ...idle, completionUnread: true }],
       ['orphan', { ...idle, completionUnread: true }],
       ['ghost', { ...idle, completionUnread: true }],
       ['loop-a', { ...idle, completionUnread: true }],
     ]), sessions({
-      parent: { title: 'Parent' }, child: { parentId: 'parent' }, grandchild: { parentId: 'child' },
+      parent: { title: 'Parent' },
+      child: { parentId: 'parent', origin: 'subagent' },
+      grandchild: { parentId: 'child', origin: 'subagent' },
       orphan: { parentId: 'missing', title: 'Orphan' },
       'loop-a': { parentId: 'loop-b' }, 'loop-b': { parentId: 'loop-a' },
     }))
@@ -66,12 +70,27 @@ describe('deriveAttentionRows', () => {
     ])
   })
 
+  it('leaves a delegated member completion to the application, not the tray', () => {
+    const rows = deriveAttentionRows(new Map<string, AttentionStatus>([
+      ['captain', idle],
+      ['member-a', { ...idle, completionUnread: true }],
+      ['member-b', { ...idle, completionUnread: true, completionFailed: true }],
+      ['member-c', { ...idle, pendingInteraction: { kind: 'question' } }],
+    ]), sessions({
+      captain: { title: 'Captain', updatedAt: 1 },
+      'member-a': { parentId: 'captain', origin: 'subagent' },
+      'member-b': { parentId: 'captain', origin: 'subagent' },
+      'member-c': { parentId: 'captain', origin: 'subagent' },
+    }))
+    expect(rows).toEqual([])
+  })
+
   it('skips the Session the main view shows and reports the others regardless of window focus', () => {
     const rows = deriveAttentionRows(new Map<string, AttentionStatus>([
       ['open', { ...idle, pendingInteraction: { kind: 'approval' } }],
       ['open-child', { ...idle, completionUnread: true }],
       ['closed', { ...idle, completionUnread: true }],
-    ]), sessions({ open: { title: 'Open', main: true }, 'open-child': { parentId: 'open' }, closed: { title: 'Closed' } }))
+    ]), sessions({ open: { title: 'Open', main: true }, 'open-child': { parentId: 'open', origin: 'subagent' }, closed: { title: 'Closed' } }))
     expect(rows).toEqual([{ id: 'closed', title: 'Closed', state: 'completed' }])
   })
 

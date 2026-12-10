@@ -26,6 +26,8 @@ export interface AttentionStatus {
 export interface AttentionSession<Id extends string = string> {
   readonly displayTitle: string
   readonly parentId?: Id
+  /** Durable origin; `subagent` marks a delegated child Session. */
+  readonly origin?: 'side' | 'subagent'
   readonly updatedAt: number
   /** Local reference-source counts; `mainView` marks the Session the main view currently shows. */
   readonly retainedBy?: { readonly mainView?: number }
@@ -71,10 +73,11 @@ function topLevel<Id extends string>(id: Id, byId: Readonly<Record<Id, Attention
 
 /**
  * Collapse Session status into the tray reminder rows.
- * A subagent's request or completion is reported on its top-level Session, because that is the Session the user opens.
+ * Only a top-level Session's own request or completion is reported, because that is the Session the user opens;
+ * a subagent's own work stays in the application. Requests already shown on the top-level Session still surface.
  * The Session the main view already shows is skipped: the user is looking at it, whether or not the window is in front.
  * @param status - Session status table.
- * @param sessions - Session list rows used for titles, parent links, and main-view retention.
+ * @param sessions - Session list rows used for titles, parent links, origins, and main-view retention.
  * @returns At most {@link ATTENTION_ROW_LIMIT} rows, most urgent then most recent first; Sessions absent from the list are skipped.
  */
 export function deriveAttentionRows<Id extends string>(
@@ -85,6 +88,7 @@ export function deriveAttentionRows<Id extends string>(
   for (const [id, entry] of status) {
     const state = stateOf(entry)
     if (state === undefined) continue
+    if (sessions.byId[id]?.origin === 'subagent') continue
     const top = topLevel(id, sessions.byId)
     if (top === undefined || (sessions.byId[top].retainedBy?.mainView ?? 0) > 0) continue
     const previous = merged.get(top)
