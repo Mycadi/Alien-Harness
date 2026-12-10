@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用此包
 
-`defaultAgent`（`none`、`workbuddy`、`trae`、`kiro`、`claude-code`、`codex` 或 `opencode`）是 Session 在记录自己的选择之前对外呈现的身份。`none` 保持 harness 自身的身份。插件自己的设置面写入这个字段；`cordis.yml` 条目也可以设置它。
+`defaultAgent`（`none`、`workbuddy`、`doubao-work`、`trae`、`kiro`、`claude-code`、`codex` 或 `opencode`）是 Session 在记录自己的选择之前对外呈现的身份。`none` 保持 harness 自身的身份。插件自己的设置面写入这个字段；`cordis.yml` 条目也可以设置它。
 
 `catalog()` 返回每个可选 Agent 及其显示名称，以及当前生效的默认值。`agentSimulation` Session 投影携带 `currentValue`（最后一次记录的选择，之前没有记录时是 `defaultAgent`）和 `recorded`（Session 仍跟随默认值时为 false）。这个键不存在表示插件未被组合，Client 据此隐藏控件。
 

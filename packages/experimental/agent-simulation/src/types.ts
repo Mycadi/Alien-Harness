@@ -15,7 +15,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
  * Coding agents whose provider-request identity a user may select in place of
  * the harness's own. `none` keeps the harness identity.
  */
-export const SIMULATED_AGENTS = ['none', 'workbuddy', 'trae', 'kiro', 'claude-code', 'codex', 'opencode'] as const
+export const SIMULATED_AGENTS = ['none', 'workbuddy', 'doubao-work', 'trae', 'kiro', 'claude-code', 'codex', 'opencode'] as const
 
 /** Selected simulated agent id; `none` sends the harness's own identity. */
 export type SimulatedAgent = typeof SIMULATED_AGENTS[number]

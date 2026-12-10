@@ -9,8 +9,8 @@
   en: 1387c4505dde2faf
   zh: 48570fa1c13d6910
 /session-persistence-event-catalog/persistence-type-fingerprints:
-  en: ff21b3fbeb65a923
-  zh: 2b4786ebe5c3c05b
+  en: cc0e2bc38d4d0968
+  zh: a48181f008a2199b
 /session-persistence-event-catalog/event-envelope:
   en: 7b7caed05ef68351
   zh: 07ea9ddacce164d1
@@ -39,8 +39,8 @@
   en: dfed8a5a00942bac
   zh: dfed8a5a00942bac
 /session-persistence-event-catalog/events/agent-simulation/agent-simulation-selected-log-only:
-  en: 638dd1b2fc19c213
-  zh: b786bc1bc4f264e6
+  en: c7c003e0cb3b7f0a
+  zh: 1b168e83913e2d97
 /session-persistence-event-catalog/events/approval:
   en: 9d2ec4c4c3664b9f
   zh: 9d2ec4c4c3664b9f
@@ -525,8 +525,11 @@
   en: aae8924fd5eb9013
   zh: aae8924fd5eb9013
 /session-persistence-event-catalog/resolved-persistence-types/disposed:
-  en: 718e976de2998f50
-  zh: 718e976de2998f50
+  en: 5b48b65c07fc431d
+  zh: 5b48b65c07fc431d
+/session-persistence-event-catalog/resolved-persistence-types/doubao-work:
+  en: 4192ba5fb3ce3b0c
+  zh: 4192ba5fb3ce3b0c
 /session-persistence-event-catalog/resolved-persistence-types/draft:
   en: 8a28523ef954157f
   zh: 8a28523ef954157f
@@ -1389,11 +1392,11 @@
   en: 8e07874aa7841b0b
   zh: d93527a0f8837075
 /session-persistence-event-catalog/resolved-persistence-types/shareviewerprincipal:
-  en: a61b6bd7fa76b833
-  zh: 4b6de430a3579bcd
+  en: d780e3cbc545838c
+  zh: d27eec8dc0035b6b
 /session-persistence-event-catalog/resolved-persistence-types/simulatedagent:
-  en: fe02d4ab3e814b34
-  zh: cba0861e14d52f0d
+  en: a278140c91a4eedd
+  zh: 8b177c80b3cedce9
 /session-persistence-event-catalog/resolved-persistence-types/skillcatalogsource:
   en: 615f4a7645b94dab
   zh: 9e93a88507f2bca4
@@ -1599,11 +1602,11 @@
   en: a74e3dfa51c987af
   zh: 6c3c87974d7a7260
 /session-persistence-event-catalog/resolved-persistence-types/active~2:
-  en: 537c655cf474d9c6
-  zh: fd97eb62bff5718f
+  en: a4b00e5d2825cf69
+  zh: dd43dde49063b50e
 /session-persistence-event-catalog/resolved-persistence-types/agent:
-  en: 4eb3677a053e15e0
-  zh: 30e8d7560cf74ad1
+  en: 9d80fb2cccc60d38
+  zh: 7a9681a92236f1b8
 /session-persistence-event-catalog/resolved-persistence-types/agentpreset:
   en: 1282a0b3d5fa8d4d
   zh: aa533aea643dbefb
@@ -2277,11 +2280,11 @@
   en: 262674d04f7fbb5a
   zh: c0d21358b41dab00
 /session-persistence-event-catalog/resolved-persistence-types/type-agent-preset-selected:
-  en: 64f9b01e8a994bcf
-  zh: 4505e32fa4650ea9
+  en: 32d370df9831a609
+  zh: 302a6e2f892a2d22
 /session-persistence-event-catalog/resolved-persistence-types/type-agent-simulation-selected:
-  en: f9c8d811984ec620
-  zh: ce73de6430fa8914
+  en: e64b9bc7291254a2
+  zh: 116d9827fd2c3da5
 /session-persistence-event-catalog/resolved-persistence-types/type-agent-inbox-spliced:
   en: da13d71fbc918b15
   zh: 0e87887a7b45b362

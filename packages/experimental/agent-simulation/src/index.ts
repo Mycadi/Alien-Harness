@@ -62,6 +62,7 @@ declare module '@deepseek-ai/dsh-session/types' {
  */
 const SIMULATED_HEADERS: Record<Exclude<SimulatedAgent, 'none'>, Record<string, string>> = {
   'workbuddy': { 'user-agent': 'WorkBuddy/1.0.0' },
+  'doubao-work': { 'user-agent': 'DoubaoWork/2.40.7' },
   'trae': { 'user-agent': 'Trae/1.0.0' },
   'kiro': { 'user-agent': 'Kiro/0.8.0' },
   'claude-code': { 'user-agent': 'claude-cli/2.0.76 (external, cli)', 'x-app': 'cli' },
@@ -73,6 +74,7 @@ const SIMULATED_HEADERS: Record<Exclude<SimulatedAgent, 'none'>, Record<string, 
 const AGENT_NAMES: Record<SimulatedAgent, string> = {
   'none': 'None',
   'workbuddy': 'WorkBuddy',
+  'doubao-work': 'Doubao Work',
   'trae': 'Trae',
   'kiro': 'Kiro',
   'claude-code': 'Claude Code',

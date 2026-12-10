@@ -203,6 +203,7 @@ describe('agent simulation catalog', () => {
     const catalog = ctx.agentSimulation.catalog()
     expect(catalog.options.map(option => option.value)).toEqual([...SIMULATED_AGENTS])
     expect(catalog.options.find(option => option.value === 'claude-code')?.name).toBe('Claude Code')
+    expect(catalog.options.find(option => option.value === 'doubao-work')?.name).toBe('Doubao Work')
     expect(catalog.defaultAgent).toBe('codex')
   })
 })
@@ -252,6 +253,12 @@ describe('agent simulation attribution override', () => {
 
     ctx.agentSimulation.setAgent({ sessionId: session.id, agent: 'none' })
     expect(attributionHeaders(undefined, String(session.id))).toEqual({ 'user-agent': userAgent(APP_IDENTITY) })
+  })
+
+  it('presents the doubao-work identity as its own User-Agent', async () => {
+    const ctx = await mounted({ config: { defaultAgent: 'doubao-work' } })
+    const session = (await agentFor(ctx, 'sim-doubao')).session
+    expect(attributionHeaders(undefined, String(session.id))).toEqual({ 'user-agent': 'DoubaoWork/2.40.7' })
   })
 
   it('keeps the harness identity for a request with no session and for an unknown session', async () => {

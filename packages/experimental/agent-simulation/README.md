@@ -25,7 +25,7 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-`defaultAgent` (`none`, `workbuddy`, `trae`, `kiro`, `claude-code`, `codex`, or `opencode`) is the identity a Session presents until it records a selection of its own. `none` keeps the harness's own identity. The plugin's own settings surface writes this field; a `cordis.yml` entry may set it too.
+`defaultAgent` (`none`, `workbuddy`, `doubao-work`, `trae`, `kiro`, `claude-code`, `codex`, or `opencode`) is the identity a Session presents until it records a selection of its own. `none` keeps the harness's own identity. The plugin's own settings surface writes this field; a `cordis.yml` entry may set it too.
 
 `catalog()` returns every selectable agent with its display name plus the effective default. The `agentSimulation` Session projection carries `currentValue`, the last recorded selection or `defaultAgent` before one, and `recorded`, which is false while the Session still follows the default. Key absence means the plugin is not composed, so a client hides the control.
 
