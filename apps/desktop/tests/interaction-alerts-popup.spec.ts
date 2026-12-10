@@ -120,10 +120,10 @@ it('keeps a reported width for the next open and ignores one reported while hidd
   const f = setup()
   popup!.setState({ enabled: true, rows })
   const window = fixture.windows[0]!
-  f.resize(250)
+  f.resize(200)
   expect(window.setBounds).not.toHaveBeenCalled()
   popup!.show()
-  expect(window.setBounds).toHaveBeenLastCalledWith(expect.objectContaining({ width: 250 }))
+  expect(window.setBounds).toHaveBeenLastCalledWith(expect.objectContaining({ width: 200 }))
   const foreign = { sender: new fixture.FakeWindow({ webPreferences: { preload: '' } }).webContents, senderFrame: window.webContents.mainFrame }
   fixture.listeners.get(ALERTS_POPUP_IPC.resize)!(foreign, 300)
   expect(window.setBounds).toHaveBeenCalledTimes(1)

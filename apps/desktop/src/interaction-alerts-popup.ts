@@ -14,7 +14,7 @@ export const ALERTS_POPUP_IPC = {
 } as const
 
 /** Widest popup; longer content is clipped by the document. */
-export const ALERTS_POPUP_MAX_WIDTH = 328
+export const ALERTS_POPUP_MAX_WIDTH = 230
 /** Narrowest popup, also the width before the document reports its own. */
 export const ALERTS_POPUP_MIN_WIDTH = 160
 /** Header height in CSS pixels, matching `alerts-popup.css`. */
