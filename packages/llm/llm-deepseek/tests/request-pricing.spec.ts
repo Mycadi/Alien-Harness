@@ -34,15 +34,16 @@ function connection(config: Omit<Config, 'models'> = {}): ReturnType<typeof reso
 }
 
 describe('DeepSeek request-image pricing', () => {
-  it('prices an uncatalogued model as its text-only substitution', () => {
+  it('prices an uncatalogued model like an image-capable model with default limits', () => {
     const image = ref('photo', 1920, 1080)
     const prices = deepSeekImageRequestPricing(connection(), 'unlisted').priceImages([block(image)])
-    expect(prices).toEqual([{ visualTokens: 0, text: textOnlyImageText(image) }])
+    expect(prices[0]?.visualTokens).toBeGreaterThan(0)
+    expect(prices).toEqual(deepSeekImageRequestPricing(resolveAdapterOptions({ models: [{ id: 'unlisted' }] }), 'unlisted').priceImages([block(image)]))
   })
 
   it('prices a catalogued text-only model as its text-only substitution', () => {
     const image = ref('photo', 1920, 1080)
-    const options = resolveAdapterOptions({ models: [{ id: 'text-only' }] })
+    const options = resolveAdapterOptions({ models: [{ id: 'text-only', inputModalities: ['text'] }] })
     const prices = deepSeekImageRequestPricing(options, 'text-only').priceImages([block(image)])
     expect(prices).toEqual([{ visualTokens: 0, text: textOnlyImageText(image) }])
   })
@@ -144,5 +145,7 @@ it('exposes the same image dimensions and byte budget used by DeepSeek request p
   expect(provider.imageRequestTarget('deepseek', 'vision', source)).toEqual({
     width: 100, height: 100, maxImageBytes: 32 * 1024 * 1024, imageTargetBytes: 50_000,
   })
-  expect(() => provider.imageRequestTarget('deepseek', 'missing', source)).toThrow('no declared image projection')
+  expect(provider.imageRequestTarget('deepseek', 'missing', source)).toEqual({
+    width: 1000, height: 1000, maxImageBytes: 32 * 1024 * 1024, imageTargetBytes: 2 * 1024 * 1024,
+  })
 })

@@ -59,13 +59,13 @@ describe('with a listing', () => {
 
   it('keeps this build\'s values for fields a listing omits', () => {
     const [pro] = resolve([{ id: 'deepseek-v4-pro', api_capabilities: { anthropic_messages: {} } }]).offered
-    expect(pro).toMatchObject({ name: 'DeepSeek-V4-Pro', contextWindow: 1_048_576, inputModalities: ['text'] })
+    expect(pro).toMatchObject({ name: 'DeepSeek-V4-Pro', contextWindow: 1_048_576, inputModalities: ['text', 'image'] })
     expect(pro).not.toHaveProperty('maxTokens')
   })
 
   it('serves a minimally declared vouched model with request defaults only', () => {
     expect(resolve([{ id: 'deepseek-v5', api_capabilities: { anthropic_messages: {} }, ...requires('0.1.0') }]).offered)
-      .toEqual([{ id: 'deepseek-v5', inputModalities: ['text'] }])
+      .toEqual([{ id: 'deepseek-v5', inputModalities: ['text', 'image'], imageTargetBytes: 2 * 1024 * 1024 }])
   })
 
   it('bounds the request default by a smaller output capability', () => {

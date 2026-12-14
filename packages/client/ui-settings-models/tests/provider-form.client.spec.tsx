@@ -333,7 +333,7 @@ describe('reasoningLevelChoices', () => {
 })
 
 describe('model list editing', () => {
-  it('changes image input without rewriting a neighboring model declaration', async () => {
+  it('clears image input without rewriting a neighboring model declaration', async () => {
     const neighbor = { id: 'vision', input: ['image'], name: 'Kept vision model' }
     const { mutate } = await mountSection({
       providers: { openai: { models: [{ id: 'preview' }, neighbor] } },
@@ -345,7 +345,7 @@ describe('model list editing', () => {
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     expect(firstMutate(mutate).ops).toEqual([{
       op: 'set', path: ['providers', 'openai', 'models'],
-      value: [{ id: 'preview', input: ['text', 'image'] }, neighbor],
+      value: [{ id: 'preview', input: ['text'] }, neighbor],
     }])
   })
 
@@ -369,7 +369,7 @@ describe('model list editing', () => {
     expect(firstMutate(mutate)).toMatchObject({
       ns: 'llm-pi-ai',
       expectedRevision: 3,
-      ops: [{ op: 'set', path: ['providers', 'openai', 'models'], value: [{ id: 'acme-large', contextWindow: 65_536, input: ['text', 'image'] }] }],
+      ops: [{ op: 'set', path: ['providers', 'openai', 'models'], value: [{ id: 'acme-large', contextWindow: 65_536, input: ['text'] }] }],
     })
   })
 

@@ -5,7 +5,7 @@ import { contentHasImage, LlmError, offloadedImageText, projectOffloadedImages }
 import { requestImageBudgetFailure, uniqueRequestImageRefs } from '@deepseek-ai/dsh-llm/message'
 import type { ContentBlock, ImageAttachmentAccessResolver, RequestMessage } from '@deepseek-ai/dsh-llm'
 import type { DeepSeekConnectionOptions as Connection } from './types.ts'
-import { resolveRequestImageTarget } from './request-pricing.ts'
+import { resolveRequestImageTarget, uncataloguedModel } from './request-pricing.ts'
 import type { DeepSeekFileId } from './file-id.ts'
 import type { RequestFiles } from './request-files.ts'
 
@@ -49,7 +49,7 @@ export async function prepareImages(
   const messages = projectOffloadedImages(history, ref => offloadedImageText(ref, access(ref)))
   const refs = uniqueRequestImageRefs(messages)
   if (refs.length === 0) return { messages, versions }
-  const model = connection.models.find(entry => entry.id === modelId)
+  const model = connection.models.find(entry => entry.id === modelId) ?? uncataloguedModel(modelId)
   if (model?.inputModalities?.includes('image') !== true || attachments === undefined) {
     throw new LlmError('DeepSeek Messages image input requires a vision model and attachment service', 'UNSUPPORTED_CONTENT')
   }

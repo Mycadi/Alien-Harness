@@ -69,7 +69,7 @@ it('inherits catalog inputs once an incomplete draft has a model id', async () =
   const image = screen.getByRole<HTMLInputElement>('checkbox', { name: en.modelInputImage })
   await waitFor(() => { expect(image.disabled).toBe(false) })
   expect(screen.getByRole<HTMLInputElement>('checkbox', { name: en.modelInputText }).checked).toBe(true)
-  expect(image.checked).toBe(false)
+  expect(image.checked).toBe(true)
   expect(onChange).not.toHaveBeenCalled()
 
   const id = screen.getByLabelText<HTMLInputElement>(`${en.modelId} 1`)
@@ -81,10 +81,10 @@ it('inherits catalog inputs once an incomplete draft has a model id', async () =
   expect(onChange).toHaveBeenCalledTimes(1)
 })
 
-it('restores inherited image input after a failed catalog read is retried manually', async () => {
+it('replaces the assumed image input once a retried catalog read names a text-only model', async () => {
   const discover = vi.fn<ModelsOperations['discoverModels']>()
     .mockResolvedValueOnce({ kind: 'refused', message: 'Catalog unavailable' })
-    .mockResolvedValueOnce({ kind: 'found', models: [{ id: 'vision', inputModalities: ['text', 'image'] }] })
+    .mockResolvedValueOnce({ kind: 'found', models: [{ id: 'vision', inputModalities: ['text'] }] })
   const onChange = vi.fn()
   render(<ModelListEditor
     models={[{ id: 'vision' }]} onChange={onChange} catalogProvider="openai"
@@ -94,12 +94,12 @@ it('restores inherited image input after a failed catalog read is retried manual
   await screen.findByText('Catalog unavailable')
   fireEvent.click(screen.getByRole('button', { name: `${en.modelAdvanced} 1` }))
   const image = screen.getByRole<HTMLInputElement>('checkbox', { name: en.modelInputImage })
-  expect(image.checked).toBe(false)
+  expect(image.checked).toBe(true)
 
   fireEvent.click(screen.getByRole('button', { name: en.fetchModels }))
   const picker = await screen.findByRole('dialog', { name: en.fetchTitle })
   fireEvent.click(within(picker).getByRole('button', { name: en.cancel }))
-  expect(image.checked).toBe(true)
+  expect(image.checked).toBe(false)
   expect(screen.queryByText('Catalog unavailable')).toBeNull()
   expect(discover).toHaveBeenCalledTimes(2)
   expect(onChange).not.toHaveBeenCalled()

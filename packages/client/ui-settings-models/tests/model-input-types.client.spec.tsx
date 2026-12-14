@@ -20,8 +20,8 @@ describe.each(['inputModalities', 'input'] as const)('%s input types', (field) =
   })
 
   it.each([
-    [undefined, true, false],
-    [[], true, false],
+    [undefined, true, true],
+    [[], true, true],
     [['text'], true, false],
     [['text', 'image'], true, true],
     [['image'], false, true],
@@ -34,12 +34,12 @@ describe.each(['inputModalities', 'input'] as const)('%s input types', (field) =
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  it('enables images and keeps unrelated metadata', () => {
+  it('disables images and keeps unrelated metadata', () => {
     const onChange = vi.fn()
     const model = { id: 'preview', contextWindow: 123456, systemPromptUpdate: 'in-history' }
     render(<ModelInputTypes model={model} field={field} position={1} disabled={false} t={key => en[key]} onChange={onChange} />)
     fireEvent.click(screen.getByRole('checkbox', { name: en.modelInputImage }))
-    expect(onChange).toHaveBeenCalledWith({ ...model, [field]: ['text', 'image'] })
+    expect(onChange).toHaveBeenCalledWith({ ...model, [field]: ['text'] })
     expect(model).not.toHaveProperty(field)
   })
 

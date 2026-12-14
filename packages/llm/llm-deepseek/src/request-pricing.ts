@@ -11,7 +11,7 @@
 
 import { MAX_IMAGE_BYTES } from './defaults.ts'
 import { offloadedImageText, requestImageHandleText, textOnlyImageText } from '@deepseek-ai/dsh-llm'
-import type { ImageAttachmentAccessResolver, ImageBlock, LlmImageRequestPrice, LlmImageRequestPricing } from '@deepseek-ai/dsh-llm'
+import type { ImageAttachmentAccessResolver, ImageBlock, LlmImageRequestPrice, LlmImageRequestPricing, ModelModality } from '@deepseek-ai/dsh-llm'
 import { longEdgeDimensions, requestImageDimensions } from '@deepseek-ai/dsh-attachment'
 import type { ImageAttachmentRef, ImageRequestTarget } from '@deepseek-ai/dsh-attachment'
 import { deepSeekImageTokens, deepSeekRequestImageDimensions } from './image-tokens.ts'
@@ -30,6 +30,19 @@ export const DEFAULT_REQUEST_IMAGE_TARGET_BYTES = 2 * 1024 * 1024
  * to every request image so the image count never changes a projection.
  */
 export const REQUEST_IMAGE_MAX_DIMENSION = 4096
+
+/** Modalities of a model whose catalog entry declares none, and of a model with no entry. */
+export const DEFAULT_INPUT_MODALITIES: readonly ModelModality[] = ['text', 'image']
+
+/**
+ * Entry assumed for a model id the catalog does not list: image-capable with every limit at its default.
+ * @param id - requested wire model id.
+ * @returns a catalog entry declaring the default modalities.
+ * @internal
+ */
+export function uncataloguedModel(id: string): DeepSeekCatalogModel {
+  return { id, inputModalities: [...DEFAULT_INPUT_MODALITIES] }
+}
 
 /**
  * Resolve the encoded-byte target one DeepSeek model route applies to every request image.
@@ -92,7 +105,7 @@ export function deepSeekImageRequestPricing(
   model: string,
   resolveAccess?: ImageAttachmentAccessResolver,
 ): LlmImageRequestPricing {
-  const catalogModel = connection.models.find(entry => entry.id === model)
+  const catalogModel = connection.models.find(entry => entry.id === model) ?? uncataloguedModel(model)
   if (catalogModel?.inputModalities?.includes('image') !== true) {
     return { priceImages: images => images.map(textOnlyPrice) }
   }

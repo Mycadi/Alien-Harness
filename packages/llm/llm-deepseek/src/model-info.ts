@@ -3,6 +3,7 @@ import { brandString } from '@deepseek-ai/dsh-brand'
 import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm/types'
 import type { LlmModelBadge, LlmModelInfo, LlmResolvedModelInfo } from '@deepseek-ai/dsh-llm'
 import type { DeepSeekCatalogModel, DeepSeekConnectionOptions } from './types.ts'
+import { DEFAULT_INPUT_MODALITIES, uncataloguedModel } from './request-pricing.ts'
 
 const OFF_REASONING_EFFORT = brandString<ReasoningEffortId>('off')
 const LOW_REASONING_EFFORT = brandString<ReasoningEffortId>('low')
@@ -50,7 +51,7 @@ export function catalogModelInfo(provider: string, model: DeepSeekCatalogModel, 
     id: model.id,
     name: model.name ?? model.id,
     ...model.description === undefined ? {} : { description: model.description },
-    inputModalities: model.inputModalities ?? ['text'],
+    inputModalities: model.inputModalities ?? [...DEFAULT_INPUT_MODALITIES],
     ...badge === undefined ? {} : { badge },
   }
 }
@@ -70,12 +71,8 @@ export function modelInfo(
   const contextWindow = configured?.contextWindow
     ?? connection.defaultContextWindow
   return {
-    // An uncatalogued endpoint is safely treated as text-only. Declaring an
-    // unverified image capability would let the host persist input that the
-    // endpoint may reject on every later turn.
-    ...configured === undefined
-      ? { provider, id: model, name: model, inputModalities: ['text' as const] }
-      : catalogModelInfo(provider, configured),
+    // An uncatalogued model is assumed to accept images, like a catalog entry that declares no modalities.
+    ...catalogModelInfo(provider, configured ?? uncataloguedModel(model)),
     context: { contextWindow },
     defaultMaxTokens: configured?.maxTokens ?? connection.maxTokens,
     ...configured?.systemPromptUpdate === undefined ? {} : { systemPromptUpdate: configured.systemPromptUpdate },
