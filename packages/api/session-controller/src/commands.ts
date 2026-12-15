@@ -353,7 +353,7 @@ export class SessionCommandController {
     const composition = await this.agents.composeAgent(this.agents.presetForObservation(source))
     try {
       const { provider, model } = this.ctx.agentDefaultModel.currentSelection()
-      await this.ctx.agents.create({
+      const handle = await this.ctx.agents.create({
         sessionId: childId,
         seed,
         parentSource: { sessionId: request.sessionId, endSeq },
@@ -370,6 +370,7 @@ export class SessionCommandController {
         agentOptions: { provider, model },
         setup: composition.setup,
       })
+      this.agents.retainHandle(childId, handle)
     } catch (error) {
       throw new RemoteError(
         'gateway/internal',

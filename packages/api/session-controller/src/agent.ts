@@ -329,6 +329,16 @@ export class ApiSessionAgentController {
   }
 
   /**
+   * Take ownership of an Agent created outside this controller (such as a fork
+   * child) so a later permanent delete can release it.
+   * @param sessionId - the Session the handle's Agent serves.
+   * @param handle - the owned handle returned by Agent creation.
+   */
+  retainHandle(sessionId: SessionId, handle: AgentHandle): void {
+    this.handles.set(sessionId, handle)
+  }
+
+  /**
    * Tear down the live Agent this controller owns for a Session, if any, so its
    * write lease and store entry are released before the Session's storage is
    * removed. Does nothing when the Session has no Agent here; a Session owned by

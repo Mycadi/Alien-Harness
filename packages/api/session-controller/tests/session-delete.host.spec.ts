@@ -41,7 +41,7 @@ async function bench(options: {
   ctx.provide('sessionPersistence', { delete: deleted, stat: async () => undefined } as never)
 
   const forgotten = vi.fn(async (sessionId: SessionId) => { order.push(`forget:${sessionId}`) })
-  ctx.provide('workspaceRegistry', { forgetSession: forgotten } as never)
+  ctx.provide('workspaceRegistry', { forgetSession: forgotten, list: () => [] } as never)
 
   // The factory builds a real Session/Agent and a handle whose disposal is observable.
   let disposed: SessionId | undefined
@@ -82,6 +82,23 @@ describe('sessions.delete', () => {
     expect(b.disposedId()).toBe(target)
     expect(b.order).toEqual([`dispose:${target}`, `delete:${target}`, `forget:${target}`])
     expect(b.ctx.agents.get(target)).toBeUndefined()
+  })
+
+  it('releases the Agent of a forked child so it can be deleted', async () => {
+    const b = await bench()
+    const source = sid('session-fork-source')
+    const session = b.ctx.sessions.create(source, { meta: { cwd: '/proj' } })
+    session.append('turn/start', { turn: 1 })
+    session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
+    await b.ctx.agents.register({ id: session.id, session, status: 'idle', ctx: b.ctx } as Agent)
+
+    const { sessionId: child } = await b.commands.fork({ sessionId: source })
+    expect(b.ctx.agents.get(child)).toBeDefined()
+
+    await expect(b.commands.delete({ sessionId: child })).resolves.toEqual({ deleted: true })
+
+    expect(b.disposedId()).toBe(child)
+    expect(b.ctx.agents.get(child)).toBeUndefined()
   })
 
   it('deletes a cold Session with no live Agent without touching an Agent', async () => {
